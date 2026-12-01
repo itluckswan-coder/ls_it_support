@@ -26,6 +26,9 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     await go('#/rooms'); await shot('rooms'); await click('[data-act=rmSite][data-v=boutique]'); await click('[data-act=bqStep][data-k=bq_sup][data-v="1"]'); await click('[data-act=bqTier][data-k=bf][data-v="1"]'); await click('[data-act=bqPax][data-k=bf][data-v="1"]'); await p.evaluate(() => window.scrollTo(0, 0)); await shot('rooms-bq'); await p.evaluate(() => { App.state.ui.rooms = null; });
     await go('#/roomrates'); await shot('roomrates'); await p.evaluate(() => document.querySelector('[data-change=rrBq]').scrollIntoView({ block: 'center' })); await shot('roomrates-bq');
     await go('#/food'); await shot('food'); await click('[data-act=fcEdit]:not([data-v])'); await shot('food-cats'); await close(); await click('[data-act=foodEdit]'); await shot('food-edit'); await close();
+    // the resort's lunch / set-table menus: the cards, and the editor's dish groups and price by the table
+    await click('[data-act=foodCat][data-v=lunch]'); await p.evaluate(() => { const c = document.querySelector('[data-act=foodAdd][data-v=lt-set1]'); if (c) c.closest('.card, article, div').scrollIntoView({ block: 'center' }); }); await shot('food-lunch');
+    await click('[data-act=foodEdit][data-v=lt-set1]'); await p.evaluate(() => { const h = [...document.querySelectorAll('#ceBody h3')].find(x => /ให้ลูกค้าเลือกอาหาร|Customer picks|ဖောက်သည်/.test(x.textContent)) || document.querySelector('.ce-grps'); if (h) h.scrollIntoView({ block: 'start' }); }); await shot('food-groups'); await close(); await click('[data-act=foodCat][data-v=all]');
     await go('#/quotes'); await shot('quotes');
     await go('#/quote/QT-2611-042'); await shot('quote-edit');
     // sales sends it for approval (รออนุมัติ) → the admin approves it → tentative, yellow box
@@ -39,6 +42,15 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     await go('#/doc/QT-2611-042'); await shot('quote-doc'); await click('[data-act=docVer][data-v="1"]'); await shot('quote-doc-full'); await click('[data-act=qdTab][data-v=edit]'); await shot('quote-doc-edit');
     await click('[data-act=qdCancel]'); await click('[data-act=docVer][data-v="0"]');
     await go('#/doc/QT-2611-044'); await p.evaluate(() => { const r = document.querySelector('.qd-rimgs'); if (r) r.scrollIntoView({ block: 'center' }); }); await shot('quote-doc-rooms');
+    await go('#/doc/QT-2611-042'); await click('[data-act=docSave]'); await shot('quote-save'); await close();
+    // a lunch menu priced by the table on a quotation of its own: the dish / table window, then the paper
+    const lq = await p.evaluate(() => { const q = Store.db.quotes.find(x => App.siteOfQ(x) === 'resort' && !['QT-2611-042', 'QT-2611-044'].includes(x.id) && !Store.db.beos.some(b => b.quoteId === x.id)) || Store.db.quotes[Store.db.quotes.length - 1];
+      q.pax = 11; q.end = q.start; const it = DATA.tblFit(DATA.foodItem('lt-set1', 2, 1, '', [{ day: 1, start: '12:00', end: '13:00' }]), 11); q.items = [it]; Store.save(); return q.id; });
+    await go('#/quote/' + lq); await click('[data-act=dishPick]');
+    await p.evaluate(() => { const b = document.querySelector('.dp-warn [data-dp=tables]'); if (b) b.click(); });
+    for (let k = 0; k < 6; k++) await p.evaluate(k => { const g = document.querySelectorAll('.dp-grp')[k]; if (g) g.querySelector('input').click(); }, k);
+    await p.evaluate(() => { const t = document.getElementById('dpNote'); if (t) { t.value = 'ไม่เผ็ด 1 โต๊ะ'; t.dispatchEvent(new Event('input', { bubbles: true })); } document.querySelector('.modal').scrollTop = 0; }); await shot('quote-dish');
+    await click('#dpSave'); await go('#/doc/' + lq); await p.evaluate(() => { const t = document.querySelector('#qdPaper table'); if (t) t.scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); }); await shot('quote-dish-doc');
     await p.evaluate(() => { App.state.wiz = null; }); await go('#/new');
     for (const [f, v] of [['title', 'สัมมนาประจำปี 2027'], ['client', 'บจก. ตัวอย่าง จำกัด']]) { try { await p.fill(`[data-f=${f}]`, v); await p.dispatchEvent(`[data-f=${f}]`, 'input'); await p.dispatchEvent(`[data-f=${f}]`, 'change'); } catch (e) { errs.push('fill ' + f); } }
     await shot('wiz1');
