@@ -29,8 +29,8 @@ window.MANUAL.en = {
     "title": "Sales System User Manual",
     "subtitle": "Luck Swan Resort — quotations, meeting rooms, guest rooms, catering, function sheets, staff, work roster, leave and assignments",
     "url": "https://luckswan-sales.it-luckswan.workers.dev",
-    "version": "1.8",
-    "updated": "Nov 19, 2026",
+    "version": "1.9",
+    "updated": "Dec 1, 2026",
     "intro": "The sales system is a web app that works on computers, iPads and phones. Everyone sees the same data in real time. The menus you see depend on the role and permissions the administrator gives you. This manual covers every chapter, from signing in to each department’s work, with real screenshots for every step."
   },
   "groups": [
@@ -281,6 +281,8 @@ window.MANUAL.en = {
         "Tap “+ Add to quote” to add it to the quotation you are working on — the bottom bar shows the total and a “Back to quote” button.",
         "If you can edit prices: tap “Edit” on a card to change the name, price, minimum, description, suitability labels, main photo and package items.",
         "Tap “+ Add menu / package” to add a new menu.",
+        "The resort’s lunch / set-table menus (category Lunch: Lunch Menu ชุดที่ 1 · Lunch / Set Table Menu ชุดที่ 2 · ชุดที่ 3): the price is a table of 8 guests, each extra guest +50 baht, at most 10 guests a table — tap “+ Add to quote”; the system works out the tables from the quotation’s guests, then you pick the dishes and tables on the quotation page",
+        "Set a menu for the customer to pick dishes (staff who can edit prices): tap “Edit” on the card › in “Customer picks the dishes” tap Off / On › for each group enter its name, how many to “Pick” and the dishes, one per line (“+ Add group” · 🗑 removes a group) › in “Price by the table” enter Package covers (guests/table) · Each extra guest (baht) · At most (guests/table) › “Save”",
         "Manage catering categories (people who may edit prices): the ＋ and ✏️ buttons next to “Category” — ＋ adds a category · ✏️ renames or deletes 🗑 (each row shows how many menus it has), then tap “Save”."
       ],
       "shots": [
@@ -295,12 +297,21 @@ window.MANUAL.en = {
         {
           "img": "food-edit",
           "cap": "Editing a package: price, minimum, photo and food items"
+        },
+        {
+          "img": "food-lunch",
+          "cap": "The resort’s lunch / set-table menus, priced by a table of 8"
+        },
+        {
+          "img": "food-groups",
+          "cap": "Editing a menu: dishes for the customer to pick, and price by the table"
         }
       ],
       "tips": [
         "Roles without “Create and send quotations” (such as junior sales) can see menus and prices, but not the quotation bar, the “+ Add to quote” buttons or the quotation bar at the bottom.",
         "New prices apply to quotations made from now on. Quotations already sent do not change.",
-        "A category that still has menus cannot be deleted (move its menus first) · “All” cannot be deleted · “Seminar packages” can be renamed but not deleted · names must be unique."
+        "A category that still has menus cannot be deleted (move its menus first) · “All” cannot be deleted · “Seminar packages” can be renamed but not deleted · names must be unique.",
+        "The resort’s 3 lunch menus are priced at 1 baht for now — change the price and the set names with “Edit”"
       ]
     },
     {
@@ -313,6 +324,9 @@ window.MANUAL.en = {
       "steps": [
         "Search by customer name or quotation number, then tap a row to open it — the “Owner” column after the number shows the user who made the quotation (on phones it shows under the event name).",
         "On the quotation page, items are grouped into Meeting Rooms · Food & beverage · Guest Rooms. Edit quantities or prices right in the fields, and tap “+ Add item…” to add more.",
+        "A menu with dishes to pick / priced by the table (e.g. Lunch Menu ชุดที่ 1): under the line’s name is a button “🍽 Pick dishes · Tables” and a line with the guests · tables · dishes picked — tap it, enter “Guests”, set “Tables” with − / + (suggested, at most 10 a table) and see the sum, e.g. 1 table × price (8 guests) + 3 guests × 50",
+        "Yellow warnings in the window: “More than 10 a table” › tap “Use N tables” or keep it (charged as 8+3 guests) · “Fewer than 8 a table” › it is charged as full tables; tap “Use N table(s) (8+x guests)” or keep it — as agreed with the customer",
+        "Tick the dishes group by group (a counter such as 1/1; when a group is full its other dishes are locked, and the line below names the groups still missing) › type in “Notes / special requests / dishes off the menu”, e.g. not spicy for 1 table › “Save” — the dishes and the note show under the line’s name, on the quotation paper (quantity “1 โต๊ะ (11 ท่าน)”, price “บาท/โต๊ะ (8 ท่าน) + 3 ท่าน × 50 บาท”) and in the menu of the function details for the kitchen",
         "Switch between the “Table / Timeline” views at the top right to see the daily schedule.",
         "Summary box on the right: prices on the quotation are Net prices (service charge and VAT included) — subtotal before discount · discount · price before service charge and VAT · 10% service charge · total before VAT · 7% VAT · net total, plus the average per person.",
         "Discounts over 10% need the sales manager’s approval.",
@@ -346,6 +360,14 @@ window.MANUAL.en = {
         {
           "img": "quote-event",
           "cap": "Customer confirmed — the administrator taps “Approve event”"
+        },
+        {
+          "img": "quote-dish",
+          "cap": "Pick dishes · Tables: guests, tables, warnings and dishes ticked by group"
+        },
+        {
+          "img": "quote-dish-doc",
+          "cap": "The dishes picked, the tables and the extra guests on the quotation"
         }
       ],
       "tips": [
@@ -353,7 +375,8 @@ window.MANUAL.en = {
         "The “Customer confirmed booking” button appears only after an administrator has approved the quotation · only administrators can “Approve event” · a function sheet can be made once the event is approved.",
         "Old status names: “Tentative” is now “Awaiting booking confirmation” and “Confirmed” is now “Event approved” — older quotations show the new names by themselves.",
         "If a meeting room overlaps another event, the quotation can be approved but stays Awaiting approval with a red box — the administrator taps “Approve overlapping booking” first, then “Move to awaiting confirmation”.",
-        "How the total is broken down: price before SC/VAT = net total ÷ 1.177 → service charge is 10% of that price → total before VAT → 7% VAT. For example, 1,200 = 1,019.54 + 101.95 + 78.51."
+        "How the total is broken down: price before SC/VAT = net total ÷ 1.177 → service charge is 10% of that price → total before VAT → 7% VAT. For example, 1,200 = 1,019.54 + 101.95 + 78.51.",
+        "Tables can also be changed in the line’s quantity box, but the guests are changed in the “Pick dishes · Tables” window"
       ]
     },
     {
@@ -413,6 +436,7 @@ window.MANUAL.en = {
         "Room photos on the document: each room type chosen (e.g. Superior) has its photos under the room details — in edit mode tap the 📷 “Add room photo” box (several at once), ✕ to remove, ↺ to use the system photos (this quotation only).",
         "The “Quoted by” space at the end: shows a signature automatically (uploaded in the Users menu) — the owner’s if the name is not changed, or that of the user whose name is typed there (titles, a nickname in brackets and spaces are ignored); a name not in the system shows no signature.",
         "Tap “Print / PDF” to print or save as PDF — a quotation just over one A4 page (for example only the signatures spill onto page 2) is shrunk to fit one page (down to 80%), a long one prints on several pages as usual, and the 3 signature spaces always stay on the same page.",
+        "Tap “Save” (the red button next to Print / PDF) and choose PDF (A4 paper, portrait) · PNG picture (sharp) · JPG picture (small file, for LINE) — the whole quotation is made into a file on the device, named quotation-<number>.pdf; a long one goes onto more pages without cutting through a picture or a line",
         "Before an administrator approves: email, LINE and link cannot be sent (a red box says so) — Print / PDF still works, so an administrator can sign in the “Approved by” space at the bottom of the quotation.",
         "Send by email: enter the recipient’s email, edit the message, and choose “Let the customer confirm and sign online” and “Show unit prices”.",
         "Set “Price valid until”, then tap “Send quotation”.",
@@ -434,6 +458,10 @@ window.MANUAL.en = {
         {
           "img": "quote-doc-rooms",
           "cap": "Room photos under the chosen rooms"
+        },
+        {
+          "img": "quote-save",
+          "cap": "Saving the quotation as a PDF · PNG · JPG file"
         }
       ],
       "tips": [
@@ -441,7 +469,8 @@ window.MANUAL.en = {
         "The logo and “Branch” on the document are those of the quotation’s property (Resort / Boutique / Manee Inn).",
         "Boutique rooms have no photos in the system yet; add them yourself.",
         "Amounts and totals cannot be edited on the quotation — change the items on the quotation page.",
-        "The terms at the end include the line “Credit card payments carry an extra 3% fee on the quotation amount” · If you edited the terms field on a quotation yourself, tap ↺ to get the latest text."
+        "The terms at the end include the line “Credit card payments carry an extra 3% fee on the quotation amount” · If you edited the terms field on a quotation yourself, tap ↺ to get the latest text.",
+        "On a phone / iPad use “Save” rather than sharing or printing to PDF from the device menu — that can give only the part shown on screen (a narrow strip)"
       ]
     },
     {
@@ -452,7 +481,7 @@ window.MANUAL.en = {
       "who": "Sales · Managers · Heads of Department · Accounting (view)",
       "intro": "A function sheet is the work order for every department. It is created from a quotation at Event approved, and each department acknowledges it in the system.",
       "steps": [
-        "The list on the left is split into Upcoming · All · Not approved yet — labels show the sheet’s current status: “Awaiting approval” (orange · a revised sheet shows “Revised · awaiting approval”) · “Sent back” (red) · “Approved” (green) · under the event name are the venue name and the number of guests.",
+        "The list on the left has the tabs Not approved yet · Upcoming · Event ended · All — “Event ended” holds the sheets whose event’s last day has passed, the latest first (under All they carry a grey “Event ended” tag) · the tag shows the sheet’s current state: “Pending approval” (orange · an edited sheet shows “Edited · Pending approval”) · “Sent back” (red) · “Approved” (green) · under the event name are the function room and the number of guests",
         "Tap “+ Create from quote” and choose a quotation; rooms, food and guests come in automatically — only quotations at “Event approved” are listed (or tap “Function sheet” in the quotation’s status box).",
         "The header shows the event date, confirmed guests (+5% spare), venue, contact person and salesperson.",
         "Change the venue: tap the “Venue ✏️” box › a pop-up lets you choose the room (with its capacity) and the room layout Theatre · Classroom · U-shape · Banquet · Cocktail › “Save” — a red box warns if the guests exceed the capacity · the header shows “(changed from the quotation)”, and the list card, function details and floor plan follow · tap “Use the quotation” to go back to the original room.",
@@ -477,7 +506,7 @@ window.MANUAL.en = {
         },
         {
           "img": "beo-list",
-          "cap": "Function sheet list with each sheet’s status"
+          "cap": "Function sheets: the tabs Not approved yet · Upcoming · Event ended · All, and each sheet’s state"
         }
       ],
       "tips": [
@@ -545,7 +574,8 @@ window.MANUAL.en = {
       "who": "Administrator · Sales Manager · Sales Staff (edit) · Accounting · Heads of Department (view)",
       "intro": "Printable forms that match the hotel’s original paper forms. Data comes from the quotation and function sheet.",
       "steps": [
-        "Tap “Function details” — switch between “Print preview / Edit details”. The Function No. is the next number, given automatically when the function sheet is made (you can change it) — the Edit details tab and the “＋ Add details” button are only for administrators, sales managers and sales staff.",
+        "Tap “Function details” — switch “Print preview / Edit details” · the header shows the name and logo of the event’s hotel (resort / boutique / Manee Inn) · the Function No. is issued automatically when the function sheet is made, by hotel: RS (resort) · BT (boutique) · MI (Manee Inn), e.g. BT3/69, each hotel counting on from its own highest number that year (it can be typed over) — the Edit details tab, “+ Add details” and issuing numbers are for admins, sales managers and sales staff only",
+        "A sheet that was given another hotel’s number earlier (e.g. a boutique event numbered RS2/69) shows a yellow bar “Function No. … is …’s number, but this event is …’s” — tap “Change to BT…/69” to give it that hotel’s number",
         "The “Accounting / Finance” section (total, cost details, billing address) is only visible to administrators, sales managers, sales staff and accounting — other roles see only the Front Office section, at full width.",
         "“For sales / For operations” buttons (administrators, sales managers, sales staff, accounting): For sales = the full sheet with the finance part · For operations = the copy the operations team sees, without the finance part — printing and saving use the copy shown.",
         "The “Room layout”, kitchen, housekeeping, AV and front office boxes come from the department cards on the function sheet — edit them in the Edit details tab and the card changes; edit the card and the sheet changes · the “Type of event” box comes from the attendees and type of event chosen.",
@@ -578,7 +608,8 @@ window.MANUAL.en = {
         "Print forms are always in Thai.",
         "Sheets whose room boxes were typed over before this update still show one combined block as typed — tap ↺ in the room boxes and save to use the block layout.",
         "With unsaved edits, tap “Save changes” before printing or saving a file.",
-        "On iPad / iPhone, after Save choose “Save to Files” or share it."
+        "On iPad / iPhone, after Save choose “Save to Files” or share it.",
+        "A number typed by hand needs the “/year” at the end, e.g. BT2/69, for the next number to follow it · every hotel starts again at 1 in a new year"
       ]
     },
     {
@@ -941,6 +972,7 @@ window.MANUAL.en = {
         "Wait for an administrator to “Approve quotation” (status becomes Awaiting booking confirmation) › email / LINE it to the customer › the customer confirms › tap “Customer confirmed booking” › wait for an administrator to “Approve event” › Function sheets › “+ Create from quote” › choose attendees and type of event.",
         "Fill in the daily schedule and each department’s tasks › follow up on acknowledgements.",
         "Check the calendar before taking a new event, to see free rooms · design the floor plan from the function sheet (the tables / rows panel works it out from the guests).",
+        "Catering › Lunch › Lunch Menu / Set Table › “+ Add to quote” › on the quotation tap “🍽 Pick dishes · Tables” · to send a file to the customer: Send / Print › “Save” › PDF",
         "Function details › “For operations” › “Save” as JPG/PDF and send it to the operations team on LINE."
       ],
       "shots": [
@@ -1144,6 +1176,11 @@ window.MANUAL.en = {
     }
   ],
   "changelog": [
+    {
+      "v": "1.9",
+      "date": "Dec 1, 2026",
+      "text": "Quotation: a “Save” button makes a PDF (A4 portrait) · PNG · JPG of the whole quotation, also on a phone · Catering: the resort’s 3 lunch / set-table menus, priced by a table of 8, +50 baht per extra guest (at most 10), and the “Pick dishes · Tables” window on the quotation · a menu can let the customer pick dishes and be priced by the table · Function sheets: tabs Not approved yet · Upcoming · Event ended · All · the header and the Function No. follow the hotel (RS / BT / MI), with a button to change an earlier number"
+    },
     {
       "v": "1.8",
       "date": "Nov 19, 2026",
