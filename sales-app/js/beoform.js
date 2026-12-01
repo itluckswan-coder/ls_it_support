@@ -16,6 +16,8 @@
   // Function No. per hotel (owner, 1 Dec 2026): RS (resort), BT (boutique), MI (Manee Inn) + number/2-digit Buddhist year,
   // each hotel counting on from its own highest number this year
   const FN_PRE = { resort: 'RS', boutique: 'BT', maneein: 'MI' };
+  // a number given with another hotel's letters (e.g. RS on a boutique sheet, issued before 1 Dec 2026): that hotel, else null
+  const noOther = no => { const m = /^\s*([A-Z]{2})\s*\d/i.exec(no || ''), own = FN_PRE[siteOfB(curB())]; if (!m || !own || m[1].toUpperCase() === own) return null; const k = Object.keys(FN_PRE).find(x => FN_PRE[x] === m[1].toUpperCase()); return k || null; };
   function nextNo(site) {
     const pre = FN_PRE[site || siteOfB(curB())] || 'RS', yy = String(U.be(U.d(U.today()).getFullYear())).slice(-2);
     const re = new RegExp('^' + pre + '\\s*(\\d+)\\s*\\/\\s*(\\d{2})$', 'i');
@@ -405,7 +407,7 @@
         ${edit ? `<div class="seg white"><button class="${tab === 'preview' ? 'on' : ''}" data-act="fnTab" data-v="preview">ตัวอย่างพิมพ์</button><button class="${tab === 'form' ? 'on' : ''}" data-act="fnTab" data-v="form">แก้ไขข้อมูล</button></div>` : ''}
         ${edit ? '<button class="btn ghost fnf-plus" data-act="fnX" title="เพิ่มรายละเอียดลงในใบรายละเอียดฟังก์ชัน">＋ เพิ่มรายละเอียด</button>' : ''}
         <button class="btn red" data-act="fnPrint">พิมพ์ / PDF</button><button class="btn ghost" data-act="fnSave">บันทึก</button></div></div>`;
-      if (tab === 'preview') return head + `${!v.no && edit ? '<div class="note no-print" style="margin-bottom:12px">ยังไม่มี Function No. — <button class="link" data-act="fnNo">ออกเลขอัตโนมัติ (' + H(nextNo()) + ')</button> หรือกรอกเองในแท็บ “แก้ไขข้อมูล”</div>' : ''}<div class="fnf-wrap">${paper(v, own.extra || [])}</div>`;
+      if (tab === 'preview') return head + `${!v.no && edit ? '<div class="note no-print" style="margin-bottom:12px">ยังไม่มี Function No. — <button class="link" data-act="fnNo">ออกเลขอัตโนมัติ (' + H(nextNo()) + ')</button> หรือกรอกเองในแท็บ “แก้ไขข้อมูล”</div>' : ''}${v.no && edit && noOther(v.no) ? '<div class="note no-print" style="margin-bottom:12px">Function No. ' + H(v.no) + ' เป็นเลขของ' + H(App.prop(noOther(v.no)).th) + ' แต่งานนี้เป็นของ' + H(App.prop(siteOfB(curB())).th) + ' — <button class="link" data-act="fnNo">เปลี่ยนเป็น ' + H(nextNo()) + '</button></div>' : ''}<div class="fnf-wrap">${paper(v, own.extra || [])}</div>`;
       const d = draft(b), dv = Object.assign({}, d.v, { bySig: v.bySig, stageImgs: d.stageImgs, menu: d.menu, more: d.more, sty: d.sty, rich: d.rich, split: d.split, stays: v.stays, appr: v.appr, apprTitle: v.apprTitle });
       const tdMode = ui.td ? ' tdraw-' + ui.td : '';
       return head + `<div class="fnf-bar no-print"><div><b>แก้ไขข้อมูลบนใบ</b> — พิมพ์แก้ในช่องได้เลย ปุ่ม ↺ = ใช้ค่าจากระบบ<div id="fnDirty" class="${ui.dirty ? 'small red' : 'small muted'}">${ui.dirty ? 'มีการแก้ไขที่ยังไม่บันทึก' : 'ยังไม่มีการแก้ไข'}</div></div>
@@ -707,7 +709,7 @@
       });
     },
     fnPrint() { const ui = fnUi(); if (ui.tab === 'form' && ui.dirty) { App.toast('กด “บันทึกแก้ไขข้อมูล” ก่อนพิมพ์'); return; } if (ui.tab !== 'preview') { dropDraft(); ui.tab = 'preview'; App.render(); } setTimeout(() => window.print(), 50); },
-    fnNo() { const d = fnUi().tab === 'form' && fnUi().draft; if (d) { d.v.no = nextNo(); fnUi().dirty = true; App.render(); return; } setFn(f => { f.no = nextNo(); }); App.toast('ออกเลข ' + curB().fn.no); },
+    fnNo() { const d = fnUi().tab === 'form' && fnUi().draft; if (d) { d.v.no = nextNo(); fnUi().dirty = true; App.render(); return; } setFn(f => { f.no = nextNo(); }); App.toast('ออกเลข ' + curB().fn.no); App.render(); },
     // "+": a small form laid out like the paper sheet — pick the department, give a heading and the details
     fnX(el) {
       const b = curB(); if (!b || !canEdit()) return;
