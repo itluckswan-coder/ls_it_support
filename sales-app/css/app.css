@@ -1154,3 +1154,4 @@ input.input[type=date],input.input[type=time]{min-width:0;max-width:100%;-webkit
 @media (max-width:640px){.dp-tbl{grid-template-columns:1fr 1fr}.dp-sum{grid-column:1/-1}}
 .ce-grps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px}
 .ce-grp{border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+.fnf-word{width:170px}.fnf-word b{font-size:24px}

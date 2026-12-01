@@ -11,11 +11,16 @@
   const nl = t => H(t || '').replace(/\n/g, '<br>');
   const money = v => U.n(Math.round(Number(v) || 0));
 
-  // RS<number>/<2-digit Buddhist year>, continuing from the highest number used this year
-  function nextNo() {
-    const yy = String(U.be(U.d(U.today()).getFullYear())).slice(-2);
-    const max = Store.db.beos.reduce((m, b) => { const r = /^RS\s*(\d+)\s*\/\s*(\d{2})$/i.exec((b.fn && b.fn.no) || ''); return r && r[2] === yy ? Math.max(m, Number(r[1])) : m; }, 0);
-    return 'RS' + (max + 1) + '/' + yy;
+  // the hotel a sheet belongs to: its quotation's property (a boutique event is the boutique's, not the resort's)
+  const siteOfB = b => { const q = b && Store.quote(b.quoteId); return q ? App.siteOfQ(q) : App.site(); };
+  // Function No. per hotel (owner, 1 Dec 2026): RS (resort), BT (boutique), MI (Manee Inn) + number/2-digit Buddhist year,
+  // each hotel counting on from its own highest number this year
+  const FN_PRE = { resort: 'RS', boutique: 'BT', maneein: 'MI' };
+  function nextNo(site) {
+    const pre = FN_PRE[site || siteOfB(curB())] || 'RS', yy = String(U.be(U.d(U.today()).getFullYear())).slice(-2);
+    const re = new RegExp('^' + pre + '\\s*(\\d+)\\s*\\/\\s*(\\d{2})$', 'i');
+    const max = Store.db.beos.reduce((m, b) => { const r = re.exec((b.fn && b.fn.no) || ''); return r && r[2] === yy ? Math.max(m, Number(r[1])) : m; }, 0);
+    return pre + (max + 1) + '/' + yy;
   }
 
   /* ---------- stays: each room line of the quote is one block on the sheet (as on the old paper form) ---------- */
@@ -247,9 +252,9 @@
     const kv = (k, ph) => ed ? `<span class="fnf-kvin">${T(k, '', ph, false)}</span>` : wrapS(sty[k], rtx(v[k], rich[k]), 'span');
     return `<div class="fnf-paper${ed ? ' editing' : ''}" id="fnPaper">
   <div class="fnf-head">
-    <img src="img/logo-wide.png" alt="Luck Swan Resort">
-    <div class="fnf-title"><b>ลักษวรรณ รีสอร์ท</b><br>Banquet Function Event</div>
-    <table class="fnf-meta"><tr><th>Function No.</th><td class="fnf-no">${ed ? T('no', '', 'RS…/', false) + (!v.no ? `<button class="link xs" data-act="fnNo">ออกเลขอัตโนมัติ (${H(nextNo())})</button>` : '') : wrapS(sty.no, rtx(v.no, rich.no, '—'), 'span')}</td></tr><tr><th>วันที่ออกเอกสาร</th><td>${kv('issued', 'วันที่')}</td></tr><tr><th>Quotation No. :</th><td>${kv('quote', 'เลขใบเสนอราคา')}</td></tr></table>
+    ${(p => p.logo ? `<img src="${H(p.logo)}" alt="${H(p.name)}">` : App.propLogo(p, 'doc-word fnf-word'))(App.prop(siteOfB(curB())))}
+    <div class="fnf-title"><b>${H(App.prop(siteOfB(curB())).th)}</b><br>Banquet Function Event</div>
+    <table class="fnf-meta"><tr><th>Function No.</th><td class="fnf-no">${ed ? T('no', '', (FN_PRE[siteOfB(curB())] || 'RS') + '…/', false) + (!v.no ? `<button class="link xs" data-act="fnNo">ออกเลขอัตโนมัติ (${H(nextNo())})</button>` : '') : wrapS(sty.no, rtx(v.no, rich.no, '—'), 'span')}</td></tr><tr><th>วันที่ออกเอกสาร</th><td>${kv('issued', 'วันที่')}</td></tr><tr><th>Quotation No. :</th><td>${kv('quote', 'เลขใบเสนอราคา')}</td></tr></table>
   </div>
   <div class="fnf-org"><span><b>สำนักงาน/องค์กร :</b> ${kv('org', 'ชื่อสำนักงาน / องค์กร')}</span><span><b>ผู้ประสานงาน :</b> ${kv('coord', 'ชื่อ / เบอร์โทร')}</span></div>
   <table class="fnf-t">
