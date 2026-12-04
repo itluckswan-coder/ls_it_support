@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LUX Training by Department</title><link rel="stylesheet" href="../fonts.css">
+<style>/* LÜX: white first, colour only from the brand oranges; ink text on every orange fill */
+:root{--surface:#FFFFFF;--canvas:#FAF9F7;--line:#ECE8E3;--line-soft:#F0EDE9;--ink:#1F1A17;--ink-2:#4D4743;--muted:#6E6862;--subtle:#8F8983;
+--orange-600:#FE7E00;--orange-500:#FF9700;--amber-400:#FBA51A;--orange-ink:#A84F00;--orange-tint:#FFF1E0;--amber-tint:#FFF4DE;
+--meeting:#2F5D80;--meeting-tint:#E8EFF6;--danger:#D92D20;--danger-ink:#B42318;--danger-tint:#FEF3F2;--success:#1E7B3C;--success-tint:#E7F5EC;
+--on-ink:#F5F1EC;--on-ink-2:#CFC6BD}
+body{font-family:'IBM Plex Sans Thai',Tahoma,sans-serif;color:var(--ink)}
+section{padding:128px;box-sizing:border-box;counter-increment:page}
+h1,h2,h3{font-family:'Bai Jamjuree','IBM Plex Sans Thai',Tahoma,sans-serif}
+.s-light{background:var(--canvas)}
+.s-dark{background:var(--ink);color:var(--on-ink)}
+.s-foot{padding:120px 128px 160px}
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:var(--muted);margin:0}
+.eyebrow{font-size:26px;font-weight:600;color:var(--orange-ink);margin:0 0 8px}
+h2{font-size:56px;font-weight:600;line-height:1.2;margin:0 0 36px;color:var(--ink)}
+.part{color:var(--muted);font-weight:600}
+.mark{font-family:'Bai Jamjuree',Tahoma,sans-serif;font-size:56px;font-weight:700;letter-spacing:4px;margin:0;color:var(--on-ink)}
+.mark .o{color:var(--orange-600)}
+.s-cover{display:flex;flex-direction:column;justify-content:center;gap:28px}
+.cover-t{font-size:96px;font-weight:700;line-height:1.15;margin:0;color:var(--on-ink);max-width:1500px}
+.cover-s{font-size:34px;line-height:1.5;margin:0;color:var(--on-ink-2);max-width:1400px}
+.cover-f{position:absolute;left:128px;bottom:96px;font-size:26px;margin:0;color:var(--amber-400)}
+.agenda{display:grid;grid-template-columns:1fr 1fr;gap:20px 48px}
+.ag{display:flex;align-items:center;gap:24px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 28px}
+.ag-n{font-family:'Bai Jamjuree',Tahoma,sans-serif;font-size:36px;font-weight:700;margin:0;width:64px;height:64px;border-radius:999px;background:var(--orange-600);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none}
+.ag-t{font-size:32px;font-weight:600;line-height:1.35;margin:0}
+.s-div{display:flex;flex-direction:column;justify-content:center;gap:28px}
+.div-n{font-size:30px;font-weight:600;color:var(--amber-400);margin:0}
+.div-t{font-size:72px;font-weight:700;line-height:1.2;margin:0;color:var(--on-ink);max-width:1600px}
+.div-m{font-size:30px;line-height:1.55;margin:0;color:var(--on-ink-2);max-width:1600px}
+.div-m b{color:var(--on-ink)}
+.div-c{font-size:26px;font-weight:600;color:var(--amber-400);margin:12px 0 0}
+.pills{display:flex;flex-wrap:wrap;gap:14px}
+.pill{font-size:28px;margin:0;padding:10px 26px;border-radius:999px;background:var(--orange-tint);color:var(--ink)}
+.steps{display:flex;flex-direction:column;gap:20px}
+.step{display:flex;gap:28px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 32px;animation:rise .5s ease-out both;animation-delay:calc(var(--i) * 120ms)}
+.step-n{font-family:'Bai Jamjuree',Tahoma,sans-serif;font-size:30px;font-weight:700;margin:0;width:56px;height:56px;border-radius:999px;background:var(--orange-600);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none}
+.step-t{font-size:32px;line-height:1.5;margin:0;color:var(--ink)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.screen{display:flex;gap:48px;align-items:flex-start}
+.shot{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;flex:none}
+.shot img{width:844px;height:540px;object-fit:contain;border-radius:8px;display:block}
+.side{display:flex;flex-direction:column;gap:20px;width:720px}
+.cap{font-size:32px;font-weight:600;line-height:1.45;margin:0;padding-left:20px;border-left:6px solid var(--orange-600)}
+.intro{font-size:26px;line-height:1.6;margin:0;color:var(--ink-2)}
+.s-end{display:flex;flex-direction:column;justify-content:center;gap:32px}
+.end-l{display:flex;flex-direction:column;gap:18px}
+.end-p{font-size:32px;line-height:1.5;margin:0;color:var(--on-ink-2);padding-left:24px;border-left:6px solid var(--orange-600)}
+
+html,body{margin:0;height:100%;background:#1F1A17;overflow:hidden}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.frame{width:1920px;height:1080px;position:relative;transform-origin:center center;flex:none;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.frame section{position:absolute;inset:0;width:1920px;height:1080px;display:none;overflow:hidden}
+.frame section.on{display:flex}.frame section.on:not(.s-cover):not(.s-div):not(.s-end){display:block}
+.frame section aside{display:none}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(31,26,23,.86);color:#F5F1EC;font:14px 'IBM Plex Sans Thai',Tahoma,sans-serif;transition:opacity .3s}
+.bar button,.bar a{background:#3A332F;color:#F5F1EC;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer;text-decoration:none}
+.bar button:focus-visible,.bar a:focus-visible{outline:2px solid #FE7E00;outline-offset:2px}
+.bar .n{min-width:72px;text-align:center}.bar .sp{flex:1}.bar .hint{opacity:.7;font-size:13px}
+.bar.idle{opacity:0}
+.bar button,.bar a{white-space:nowrap}
+@media (max-width:1000px),(max-height:500px){.bar .hint{display:none}.bar button,.bar a{padding:6px 12px}.bar{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}}</style></head><body>
+<div class="stage"><div class="frame"><section id="cover" class="s-dark s-cover">
+<p class="mark">L<span class="o">Ü</span>X</p>
+<h1 class="cover-t">LUX Training by Department</h1>
+<p class="cover-s">Luck Swan Resort sales system — each department’s daily work, with real screens</p>
+<p class="cover-f">Luck Swan Resort · Version 1.9 · Dec 1, 2026</p>
+<aside>The sales system is a web app that works on computers, iPads and phones. Everyone sees the same data in real time. The menus you see depend on the role and permissions the administrator gives you. This manual covers every chapter, from signing in to each department’s work, with real screenshots for every step.</aside>
+</section>
+<section id="agenda" class="s-light s-foot">
+<p class="eyebrow">Quick guides by department</p>
+<h2>Contents</h2>
+<div class="agenda"><div class="ag"><p class="ag-n">1</p><p class="ag-t">All staff</p></div><div class="ag"><p class="ag-n">2</p><p class="ag-t">Sales</p></div><div class="ag"><p class="ag-n">3</p><p class="ag-t">Sales Manager</p></div><div class="ag"><p class="ag-n">4</p><p class="ag-t">Operations heads of department</p></div><div class="ag"><p class="ag-n">5</p><p class="ag-t">Accounting</p></div><div class="ag"><p class="ag-n">6</p><p class="ag-t">Human Resources</p></div><div class="ag"><p class="ag-n">7</p><p class="ag-t">Administrator</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+</section>
+<section id="all" class="s-dark s-div">
+<p class="div-n">Department 1 / 7</p>
+<h1 class="div-t">All staff</h1>
+<p class="div-m"><b>Menus:</b> Home · Leave Requests · Assigned tasks</p>
+<p class="div-c">What you can do</p><div class="pills"><p class="pill">Submit a QT request · Change day off · Missed fingerprint scan</p><p class="pill">Receive and confirm assigned tasks</p><p class="pill">Change your own language and color theme</p></div>
+<aside>All staff — Menus: Home · Leave Requests · Assigned tasks</aside>
+</section>
+<section id="all-steps1" class="s-light s-foot">
+<p class="eyebrow">All staff</p>
+<h2>Daily work</h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">1</p><p class="step-t">Sign in › change the language with the TH/EN/MY button.</p></div><div class="step" style="--i:1"><p class="step-n">2</p><p class="step-t">Leave Requests › choose the type › “+ New” › fill in the form › “Submit”.</p></div><div class="step" style="--i:2"><p class="step-n">3</p><p class="step-t">Check the status in the “My requests” tab. You can edit or delete a request until someone signs it.</p></div><div class="step" style="--i:3"><p class="step-n">4</p><p class="step-t">Assigned tasks: tap one on the Home page or in the bell › read it › tap “Confirm” when done.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Sign in › change the language with the TH/EN/MY button.
+2. Leave Requests › choose the type › “+ New” › fill in the form › “Submit”.
+3. Check the status in the “My requests” tab. You can edit or delete a request until someone signs it.
+4. Assigned tasks: tap one on the Home page or in the bell › read it › tap “Confirm” when done.</aside>
+</section>
+<section id="all-screen1" class="s-light s-foot">
+<p class="eyebrow">All staff · Real screen</p>
+<h2>Leave Requests (QT · Change day off · Missed fingerprint scan)</h2>
+<div class="screen"><div class="shot"><img src="img/leave-qt-en.webp" loading="lazy" alt="QT request form"></div>
+<div class="side"><p class="cap">QT request form</p><p class="intro">The Leave Requests menu replaces paper form HRSD08.1. There are 3 types: QT request · Change day off · Missed fingerprint scan.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Tap “+ New” on the card for the type you need.
+2. Fill in your full name, nickname, position, department and branch (filled in from your account; you can edit them).
+3. QT request: choose Work QT or Take QT (use QT), the start–end time and date. The system works out the hours for you.
+4. Change day off: choose Change day off or Change working time, from date… to date….</aside>
+</section>
+<section id="all-screen2" class="s-light s-foot">
+<p class="eyebrow">All staff · Real screen</p>
+<h2>Assignment &amp; Approve (assigned tasks and approvals)</h2>
+<div class="screen"><div class="shot"><img src="img/task-view-en.webp" loading="lazy" alt="Details of a received task"></div>
+<div class="side"><p class="cap">Details of a received task</p><p class="intro">Assign tasks to users or whole departments, track their status, and approve edited function sheets.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Assignment tab: see all tasks and filter by Pending / Confirmed — urgent tasks have an “Urgent” label and overdue tasks are red.
+2. Tap “+ Assign task”, enter the task name, details, assignee (a user or a department), due date and urgency. You can link it to a quotation.
+3. Assigning to a department: tap a location button (All locations · Resort · Boutique · มณีอินทร์ · ช.ดรักส์ · ช.เฮ้าส์ · ภูมณีพันธุ์) — the number on the button is how many staff that department has at that location — then tick the staff (none ticked = the whole department). The location is shown in the task list.
+4. The ⚙ button next to the heading (administrator): Assignment permissions, 2 ways — “Org chart” (a role higher up can assign work to every role and department below it; change “Reports to” to move one; − + Fit 100% buttons to zoom; and ✏️ rename, ＋ add a role/department, 🗑 delete on each box) or “Selection form” (choose, for each role, which roles and departments it can assign work to) — tap Save and the chosen way is used.</aside>
+</section>
+<section id="all-screen3" class="s-light s-foot">
+<p class="eyebrow">All staff · Real screen</p>
+<h2>Changing the language and color theme</h2>
+<div class="screen"><div class="shot"><img src="img/lang-en.webp" loading="lazy" alt="Language menu with 3 languages"></div>
+<div class="side"><p class="cap">Language menu with 3 languages</p><p class="intro">Make the screen easy for you to read. Settings are saved on the device you use and do not affect anyone else.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Change the language: tap the letter button (labeled TH/EN/MY) next to the bell, then choose ไทย (default) · English (US) · မြန်မာ.
+2. Change the color theme: tap the seven-color circle button next to the language button.
+3. Pick one of the 8 “Ready-made themes”, such as Standard, Ocean, Emerald or Royal purple — or tap a color circle under “Any color”.
+4. Mix your own: tap the Main color / Background circle to open the color picker, or type a color code such as #1E88E5.</aside>
+</section>
+<section id="sales" class="s-dark s-div">
+<p class="div-n">Department 2 / 7</p>
+<h1 class="div-t">Sales (sales staff)</h1>
+<p class="div-m"><b>Menus:</b> Home · Rooms &amp; Venues · Catering · Quotations · Function Sheets · Calendar · Leave Requests · Assignment</p>
+<p class="div-c">What you can do</p><div class="pills"><p class="pill">Create and send quotations</p><p class="pill">Discounts up to 10%</p><p class="pill">View function sheets and the booking calendar</p><p class="pill">Manage customer data</p></div>
+<aside>Sales (sales staff) — Menus: Home · Rooms &amp; Venues · Catering · Quotations · Function Sheets · Calendar · Leave Requests · Assignment</aside>
+</section>
+<section id="sales-steps1" class="s-light s-foot">
+<p class="eyebrow">Sales</p>
+<h2>Daily work <span class="part">1/3</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">1</p><p class="step-t">Tap “+ New quotation” › complete the 5 steps: Customer (you can enter the Tax ID) › Meeting rooms › Food › Guest rooms › Summary.</p></div><div class="step" style="--i:1"><p class="step-n">2</p><p class="step-t">Open the quotation › adjust items, discount and terms › tap Send / Print › choose Customer copy / Full quotation › you can edit details on the quotation › tap “Request approval” › print it for an administrator to sign.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Tap “+ New quotation” › complete the 5 steps: Customer (you can enter the Tax ID) › Meeting rooms › Food › Guest rooms › Summary.
+2. Open the quotation › adjust items, discount and terms › tap Send / Print › choose Customer copy / Full quotation › you can edit details on the quotation › tap “Request approval” › print it for an administrator to sign.</aside>
+</section>
+<section id="sales-steps2" class="s-light s-foot">
+<p class="eyebrow">Sales</p>
+<h2>Daily work <span class="part">2/3</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">3</p><p class="step-t">Wait for an administrator to “Approve quotation” (status becomes Awaiting booking confirmation) › email / LINE it to the customer › the customer confirms › tap “Customer confirmed booking” › wait for an administrator to “Approve event” › Function sheets › “+ Create from quote” › choose attendees and type of event.</p></div><div class="step" style="--i:1"><p class="step-n">4</p><p class="step-t">Fill in the daily schedule and each department’s tasks › follow up on acknowledgements.</p></div><div class="step" style="--i:2"><p class="step-n">5</p><p class="step-t">Check the calendar before taking a new event, to see free rooms · design the floor plan from the function sheet (the tables / rows panel works it out from the guests).</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>3. Wait for an administrator to “Approve quotation” (status becomes Awaiting booking confirmation) › email / LINE it to the customer › the customer confirms › tap “Customer confirmed booking” › wait for an administrator to “Approve event” › Function sheets › “+ Create from quote” › choose attendees and type of event.
+4. Fill in the daily schedule and each department’s tasks › follow up on acknowledgements.
+5. Check the calendar before taking a new event, to see free rooms · design the floor plan from the function sheet (the tables / rows panel works it out from the guests).</aside>
+</section>
+<section id="sales-steps3" class="s-light s-foot">
+<p class="eyebrow">Sales</p>
+<h2>Daily work <span class="part">3/3</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">6</p><p class="step-t">Catering › Lunch › Lunch Menu / Set Table › “+ Add to quote” › on the quotation tap “🍽 Pick dishes · Tables” · to send a file to the customer: Send / Print › “Save” › PDF</p></div><div class="step" style="--i:1"><p class="step-n">7</p><p class="step-t">Function details › “For operations” › “Save” as JPG/PDF and send it to the operations team on LINE.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>6. Catering › Lunch › Lunch Menu / Set Table › “+ Add to quote” › on the quotation tap “🍽 Pick dishes · Tables” · to send a file to the customer: Send / Print › “Save” › PDF
+7. Function details › “For operations” › “Save” as JPG/PDF and send it to the operations team on LINE.</aside>
+</section>
+<section id="sales-screen1" class="s-light s-foot">
+<p class="eyebrow">Sales · Real screen</p>
+<h2>Creating a new quotation (5 steps)</h2>
+<div class="screen"><div class="shot"><img src="img/wiz1-en.webp" loading="lazy" alt="Step 1 Customer and event details"></div>
+<div class="side"><p class="cap">Step 1 Customer and event details</p><p class="intro">Tap “+ New quotation” and the system walks you through it step by step. The net total (including service charge + VAT) is always shown on the right.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Step 1 Customer: fill in the event name* and customer/company*, Tax ID (13 digits, optional), contact person, phone, email, start–end dates and number of attendees, then tap “Next”.
+2. Step 2 Meeting rooms: choose a room layout and tick the rooms (the system shows capacity and price). You can choose half day/full day and an AV package.
+3. Step 3 Food: turn each meal on or off (morning coffee break · lunch · afternoon coffee break · gala dinner · cocktail), then choose menus. You can add dietary requirements.
+4. Step 4 Guest rooms: set the number of nights and the number of rooms of each type.</aside>
+</section>
+<section id="sales-screen2" class="s-light s-foot">
+<p class="eyebrow">Sales · Real screen</p>
+<h2>Quotations: list and editing</h2>
+<div class="screen"><div class="shot"><img src="img/quote-edit-en.webp" loading="lazy" alt="Quotation edit page and summary box"></div>
+<div class="side"><p class="cap">Quotation edit page and summary box</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Search by customer name or quotation number, then tap a row to open it — the “Owner” column after the number shows the user who made the quotation (on phones it shows under the event name).
+2. On the quotation page, items are grouped into Meeting Rooms · Food &amp; beverage · Guest Rooms. Edit quantities or prices right in the fields, and tap “+ Add item…” to add more.
+3. A menu with dishes to pick / priced by the table (e.g. Lunch Menu ชุดที่ 1): under the line’s name is a button “🍽 Pick dishes · Tables” and a line with the guests · tables · dishes picked — tap it, enter “Guests”, set “Tables” with − / + (suggested, at most 10 a table) and see the sum, e.g. 1 table × price (8 guests) + 3 guests × 50
+4. Yellow warnings in the window: “More than 10 a table” › tap “Use N tables” or keep it (charged as 8+3 guests) · “Fewer than 8 a table” › it is charged as full tables; tap “Use N table(s) (8+x guests)” or keep it — as agreed with the customer</aside>
+</section>
+<section id="sales-screen3" class="s-light s-foot">
+<p class="eyebrow">Sales · Real screen</p>
+<h2>Function Sheets (BEO)</h2>
+<div class="screen"><div class="shot"><img src="img/beo-en.webp" loading="lazy" alt="Function sheet: daily schedule and department cards"></div>
+<div class="side"><p class="cap">Function sheet: daily schedule and department cards</p><p class="intro">A function sheet is the work order for every department. It is created from a quotation at Event approved, and each department acknowledges it in the system.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. The list on the left has the tabs Not approved yet · Upcoming · Event ended · All — “Event ended” holds the sheets whose event’s last day has passed, the latest first (under All they carry a grey “Event ended” tag) · the tag shows the sheet’s current state: “Pending approval” (orange · an edited sheet shows “Edited · Pending approval”) · “Sent back” (red) · “Approved” (green) · under the event name are the function room and the number of guests
+2. Tap “+ Create from quote” and choose a quotation; rooms, food and guests come in automatically — only quotations at “Event approved” are listed (or tap “Function sheet” in the quotation’s status box).
+3. The header shows the event date, confirmed guests (+5% spare), venue, contact person and salesperson.
+4. Change the venue: tap the “Venue ✏️” box › a pop-up lets you choose the room (with its capacity) and the room layout Theatre · Classroom · U-shape · Banquet · Cocktail › “Save” — a red box warns if the guests exceed the capacity · the header shows “(changed from the quotation)”, and the list card, function details and floor plan follow · tap “Use the quotation” to go back to the original room.</aside>
+</section>
+<section id="sales-screen4" class="s-light s-foot">
+<p class="eyebrow">Sales · Real screen</p>
+<h2>Quotations: list and editing</h2>
+<div class="screen"><div class="shot"><img src="img/quote-dish-en.webp" loading="lazy" alt="Pick dishes · Tables: guests, tables, warnings and dishes ticked by group"></div>
+<div class="side"><p class="cap">Pick dishes · Tables: guests, tables, warnings and dishes ticked by group</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Search by customer name or quotation number, then tap a row to open it — the “Owner” column after the number shows the user who made the quotation (on phones it shows under the event name).
+2. On the quotation page, items are grouped into Meeting Rooms · Food &amp; beverage · Guest Rooms. Edit quantities or prices right in the fields, and tap “+ Add item…” to add more.
+3. A menu with dishes to pick / priced by the table (e.g. Lunch Menu ชุดที่ 1): under the line’s name is a button “🍽 Pick dishes · Tables” and a line with the guests · tables · dishes picked — tap it, enter “Guests”, set “Tables” with − / + (suggested, at most 10 a table) and see the sum, e.g. 1 table × price (8 guests) + 3 guests × 50
+4. Yellow warnings in the window: “More than 10 a table” › tap “Use N tables” or keep it (charged as 8+3 guests) · “Fewer than 8 a table” › it is charged as full tables; tap “Use N table(s) (8+x guests)” or keep it — as agreed with the customer</aside>
+</section>
+<section id="sales-screen5" class="s-light s-foot">
+<p class="eyebrow">Sales · Real screen</p>
+<h2>Printing and sending a quotation</h2>
+<div class="screen"><div class="shot"><img src="img/quote-save-en.webp" loading="lazy" alt="Saving the quotation as a PDF · PNG · JPG file"></div>
+<div class="side"><p class="cap">Saving the quotation as a PDF · PNG · JPG file</p><p class="intro">On the quotation page, tap “Send / Print”. You see a preview of the real document on the left and the sending panel on the right.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Check the document on the left (company header, customer, items, prices, terms).
+2. Choose the quotation format in the panel on the right: “Customer copy” (hides the separate service charge and VAT lines and shows the net total) or “Full quotation” (shows every line) — it is printed and sent in the format you choose.
+3. Tap “Edit details” (sales): the text on the quotation turns into dashed boxes you can type in, such as the customer name, address, Tax ID, item names, details, quantities, terms and the signatory’s name — the ↺ button = Use the system value. Then tap “Save changes” (it applies to that quotation only).
+4. Meeting room section on the quotation: shows the room photo and price. In edit mode you can type your own room details (tap “+ Insert the room’s details from the system” to bring in the existing text), and tap the photo to upload a new one, ✕ to remove the photo, or ↺ to use the room’s photo.</aside>
+</section>
+<section id="manager" class="s-dark s-div">
+<p class="div-n">Department 3 / 7</p>
+<h1 class="div-t">Sales Manager</h1>
+<p class="div-m"><b>Menus:</b> All Sales menus + Staff · Users</p>
+<p class="div-c">What you can do</p><div class="pills"><p class="pill">Everything Sales can do</p><p class="pill">Approve discounts over 10%</p><p class="pill">Plan staff shifts / approve shift extensions</p><p class="pill">Manage users</p></div>
+<aside>Sales Manager — Menus: All Sales menus + Staff · Users</aside>
+</section>
+<section id="manager-steps1" class="s-light s-foot">
+<p class="eyebrow">Sales Manager</p>
+<h2>Daily work <span class="part">1/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">1</p><p class="step-t">Review quotations with discounts over 10% and approve them.</p></div><div class="step" style="--i:1"><p class="step-n">2</p><p class="step-t">Check the Home page: monthly target and latest quotations.</p></div><div class="step" style="--i:2"><p class="step-n">3</p><p class="step-t">Assign work to the team: Assignment › “+ Assign task” (once an administrator gives permission in ⚙).</p></div><div class="step" style="--i:3"><p class="step-n">4</p><p class="step-t">Approve shift extension (QT) requests on the Shifts page.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Review quotations with discounts over 10% and approve them.
+2. Check the Home page: monthly target and latest quotations.
+3. Assign work to the team: Assignment › “+ Assign task” (once an administrator gives permission in ⚙).
+4. Approve shift extension (QT) requests on the Shifts page.</aside>
+</section>
+<section id="manager-steps2" class="s-light s-foot">
+<p class="eyebrow">Sales Manager</p>
+<h2>Daily work <span class="part">2/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">5</p><p class="step-t">Add/edit users in the sales team and set their permissions.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>5. Add/edit users in the sales team and set their permissions.</aside>
+</section>
+<section id="manager-screen1" class="s-light s-foot">
+<p class="eyebrow">Sales Manager · Real screen</p>
+<h2>Quotations: list and editing</h2>
+<div class="screen"><div class="shot"><img src="img/quote-edit-en.webp" loading="lazy" alt="Quotation edit page and summary box"></div>
+<div class="side"><p class="cap">Quotation edit page and summary box</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Search by customer name or quotation number, then tap a row to open it — the “Owner” column after the number shows the user who made the quotation (on phones it shows under the event name).
+2. On the quotation page, items are grouped into Meeting Rooms · Food &amp; beverage · Guest Rooms. Edit quantities or prices right in the fields, and tap “+ Add item…” to add more.
+3. A menu with dishes to pick / priced by the table (e.g. Lunch Menu ชุดที่ 1): under the line’s name is a button “🍽 Pick dishes · Tables” and a line with the guests · tables · dishes picked — tap it, enter “Guests”, set “Tables” with − / + (suggested, at most 10 a table) and see the sum, e.g. 1 table × price (8 guests) + 3 guests × 50
+4. Yellow warnings in the window: “More than 10 a table” › tap “Use N tables” or keep it (charged as 8+3 guests) · “Fewer than 8 a table” › it is charged as full tables; tap “Use N table(s) (8+x guests)” or keep it — as agreed with the customer</aside>
+</section>
+<section id="manager-screen2" class="s-light s-foot">
+<p class="eyebrow">Sales Manager · Real screen</p>
+<h2>Assignment &amp; Approve (assigned tasks and approvals)</h2>
+<div class="screen"><div class="shot"><img src="img/tasks-en.webp" loading="lazy" alt="Assigned task list and the ⚙ permissions button"></div>
+<div class="side"><p class="cap">Assigned task list and the ⚙ permissions button</p><p class="intro">Assign tasks to users or whole departments, track their status, and approve edited function sheets.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Assignment tab: see all tasks and filter by Pending / Confirmed — urgent tasks have an “Urgent” label and overdue tasks are red.
+2. Tap “+ Assign task”, enter the task name, details, assignee (a user or a department), due date and urgency. You can link it to a quotation.
+3. Assigning to a department: tap a location button (All locations · Resort · Boutique · มณีอินทร์ · ช.ดรักส์ · ช.เฮ้าส์ · ภูมณีพันธุ์) — the number on the button is how many staff that department has at that location — then tick the staff (none ticked = the whole department). The location is shown in the task list.
+4. The ⚙ button next to the heading (administrator): Assignment permissions, 2 ways — “Org chart” (a role higher up can assign work to every role and department below it; change “Reports to” to move one; − + Fit 100% buttons to zoom; and ✏️ rename, ＋ add a role/department, 🗑 delete on each box) or “Selection form” (choose, for each role, which roles and departments it can assign work to) — tap Save and the chosen way is used.</aside>
+</section>
+<section id="manager-screen3" class="s-light s-foot">
+<p class="eyebrow">Sales Manager · Real screen</p>
+<h2>Users, roles and permissions</h2>
+<div class="screen"><div class="shot"><img src="img/users-en.webp" loading="lazy" alt="User list and permissions panel"></div>
+<div class="side"><p class="cap">User list and permissions panel</p><p class="intro">The Users menu is where you create accounts, set roles and turn individual permissions on or off.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Search or filter by role: Sales Staff · Sales Manager · Head of Department · Accounting · Administrator.
+2. Tap “+ Add user”, enter the name, email (used to sign in), phone, role and department, then save. Tell the user their starting password and ask them to change it the first time they sign in.
+3. Tap a user’s name to open the panel on the right and turn each permission on or off, such as Create and send quotations · Discounts up to 10% · Approve discounts over 10% · View function sheets and the booking calendar · Manage customer data · Plan staff shifts · Manage users · Edit prices and packages · View leave request details (HR).
+4. Tap ✏️ to edit details, change the status (Active / Disabled), set up two-step verification or reset the password.</aside>
+</section>
+<section id="ops" class="s-dark s-div">
+<p class="div-n">Department 4 / 7</p>
+<h1 class="div-t">Operations heads of department (Kitchen/F&amp;B · Banquet · Engineering/AV · Front Office · Housekeeping)</h1>
+<p class="div-m"><b>Menus:</b> Home · Function Sheets · Calendar · Staff · Leave Requests · Assignment</p>
+<p class="div-c">What you can do</p><div class="pills"><p class="pill">View function sheets and the booking calendar</p><p class="pill">Plan staff shifts / approve shift extensions</p></div>
+<aside>Operations heads of department (Kitchen/F&amp;B · Banquet · Engineering/AV · Front Office · Housekeeping) — Menus: Home · Function Sheets · Calendar · Staff · Leave Requests · Assignment</aside>
+</section>
+<section id="ops-steps1" class="s-light s-foot">
+<p class="eyebrow">Operations heads of department</p>
+<h2>Daily work <span class="part">1/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">1</p><p class="step-t">Check the bell every morning: new or edited function sheets › open the sheet › tap “Acknowledge” on your department’s card.</p></div><div class="step" style="--i:1"><p class="step-n">2</p><p class="step-t">Check the daily schedule, attendees, type of event and floor plan to prepare items and staff (F&amp;B and banquet can design the plan: set rows/tables, rotate, add text boxes, or use a floor-plan picture as the plan).</p></div><div class="step" style="--i:2"><p class="step-n">3</p><p class="step-t">Edit the tasks in your department’s card — your department’s box in Function details changes at once.</p></div><div class="step" style="--i:3"><p class="step-n">4</p><p class="step-t">Staff › Shifts › choose the event › assign staff to shifts › request shift extensions when needed.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Check the bell every morning: new or edited function sheets › open the sheet › tap “Acknowledge” on your department’s card.
+2. Check the daily schedule, attendees, type of event and floor plan to prepare items and staff (F&amp;B and banquet can design the plan: set rows/tables, rotate, add text boxes, or use a floor-plan picture as the plan).
+3. Edit the tasks in your department’s card — your department’s box in Function details changes at once.
+4. Staff › Shifts › choose the event › assign staff to shifts › request shift extensions when needed.</aside>
+</section>
+<section id="ops-steps2" class="s-light s-foot">
+<p class="eyebrow">Operations heads of department</p>
+<h2>Daily work <span class="part">2/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">5</p><p class="step-t">Keep your department’s staff list up to date (add/edit/import).</p></div><div class="step" style="--i:1"><p class="step-n">6</p><p class="step-t">Staff › Work roster › your department › fill in shifts for the period (26–25) › sign the “Head” box.</p></div><div class="step" style="--i:2"><p class="step-n">7</p><p class="step-t">Tasks assigned to your department › open them › tap “Confirm” when everything is ready.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>5. Keep your department’s staff list up to date (add/edit/import).
+6. Staff › Work roster › your department › fill in shifts for the period (26–25) › sign the “Head” box.
+7. Tasks assigned to your department › open them › tap “Confirm” when everything is ready.</aside>
+</section>
+<section id="ops-screen1" class="s-light s-foot">
+<p class="eyebrow">Operations heads of department · Real screen</p>
+<h2>Function Sheets (BEO)</h2>
+<div class="screen"><div class="shot"><img src="img/beo-en.webp" loading="lazy" alt="Function sheet: daily schedule and department cards"></div>
+<div class="side"><p class="cap">Function sheet: daily schedule and department cards</p><p class="intro">A function sheet is the work order for every department. It is created from a quotation at Event approved, and each department acknowledges it in the system.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. The list on the left has the tabs Not approved yet · Upcoming · Event ended · All — “Event ended” holds the sheets whose event’s last day has passed, the latest first (under All they carry a grey “Event ended” tag) · the tag shows the sheet’s current state: “Pending approval” (orange · an edited sheet shows “Edited · Pending approval”) · “Sent back” (red) · “Approved” (green) · under the event name are the function room and the number of guests
+2. Tap “+ Create from quote” and choose a quotation; rooms, food and guests come in automatically — only quotations at “Event approved” are listed (or tap “Function sheet” in the quotation’s status box).
+3. The header shows the event date, confirmed guests (+5% spare), venue, contact person and salesperson.
+4. Change the venue: tap the “Venue ✏️” box › a pop-up lets you choose the room (with its capacity) and the room layout Theatre · Classroom · U-shape · Banquet · Cocktail › “Save” — a red box warns if the guests exceed the capacity · the header shows “(changed from the quotation)”, and the list card, function details and floor plan follow · tap “Use the quotation” to go back to the original room.</aside>
+</section>
+<section id="ops-screen2" class="s-light s-foot">
+<p class="eyebrow">Operations heads of department · Real screen</p>
+<h2>Shifts and shift extensions (QT)</h2>
+<div class="screen"><div class="shot"><img src="img/staff-shifts-en.webp" loading="lazy" alt="Shifts: summary, timeline and shift extensions"></div>
+<div class="side"><p class="cap">Shifts: summary, timeline and shift extensions</p><p class="intro">Staff › Shifts is where you put people on shifts for each event. The system works out how many staff are needed from the number of guests.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Choose the event at the top (tap the quotation name ▾) and choose the day.
+2. If there is no plan yet, tap “Create plan from the quotation” — shifts are made only for departments with “Apply rules” on in Head-count rules, with people per shift by the rules (a summary shows first, e.g. Kitchen/F&amp;B 4 per shift) — “Apply rules to this plan” works out an existing plan again.
+3. After the plan is made, a pop-up in the middle of the screen asks: “Auto-assign staff” = the system picks each department’s staff, from the event’s own property only, for every shift up to the number needed · “Assign myself” = shifts show in red, “Short of … people”; tap a shift or “Assign” to pick people yourself.
+4. The “Auto-assign staff” button (green, at the top) fills the people still missing at any time — people already chosen stay; it only fills the gaps and says how many are still short.</aside>
+</section>
+<section id="ops-screen3" class="s-light s-foot">
+<p class="eyebrow">Operations heads of department · Real screen</p>
+<h2>Work roster (monthly shift table)</h2>
+<div class="screen"><div class="shot"><img src="img/roster-en.webp" loading="lazy" alt="Work roster: department tabs, shift-code bar and the table"></div>
+<div class="side"><p class="cap">Work roster: department tabs, shift-code bar and the table</p><p class="intro">Staff › Work roster replaces the paper shift table. Each department has its own table in the same form; each period runs from the 26th to the 25th, for the selected property.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Choose the department in the bar at the top (✓ = already has this period’s table) and tap ‹ › to change period — heads of department open on their own department.
+2. Tap “Create this period’s table” — it uses the names and leave balances from the last period, or the department’s staff list.
+3. Fill in shifts: pick a code in the bar (ช6 · ช7 · ช8 · บ2 · ค4 · DAY OFF · EXTRA · CDO · WOP · VC · clear) and tap several cells in a row, or tap one cell to choose — CDO asks for the day taken off instead (dd/mm).
+4. Top rows: Room Forecast OCC% (filled in by HR) and Function Forecast/pax (the guests of the quotations booked that day, added up by the system).</aside>
+</section>
+<section id="acc" class="s-dark s-div">
+<p class="div-n">Department 5 / 7</p>
+<h1 class="div-t">Accounting</h1>
+<p class="div-m"><b>Menus:</b> Home · Quotations (view) · Function Sheets · Calendar · Leave Requests</p>
+<p class="div-c">What you can do</p><div class="pills"><p class="pill">View function sheets and the booking calendar</p><p class="pill">Manage customer data</p></div>
+<aside>Accounting — Menus: Home · Quotations (view) · Function Sheets · Calendar · Leave Requests</aside>
+</section>
+<section id="acc-steps1" class="s-light s-foot">
+<p class="eyebrow">Accounting</p>
+<h2>Daily work <span class="part">1/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">1</p><p class="step-t">Review quotations at Event approved: net total, deposit terms and customer details.</p></div><div class="step" style="--i:1"><p class="step-n">2</p><p class="step-t">Function Sheets › “Sales summary”: check revenue, food, guest rooms and tax invoice details › Print / PDF.</p></div><div class="step" style="--i:2"><p class="step-n">3</p><p class="step-t">Function details › “Accounting / Finance” section: see the total and cost details.</p></div><div class="step" style="--i:3"><p class="step-n">4</p><p class="step-t">Acknowledge the “Accounting” card on the function sheet.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Review quotations at Event approved: net total, deposit terms and customer details.
+2. Function Sheets › “Sales summary”: check revenue, food, guest rooms and tax invoice details › Print / PDF.
+3. Function details › “Accounting / Finance” section: see the total and cost details.
+4. Acknowledge the “Accounting” card on the function sheet.</aside>
+</section>
+<section id="acc-steps2" class="s-light s-foot">
+<p class="eyebrow">Accounting</p>
+<h2>Daily work <span class="part">2/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">5</p><p class="step-t">Calendar › Pipeline view to see amounts awaiting confirmation.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>5. Calendar › Pipeline view to see amounts awaiting confirmation.</aside>
+</section>
+<section id="acc-screen1" class="s-light s-foot">
+<p class="eyebrow">Accounting · Real screen</p>
+<h2>Function details and sales summary</h2>
+<div class="screen"><div class="shot"><img src="img/ss-en.webp" loading="lazy" alt="Function summary for sales"></div>
+<div class="side"><p class="cap">Function summary for sales</p><p class="intro">Printable forms that match the hotel’s original paper forms. Data comes from the quotation and function sheet.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Tap “Function details” — switch “Print preview / Edit details” · the header shows the name and logo of the event’s hotel (resort / boutique / Manee Inn) · the Function No. is issued automatically when the function sheet is made, by hotel: RS (resort) · BT (boutique) · MI (Manee Inn), e.g. BT3/69, each hotel counting on from its own highest number that year (it can be typed over) — the Edit details tab, “+ Add details” and issuing numbers are for admins, sales managers and sales staff only
+2. A sheet that was given another hotel’s number earlier (e.g. a boutique event numbered RS2/69) shows a yellow bar “Function No. … is …’s number, but this event is …’s” — tap “Change to BT…/69” to give it that hotel’s number
+3. The “Accounting / Finance” section (total, cost details, billing address) is only visible to administrators, sales managers, sales staff and accounting — other roles see only the Front Office section, at full width.
+4. “For sales / For operations” buttons (administrators, sales managers, sales staff, accounting): For sales = the full sheet with the finance part · For operations = the copy the operations team sees, without the finance part — printing and saving use the copy shown.</aside>
+</section>
+<section id="acc-screen2" class="s-light s-foot">
+<p class="eyebrow">Accounting · Real screen</p>
+<h2>Quotations: list and editing</h2>
+<div class="screen"><div class="shot"><img src="img/quotes-en.webp" loading="lazy" alt="Quotation list with status filters (Awaiting approval = orange · Awaiting booking confirmation = yellow)"></div>
+<div class="side"><p class="cap">Quotation list with status filters (Awaiting approval = orange · Awaiting booking confirmation = yellow)</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Search by customer name or quotation number, then tap a row to open it — the “Owner” column after the number shows the user who made the quotation (on phones it shows under the event name).
+2. On the quotation page, items are grouped into Meeting Rooms · Food &amp; beverage · Guest Rooms. Edit quantities or prices right in the fields, and tap “+ Add item…” to add more.
+3. A menu with dishes to pick / priced by the table (e.g. Lunch Menu ชุดที่ 1): under the line’s name is a button “🍽 Pick dishes · Tables” and a line with the guests · tables · dishes picked — tap it, enter “Guests”, set “Tables” with − / + (suggested, at most 10 a table) and see the sum, e.g. 1 table × price (8 guests) + 3 guests × 50
+4. Yellow warnings in the window: “More than 10 a table” › tap “Use N tables” or keep it (charged as 8+3 guests) · “Fewer than 8 a table” › it is charged as full tables; tap “Use N table(s) (8+x guests)” or keep it — as agreed with the customer</aside>
+</section>
+<section id="acc-screen3" class="s-light s-foot">
+<p class="eyebrow">Accounting · Real screen</p>
+<h2>Booking calendar</h2>
+<div class="screen"><div class="shot"><img src="img/cal-pipe-en.webp" loading="lazy" alt="Pipeline view"></div>
+<div class="side"><p class="cap">Pipeline view</p><p class="intro">The Calendar menu shows all events by date, color-coded by status.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Tap ‹ › to change the month, or “Today” to return to the current month.
+2. Switch between the Month · Week · Pipeline views.
+3. Filters on the left: status (Draft · Awaiting booking confirmation · Event approved) with counts and totals, and room/area — colours: draft grey · awaiting booking confirmation yellow · event approved green.
+4. Tap an event name in the calendar to open its function sheet (or the quotation if there is no function sheet yet).</aside>
+</section>
+<section id="hr" class="s-dark s-div">
+<p class="div-n">Department 6 / 7</p>
+<h1 class="div-t">Human Resources (HR)</h1>
+<p class="div-m"><b>Menus:</b> Leave Requests (Details) · Staff</p>
+<p class="div-c">What you can do</p><div class="pills"><p class="pill">View leave request details (HR)</p><p class="pill">View the staff list</p></div>
+<aside>Human Resources (HR) — Menus: Leave Requests (Details) · Staff</aside>
+</section>
+<section id="hr-steps1" class="s-light s-foot">
+<p class="eyebrow">Human Resources</p>
+<h2>Daily work <span class="part">1/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">1</p><p class="step-t">Leave Requests › “Details” tab.</p></div><div class="step" style="--i:1"><p class="step-n">2</p><p class="step-t">Filter by month, type, status or department, or search by name/nickname/number.</p></div><div class="step" style="--i:2"><p class="step-n">3</p><p class="step-t">See the summary per person: Work QT · Take QT · QT balance · Change day off · Missed fingerprint scan · Awaiting approval.</p></div><div class="step" style="--i:3"><p class="step-n">4</p><p class="step-t">Tap “Export to Excel” for payroll/reports.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Leave Requests › “Details” tab.
+2. Filter by month, type, status or department, or search by name/nickname/number.
+3. See the summary per person: Work QT · Take QT · QT balance · Change day off · Missed fingerprint scan · Awaiting approval.
+4. Tap “Export to Excel” for payroll/reports.</aside>
+</section>
+<section id="hr-steps2" class="s-light s-foot">
+<p class="eyebrow">Human Resources</p>
+<h2>Daily work <span class="part">2/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">5</p><p class="step-t">Check each location’s staff list in the Staff menu.</p></div><div class="step" style="--i:1"><p class="step-n">6</p><p class="step-t">Staff › Work roster: enter OCC% and opening leave balances, edit any department › sign the “HR” box.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>5. Check each location’s staff list in the Staff menu.
+6. Staff › Work roster: enter OCC% and opening leave balances, edit any department › sign the “HR” box.</aside>
+</section>
+<section id="hr-screen1" class="s-light s-foot">
+<p class="eyebrow">Human Resources · Real screen</p>
+<h2>Leave Requests (QT · Change day off · Missed fingerprint scan)</h2>
+<div class="screen"><div class="shot"><img src="img/leave-info-en.webp" loading="lazy" alt="Details for Human Resources"></div>
+<div class="side"><p class="cap">Details for Human Resources</p><p class="intro">The Leave Requests menu replaces paper form HRSD08.1. There are 3 types: QT request · Change day off · Missed fingerprint scan.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Tap “+ New” on the card for the type you need.
+2. Fill in your full name, nickname, position, department and branch (filled in from your account; you can edit them).
+3. QT request: choose Work QT or Take QT (use QT), the start–end time and date. The system works out the hours for you.
+4. Change day off: choose Change day off or Change working time, from date… to date….</aside>
+</section>
+<section id="hr-screen2" class="s-light s-foot">
+<p class="eyebrow">Human Resources · Real screen</p>
+<h2>Work roster (monthly shift table)</h2>
+<div class="screen"><div class="shot"><img src="img/roster-en.webp" loading="lazy" alt="Work roster: department tabs, shift-code bar and the table"></div>
+<div class="side"><p class="cap">Work roster: department tabs, shift-code bar and the table</p><p class="intro">Staff › Work roster replaces the paper shift table. Each department has its own table in the same form; each period runs from the 26th to the 25th, for the selected property.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Choose the department in the bar at the top (✓ = already has this period’s table) and tap ‹ › to change period — heads of department open on their own department.
+2. Tap “Create this period’s table” — it uses the names and leave balances from the last period, or the department’s staff list.
+3. Fill in shifts: pick a code in the bar (ช6 · ช7 · ช8 · บ2 · ค4 · DAY OFF · EXTRA · CDO · WOP · VC · clear) and tap several cells in a row, or tap one cell to choose — CDO asks for the day taken off instead (dd/mm).
+4. Top rows: Room Forecast OCC% (filled in by HR) and Function Forecast/pax (the guests of the quotations booked that day, added up by the system).</aside>
+</section>
+<section id="hr-screen3" class="s-light s-foot">
+<p class="eyebrow">Human Resources · Real screen</p>
+<h2>All staff, locations, departments and positions</h2>
+<div class="screen"><div class="shot"><img src="img/staff-emps-en.webp" loading="lazy" alt="All staff by location and department"></div>
+<div class="side"><p class="cap">All staff by location and department</p><p class="intro">Staff › All staff holds the staff list for every location: Resort · Boutique · มณีอินทร์ · ช.ดรักส์ · ช.เฮ้าส์ · ภูมณีพันธุ์.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Choose a location from the red pin bar (or “All locations”), then filter by department or search by name, position or phone number.
+2. Tap “+ Add staff”, fill in the full name, choose the location, department and position, enter the phone number and hours worked, then tap “Add staff”.
+3. Tap ✏️ to edit or 🗑 to delete (the system also removes the person from their shifts).
+4. The + button next to the Place / Department / Position fields: add a new one, rename it (all staff using it are updated) or delete it (only when no staff use it).</aside>
+</section>
+<section id="admin" class="s-dark s-div">
+<p class="div-n">Department 7 / 7</p>
+<h1 class="div-t">Administrator</h1>
+<p class="div-m"><b>Menus:</b> All menus</p>
+<p class="div-c">What you can do</p><div class="pills"><p class="pill">All permissions</p><p class="pill">Approve quotations and approve events</p><p class="pill">Sign and approve leave requests</p><p class="pill">Approve edited function sheets and overlapping room bookings</p><p class="pill">Edit guest room rates and menus</p><p class="pill">Manage users, roles and permissions</p></div>
+<aside>Administrator — Menus: All menus</aside>
+</section>
+<section id="admin-steps1" class="s-light s-foot">
+<p class="eyebrow">Administrator</p>
+<h2>Daily work <span class="part">1/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">1</p><p class="step-t">Home › quotations “Awaiting approval” › check the copy the salesperson printed for you to sign › tap “Approve quotation” (it becomes Awaiting booking confirmation automatically) or “Send back” with a reason › when sales report that the customer confirmed (🤝 in the LINE group), tap “Approve event”.</p></div><div class="step" style="--i:1"><p class="step-n">2</p><p class="step-t">Assignment &amp; Approve › Approve tab: approve edited function sheets · ⚙ Assignment permissions (org chart / form).</p></div><div class="step" style="--i:2"><p class="step-n">3</p><p class="step-t">Leave Requests › Awaiting approval tab › open the request › Sign / Reject.</p></div><div class="step" style="--i:3"><p class="step-n">4</p><p class="step-t">Users: create accounts, set roles, permissions and allowed properties, turn users on/off.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Home › quotations “Awaiting approval” › check the copy the salesperson printed for you to sign › tap “Approve quotation” (it becomes Awaiting booking confirmation automatically) or “Send back” with a reason › when sales report that the customer confirmed (🤝 in the LINE group), tap “Approve event”.
+2. Assignment &amp; Approve › Approve tab: approve edited function sheets · ⚙ Assignment permissions (org chart / form).
+3. Leave Requests › Awaiting approval tab › open the request › Sign / Reject.
+4. Users: create accounts, set roles, permissions and allowed properties, turn users on/off.</aside>
+</section>
+<section id="admin-steps2" class="s-light s-foot">
+<p class="eyebrow">Administrator</p>
+<h2>Daily work <span class="part">2/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">5</p><p class="step-t">Work roster: sign the “Manager” box · set the shift codes.</p></div><div class="step" style="--i:1"><p class="step-n">6</p><p class="step-t">Set guest room rates, edit meeting rooms (✏️ photos, prices, capacity) and update catering menus when prices change.</p></div><div class="step" style="--i:2"><p class="step-n">7</p><p class="step-t">Dashboard: follow sales · back up now and then (GitHub › Actions › Backup data).</p></div><div class="step" style="--i:3"><p class="step-n">8</p><p class="step-t">Junior sales role: Users › Roles › untick “Create and send quotations” so they can only look at rooms and menus.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>5. Work roster: sign the “Manager” box · set the shift codes.
+6. Set guest room rates, edit meeting rooms (✏️ photos, prices, capacity) and update catering menus when prices change.
+7. Dashboard: follow sales · back up now and then (GitHub › Actions › Backup data).
+8. Junior sales role: Users › Roles › untick “Create and send quotations” so they can only look at rooms and menus.</aside>
+</section>
+<section id="admin-screen1" class="s-light s-foot">
+<p class="eyebrow">Administrator · Real screen</p>
+<h2>Quotations: list and editing</h2>
+<div class="screen"><div class="shot"><img src="img/quote-approve-en.webp" loading="lazy" alt="Awaiting booking confirmation: quotation approved; sales tap “Customer confirmed booking” when the customer confirms"></div>
+<div class="side"><p class="cap">Awaiting booking confirmation: quotation approved; sales tap “Customer confirmed booking” when the customer confirms</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Search by customer name or quotation number, then tap a row to open it — the “Owner” column after the number shows the user who made the quotation (on phones it shows under the event name).
+2. On the quotation page, items are grouped into Meeting Rooms · Food &amp; beverage · Guest Rooms. Edit quantities or prices right in the fields, and tap “+ Add item…” to add more.
+3. A menu with dishes to pick / priced by the table (e.g. Lunch Menu ชุดที่ 1): under the line’s name is a button “🍽 Pick dishes · Tables” and a line with the guests · tables · dishes picked — tap it, enter “Guests”, set “Tables” with − / + (suggested, at most 10 a table) and see the sum, e.g. 1 table × price (8 guests) + 3 guests × 50
+4. Yellow warnings in the window: “More than 10 a table” › tap “Use N tables” or keep it (charged as 8+3 guests) · “Fewer than 8 a table” › it is charged as full tables; tap “Use N table(s) (8+x guests)” or keep it — as agreed with the customer</aside>
+</section>
+<section id="admin-screen2" class="s-light s-foot">
+<p class="eyebrow">Administrator · Real screen</p>
+<h2>Assignment &amp; Approve (assigned tasks and approvals)</h2>
+<div class="screen"><div class="shot"><img src="img/tasks-approve-en.webp" loading="lazy" alt="Approve: function sheets awaiting approval"></div>
+<div class="side"><p class="cap">Approve: function sheets awaiting approval</p><p class="intro">Assign tasks to users or whole departments, track their status, and approve edited function sheets.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Assignment tab: see all tasks and filter by Pending / Confirmed — urgent tasks have an “Urgent” label and overdue tasks are red.
+2. Tap “+ Assign task”, enter the task name, details, assignee (a user or a department), due date and urgency. You can link it to a quotation.
+3. Assigning to a department: tap a location button (All locations · Resort · Boutique · มณีอินทร์ · ช.ดรักส์ · ช.เฮ้าส์ · ภูมณีพันธุ์) — the number on the button is how many staff that department has at that location — then tick the staff (none ticked = the whole department). The location is shown in the task list.
+4. The ⚙ button next to the heading (administrator): Assignment permissions, 2 ways — “Org chart” (a role higher up can assign work to every role and department below it; change “Reports to” to move one; − + Fit 100% buttons to zoom; and ✏️ rename, ＋ add a role/department, 🗑 delete on each box) or “Selection form” (choose, for each role, which roles and departments it can assign work to) — tap Save and the chosen way is used.</aside>
+</section>
+<section id="admin-screen3" class="s-light s-foot">
+<p class="eyebrow">Administrator · Real screen</p>
+<h2>Leave Requests (QT · Change day off · Missed fingerprint scan)</h2>
+<div class="screen"><div class="shot"><img src="img/leave-view-en.webp" loading="lazy" alt="Request details and signing steps"></div>
+<div class="side"><p class="cap">Request details and signing steps</p><p class="intro">The Leave Requests menu replaces paper form HRSD08.1. There are 3 types: QT request · Change day off · Missed fingerprint scan.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Tap “+ New” on the card for the type you need.
+2. Fill in your full name, nickname, position, department and branch (filled in from your account; you can edit them).
+3. QT request: choose Work QT or Take QT (use QT), the start–end time and date. The system works out the hours for you.
+4. Change day off: choose Change day off or Change working time, from date… to date….</aside>
+</section>
+<section id="admin-screen4" class="s-light s-foot">
+<p class="eyebrow">Administrator · Real screen</p>
+<h2>Dashboard sales reports</h2>
+<div class="screen"><div class="shot"><img src="img/dash-en.webp" loading="lazy" alt="Dashboard of yearly and monthly revenue"></div>
+<div class="side"><p class="cap">Dashboard of yearly and monthly revenue</p><p class="intro">The Dashboard menu summarizes revenue by event date, by year and by month.</p></div></div>
+<p class="foot">LÜX · Training by department</p>
+<aside>1. Choose the year (‹ year ›) and a month, or “Whole year”.
+2. Summary boxes: confirmed revenue for the period · compared with last year · awaiting confirmation (Awaiting approval + Awaiting booking confirmation) · % closed.
+3. Monthly revenue chart (Event approved / awaiting confirmation): point at or tap a dot to see the figures, or tap “View as table”.
+4. You can export the data as a CSV file.</aside>
+</section>
+<section id="end" class="s-dark s-end">
+<p class="mark">L<span class="o">Ü</span>X</p>
+<h1 class="div-t">Learn more</h1>
+<div class="end-l"><p class="end-p">The full manual in 3 languages (ไทย · English · မြန်မာ) — opens on any device</p><p class="end-p">Sign in: luckswan-sales.it-luckswan.workers.dev</p><p class="end-p">Forgot your password or stuck? Call the administrator on 053-750-855</p></div>
+<aside>The full manual in 3 languages (ไทย · English · မြန်မာ) — opens on any device
+Sign in: luckswan-sales.it-luckswan.workers.dev
+Forgot your password or stuck? Call the administrator on 053-750-855</aside>
+</section>
+</div></div>
+<div class="bar"><a href="./">Languages</a><button id="prev" aria-label="Previous">‹ Previous</button><span class="n" aria-live="polite"></span><button id="next" aria-label="Next">Next ›</button><span class="hint">Use the arrow keys, swipe, or tap the sides to change slides</span><span class="sp"></span><button id="full">Full screen</button></div>
+<script>(function(){
+var S=[].slice.call(document.querySelectorAll('.frame section')),F=document.querySelector('.frame'),bar=document.querySelector('.bar'),cnt=document.querySelector('.n'),i=0;
+function fit(){var k=Math.min(innerWidth/1920,innerHeight/1080);F.style.transform='scale('+k+')';}
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(function(s,j){s.classList.toggle('on',j===i);});cnt.textContent=(i+1)+' / '+S.length;try{history.replaceState(null,'','#'+(i+1));}catch(e){}}
+var t;function wake(){bar.classList.remove('idle');clearTimeout(t);t=setTimeout(function(){bar.classList.add('idle');},3000);}
+document.getElementById('prev').onclick=function(){go(i-1);};document.getElementById('next').onclick=function(){go(i+1);};
+document.getElementById('full').onclick=function(){var d=document.documentElement;if(document.fullscreenElement){document.exitFullscreen();}else if(d.requestFullscreen){d.requestFullscreen().catch(function(){});}else if(d.webkitRequestFullscreen){d.webkitRequestFullscreen();}};
+addEventListener('keydown',function(e){if(['ArrowRight','ArrowDown','PageDown',' '].indexOf(e.key)>=0){e.preventDefault();go(i+1);}else if(['ArrowLeft','ArrowUp','PageUp'].indexOf(e.key)>=0){e.preventDefault();go(i-1);}else if(e.key==='Home'){go(0);}else if(e.key==='End'){go(S.length-1);}wake();});
+var x0=null;addEventListener('touchstart',function(e){x0=e.touches[0].clientX;wake();},{passive:true});
+addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(i+(dx<0?1:-1));x0=null;},{passive:true});
+document.querySelector('.stage').addEventListener('click',function(e){wake();if(e.clientX>innerWidth*0.66)go(i+1);else if(e.clientX<innerWidth*0.33)go(i-1);});
+addEventListener('mousemove',wake);addEventListener('resize',fit);
+addEventListener('hashchange',function(){var n=parseInt(location.hash.slice(1),10);if(!isNaN(n)&&n-1!==i)go(n-1);});
+var h=parseInt(location.hash.slice(1),10);fit();go(isNaN(h)?0:h-1);wake();})();</script></body></html>

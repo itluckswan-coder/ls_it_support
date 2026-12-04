@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>อบรมการใช้งานระบบ LUX ตามแผนก</title><link rel="stylesheet" href="../fonts.css">
+<style>/* LÜX: white first, colour only from the brand oranges; ink text on every orange fill */
+:root{--surface:#FFFFFF;--canvas:#FAF9F7;--line:#ECE8E3;--line-soft:#F0EDE9;--ink:#1F1A17;--ink-2:#4D4743;--muted:#6E6862;--subtle:#8F8983;
+--orange-600:#FE7E00;--orange-500:#FF9700;--amber-400:#FBA51A;--orange-ink:#A84F00;--orange-tint:#FFF1E0;--amber-tint:#FFF4DE;
+--meeting:#2F5D80;--meeting-tint:#E8EFF6;--danger:#D92D20;--danger-ink:#B42318;--danger-tint:#FEF3F2;--success:#1E7B3C;--success-tint:#E7F5EC;
+--on-ink:#F5F1EC;--on-ink-2:#CFC6BD}
+body{font-family:'IBM Plex Sans Thai',Tahoma,sans-serif;color:var(--ink)}
+section{padding:128px;box-sizing:border-box;counter-increment:page}
+h1,h2,h3{font-family:'Bai Jamjuree','IBM Plex Sans Thai',Tahoma,sans-serif}
+.s-light{background:var(--canvas)}
+.s-dark{background:var(--ink);color:var(--on-ink)}
+.s-foot{padding:120px 128px 160px}
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:var(--muted);margin:0}
+.eyebrow{font-size:26px;font-weight:600;color:var(--orange-ink);margin:0 0 8px}
+h2{font-size:56px;font-weight:600;line-height:1.2;margin:0 0 36px;color:var(--ink)}
+.part{color:var(--muted);font-weight:600}
+.mark{font-family:'Bai Jamjuree',Tahoma,sans-serif;font-size:56px;font-weight:700;letter-spacing:4px;margin:0;color:var(--on-ink)}
+.mark .o{color:var(--orange-600)}
+.s-cover{display:flex;flex-direction:column;justify-content:center;gap:28px}
+.cover-t{font-size:96px;font-weight:700;line-height:1.15;margin:0;color:var(--on-ink);max-width:1500px}
+.cover-s{font-size:34px;line-height:1.5;margin:0;color:var(--on-ink-2);max-width:1400px}
+.cover-f{position:absolute;left:128px;bottom:96px;font-size:26px;margin:0;color:var(--amber-400)}
+.agenda{display:grid;grid-template-columns:1fr 1fr;gap:20px 48px}
+.ag{display:flex;align-items:center;gap:24px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 28px}
+.ag-n{font-family:'Bai Jamjuree',Tahoma,sans-serif;font-size:36px;font-weight:700;margin:0;width:64px;height:64px;border-radius:999px;background:var(--orange-600);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none}
+.ag-t{font-size:32px;font-weight:600;line-height:1.35;margin:0}
+.s-div{display:flex;flex-direction:column;justify-content:center;gap:28px}
+.div-n{font-size:30px;font-weight:600;color:var(--amber-400);margin:0}
+.div-t{font-size:72px;font-weight:700;line-height:1.2;margin:0;color:var(--on-ink);max-width:1600px}
+.div-m{font-size:30px;line-height:1.55;margin:0;color:var(--on-ink-2);max-width:1600px}
+.div-m b{color:var(--on-ink)}
+.div-c{font-size:26px;font-weight:600;color:var(--amber-400);margin:12px 0 0}
+.pills{display:flex;flex-wrap:wrap;gap:14px}
+.pill{font-size:28px;margin:0;padding:10px 26px;border-radius:999px;background:var(--orange-tint);color:var(--ink)}
+.steps{display:flex;flex-direction:column;gap:20px}
+.step{display:flex;gap:28px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 32px;animation:rise .5s ease-out both;animation-delay:calc(var(--i) * 120ms)}
+.step-n{font-family:'Bai Jamjuree',Tahoma,sans-serif;font-size:30px;font-weight:700;margin:0;width:56px;height:56px;border-radius:999px;background:var(--orange-600);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none}
+.step-t{font-size:32px;line-height:1.5;margin:0;color:var(--ink)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.screen{display:flex;gap:48px;align-items:flex-start}
+.shot{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;flex:none}
+.shot img{width:844px;height:540px;object-fit:contain;border-radius:8px;display:block}
+.side{display:flex;flex-direction:column;gap:20px;width:720px}
+.cap{font-size:32px;font-weight:600;line-height:1.45;margin:0;padding-left:20px;border-left:6px solid var(--orange-600)}
+.intro{font-size:26px;line-height:1.6;margin:0;color:var(--ink-2)}
+.s-end{display:flex;flex-direction:column;justify-content:center;gap:32px}
+.end-l{display:flex;flex-direction:column;gap:18px}
+.end-p{font-size:32px;line-height:1.5;margin:0;color:var(--on-ink-2);padding-left:24px;border-left:6px solid var(--orange-600)}
+
+html,body{margin:0;height:100%;background:#1F1A17;overflow:hidden}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.frame{width:1920px;height:1080px;position:relative;transform-origin:center center;flex:none;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.frame section{position:absolute;inset:0;width:1920px;height:1080px;display:none;overflow:hidden}
+.frame section.on{display:flex}.frame section.on:not(.s-cover):not(.s-div):not(.s-end){display:block}
+.frame section aside{display:none}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(31,26,23,.86);color:#F5F1EC;font:14px 'IBM Plex Sans Thai',Tahoma,sans-serif;transition:opacity .3s}
+.bar button,.bar a{background:#3A332F;color:#F5F1EC;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer;text-decoration:none}
+.bar button:focus-visible,.bar a:focus-visible{outline:2px solid #FE7E00;outline-offset:2px}
+.bar .n{min-width:72px;text-align:center}.bar .sp{flex:1}.bar .hint{opacity:.7;font-size:13px}
+.bar.idle{opacity:0}
+.bar button,.bar a{white-space:nowrap}
+@media (max-width:1000px),(max-height:500px){.bar .hint{display:none}.bar button,.bar a{padding:6px 12px}.bar{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}}</style></head><body>
+<div class="stage"><div class="frame"><section id="cover" class="s-dark s-cover">
+<p class="mark">L<span class="o">Ü</span>X</p>
+<h1 class="cover-t">อบรมการใช้งานระบบ LUX ตามแผนก</h1>
+<p class="cover-s">ระบบงานขาย ลักษวรรณ รีสอร์ท — งานประจำวันของแต่ละแผนก พร้อมรูปหน้าจอจริง</p>
+<p class="cover-f">Luck Swan Resort · ฉบับ 1.9 · 1 ธ.ค. 2569</p>
+<aside>ระบบงานขายเป็นเว็บแอปที่ใช้ได้ทั้งคอมพิวเตอร์ iPad และมือถือ ทุกคนเห็นข้อมูลชุดเดียวกันแบบเรียลไทม์ เมนูที่แต่ละคนเห็นขึ้นกับบทบาทและสิทธิ์ที่ผู้ดูแลระบบกำหนดให้ คู่มือนี้อธิบายทุกหมวดตั้งแต่เข้าสู่ระบบจนถึงงานของแต่ละแผนก พร้อมรูปหน้าจอจริงประกอบทุกขั้นตอน</aside>
+</section>
+<section id="agenda" class="s-light s-foot">
+<p class="eyebrow">คู่มือย่อตามแผนก</p>
+<h2>เนื้อหา</h2>
+<div class="agenda"><div class="ag"><p class="ag-n">1</p><p class="ag-t">พนักงานทุกคน</p></div><div class="ag"><p class="ag-n">2</p><p class="ag-t">ฝ่ายขาย</p></div><div class="ag"><p class="ag-n">3</p><p class="ag-t">ผู้จัดการฝ่ายขาย</p></div><div class="ag"><p class="ag-n">4</p><p class="ag-t">หัวหน้าแผนกปฏิบัติการ</p></div><div class="ag"><p class="ag-n">5</p><p class="ag-t">บัญชี</p></div><div class="ag"><p class="ag-n">6</p><p class="ag-t">ฝ่ายทรัพยากรบุคคล</p></div><div class="ag"><p class="ag-n">7</p><p class="ag-t">ผู้ดูแลระบบ</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+</section>
+<section id="all" class="s-dark s-div">
+<p class="div-n">แผนก 1 / 7</p>
+<h1 class="div-t">พนักงานทุกคน</h1>
+<p class="div-m"><b>เมนู:</b> หน้าหลัก · การแจ้งใบลา · งานที่มอบหมาย</p>
+<p class="div-c">ทำอะไรได้บ้าง</p><div class="pills"><p class="pill">แจ้งใบลา QT · เปลี่ยนวันหยุด · ลืมสแกนนิ้ว</p><p class="pill">รับและยืนยันงานที่มอบหมาย</p><p class="pill">เปลี่ยนภาษาและธีมสีของตัวเอง</p></div>
+<aside>พนักงานทุกคน — เมนู: หน้าหลัก · การแจ้งใบลา · งานที่มอบหมาย</aside>
+</section>
+<section id="all-steps1" class="s-light s-foot">
+<p class="eyebrow">พนักงานทุกคน</p>
+<h2>งานประจำวัน</h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">1</p><p class="step-t">เข้าสู่ระบบ › เปลี่ยนภาษาได้ที่ปุ่ม TH/EN/MY</p></div><div class="step" style="--i:1"><p class="step-n">2</p><p class="step-t">การแจ้งใบลา › เลือกแบบ › “+ แจ้ง” › กรอก › “ส่งใบแจ้ง”</p></div><div class="step" style="--i:2"><p class="step-n">3</p><p class="step-t">ดูสถานะที่แท็บ “ใบของฉัน” แก้หรือลบได้ก่อนมีผู้ลงนาม</p></div><div class="step" style="--i:3"><p class="step-n">4</p><p class="step-t">งานที่มอบหมาย: กดจากหน้าหลักหรือกระดิ่ง › อ่าน › “ยืนยัน” เมื่อทำเสร็จ</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. เข้าสู่ระบบ › เปลี่ยนภาษาได้ที่ปุ่ม TH/EN/MY
+2. การแจ้งใบลา › เลือกแบบ › “+ แจ้ง” › กรอก › “ส่งใบแจ้ง”
+3. ดูสถานะที่แท็บ “ใบของฉัน” แก้หรือลบได้ก่อนมีผู้ลงนาม
+4. งานที่มอบหมาย: กดจากหน้าหลักหรือกระดิ่ง › อ่าน › “ยืนยัน” เมื่อทำเสร็จ</aside>
+</section>
+<section id="all-screen1" class="s-light s-foot">
+<p class="eyebrow">พนักงานทุกคน · หน้าจอจริง</p>
+<h2>การแจ้งใบลา (QT · เปลี่ยนวันหยุด · ลืมสแกนนิ้ว)</h2>
+<div class="screen"><div class="shot"><img src="img/leave-qt-th.webp" loading="lazy" alt="แบบฟอร์มแจ้งใบลา QT"></div>
+<div class="side"><p class="cap">แบบฟอร์มแจ้งใบลา QT</p><p class="intro">เมนู การแจ้งใบลา แทนแบบฟอร์มกระดาษ HRSD08.1 มี 3 แบบ: แจ้งใบลา QT · เปลี่ยนวันหยุด · ลืมสแกนนิ้ว</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. กด “+ แจ้ง” ในการ์ดแบบที่ต้องการ
+2. กรอก ชื่อ-สกุล ชื่อเล่น ตำแหน่ง แผนก สาขา (ระบบเติมจากบัญชีให้ แก้ได้)
+3. แจ้งใบลา QT: เลือก ทำ QT หรือ ลา QT (ใช้ QT) เวลาเริ่ม–ถึง และวันที่ ระบบคำนวณจำนวนชั่วโมงให้
+4. เปลี่ยนวันหยุด: เลือก เปลี่ยนวันหยุด หรือ เปลี่ยนเวลาทำงาน จากวันที่… เป็นวันที่…</aside>
+</section>
+<section id="all-screen2" class="s-light s-foot">
+<p class="eyebrow">พนักงานทุกคน · หน้าจอจริง</p>
+<h2>Assignment &amp; Approve (งานที่มอบหมายและการอนุมัติ)</h2>
+<div class="screen"><div class="shot"><img src="img/task-view-th.webp" loading="lazy" alt="รายละเอียดงานที่ได้รับ"></div>
+<div class="side"><p class="cap">รายละเอียดงานที่ได้รับ</p><p class="intro">มอบหมายงานให้ผู้ใช้หรือทั้งแผนก ติดตามสถานะ และอนุมัติใบฟังก์ชันที่แก้ไข</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. แท็บ Assignment: ดูงานทั้งหมด กรอง รอดำเนินการ / ยืนยันแล้ว — งานด่วนมีป้าย “ด่วน” งานเลยกำหนดเป็นสีแดง
+2. กด “+ มอบหมายงาน” กรอกชื่องาน รายละเอียด มอบให้ (ผู้ใช้ หรือ แผนก) กำหนดเสร็จ ความด่วน และผูกกับใบเสนอราคาได้
+3. มอบให้แผนก: กดปุ่ม “สถานที่” (ทุกสถานที่ · รีสอร์ท · บูติก · มณีอินทร์ · ช.ดรักส์ · ช.เฮ้าส์ · ภูมณีพันธุ์) ตัวเลขบนปุ่มบอกจำนวนพนักงานของแผนกในสถานที่นั้น แล้วติ๊กเลือกพนักงาน (ไม่เลือก = ทั้งแผนก) — สถานที่แสดงในตารางงาน
+4. ปุ่ม ⚙ ข้างหัวข้อ (ผู้ดูแลระบบ): ตั้งค่าสิทธิ์การสั่งงาน 2 แบบ — “แบบผังองค์กร” (บทบาทด้านบนสั่งงานได้ทุกบทบาทและแผนกที่อยู่ใต้สาย เปลี่ยน “อยู่ใต้” เพื่อย้าย มีปุ่ม − + พอดีจอ 100% สำหรับซูม และ ✏️ แก้ชื่อ ＋ เพิ่มบทบาท/แผนก 🗑 ลบ บนกล่อง) หรือ “แบบฟอร์มสำหรับเลือก” (แต่ละบทบาทเลือกบทบาทและแผนกที่สั่งงานได้) — กดบันทึกแล้วใช้แบบที่เลือก</aside>
+</section>
+<section id="all-screen3" class="s-light s-foot">
+<p class="eyebrow">พนักงานทุกคน · หน้าจอจริง</p>
+<h2>เปลี่ยนภาษาและธีมสี</h2>
+<div class="screen"><div class="shot"><img src="img/lang-th.webp" loading="lazy" alt="เมนูเปลี่ยนภาษา 3 ภาษา"></div>
+<div class="side"><p class="cap">เมนูเปลี่ยนภาษา 3 ภาษา</p><p class="intro">ปรับหน้าจอให้อ่านง่ายตามแต่ละคน การตั้งค่าจำไว้ในเครื่องที่ใช้ ไม่กระทบเครื่องคนอื่น</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. เปลี่ยนภาษา: กดปุ่มรูปตัวอักษร (มีป้าย TH/EN/MY) ข้างกระดิ่ง แล้วเลือก ไทย (ค่าเริ่มต้น) · English (US) · မြန်မာ
+2. เปลี่ยนธีมสี: กดปุ่มวงกลมเจ็ดสี ข้างปุ่มภาษา
+3. เลือก “ธีมของระบบ” 8 แบบ เช่น มาตรฐาน ทะเล มรกต ม่วงราชา — หรือกดวงกลมสีใน “ทุกสี”
+4. ผสมสีเอง: กดวงกลม สีหลัก / สีพื้นหลัง เพื่อเปิดตัวเลือกสี หรือพิมพ์โค้ดสี เช่น #1E88E5</aside>
+</section>
+<section id="sales" class="s-dark s-div">
+<p class="div-n">แผนก 2 / 7</p>
+<h1 class="div-t">ฝ่ายขาย (พนักงานขาย)</h1>
+<p class="div-m"><b>เมนู:</b> หน้าหลัก · การจัดการห้อง · จัดเลี้ยง · ใบเสนอราคา · ใบฟังก์ชัน · ปฏิทิน · การแจ้งใบลา · Assignment</p>
+<p class="div-c">ทำอะไรได้บ้าง</p><div class="pills"><p class="pill">สร้างและส่งใบเสนอราคา</p><p class="pill">ให้ส่วนลดได้ถึง 10%</p><p class="pill">ดูใบฟังก์ชันและปฏิทินการจอง</p><p class="pill">จัดการข้อมูลลูกค้า</p></div>
+<aside>ฝ่ายขาย (พนักงานขาย) — เมนู: หน้าหลัก · การจัดการห้อง · จัดเลี้ยง · ใบเสนอราคา · ใบฟังก์ชัน · ปฏิทิน · การแจ้งใบลา · Assignment</aside>
+</section>
+<section id="sales-steps1" class="s-light s-foot">
+<p class="eyebrow">ฝ่ายขาย</p>
+<h2>งานประจำวัน <span class="part">1/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">1</p><p class="step-t">กด “+ ใบเสนอราคาใหม่” › ทำ 5 ขั้น: ลูกค้า (ใส่เลขผู้เสียภาษีได้) › ห้องประชุม › อาหาร › ห้องพัก › สรุป</p></div><div class="step" style="--i:1"><p class="step-n">2</p><p class="step-t">เปิดใบเสนอราคา › ปรับรายการ ส่วนลด เงื่อนไข › กด ส่ง / พิมพ์ › เลือก ใบสำหรับลูกค้า / ฉบับเต็ม › แก้ข้อมูลบนใบได้ › กด “ส่งขออนุมัติ” › พิมพ์ใบให้ผู้ดูแลระบบเซ็น</p></div><div class="step" style="--i:2"><p class="step-n">3</p><p class="step-t">รอผู้ดูแลระบบ “อนุมัติใบเสนอราคา” (สถานะเป็นรอยืนยันการจอง) › ส่งอีเมล / LINE ให้ลูกค้า › ลูกค้ายืนยัน › กด “ลูกค้ายืนยันการจอง” › รอผู้ดูแลระบบ “อนุมัติจัดงาน” › ใบฟังก์ชัน › “+ สร้างจากใบเสนอ” › เลือกประเภทผู้เข้าร่วมงานและลักษณะงาน</p></div><div class="step" style="--i:3"><p class="step-n">4</p><p class="step-t">กรอกกำหนดการรายวันและงานของแต่ละแผนก › ติดตามการรับทราบ</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. กด “+ ใบเสนอราคาใหม่” › ทำ 5 ขั้น: ลูกค้า (ใส่เลขผู้เสียภาษีได้) › ห้องประชุม › อาหาร › ห้องพัก › สรุป
+2. เปิดใบเสนอราคา › ปรับรายการ ส่วนลด เงื่อนไข › กด ส่ง / พิมพ์ › เลือก ใบสำหรับลูกค้า / ฉบับเต็ม › แก้ข้อมูลบนใบได้ › กด “ส่งขออนุมัติ” › พิมพ์ใบให้ผู้ดูแลระบบเซ็น
+3. รอผู้ดูแลระบบ “อนุมัติใบเสนอราคา” (สถานะเป็นรอยืนยันการจอง) › ส่งอีเมล / LINE ให้ลูกค้า › ลูกค้ายืนยัน › กด “ลูกค้ายืนยันการจอง” › รอผู้ดูแลระบบ “อนุมัติจัดงาน” › ใบฟังก์ชัน › “+ สร้างจากใบเสนอ” › เลือกประเภทผู้เข้าร่วมงานและลักษณะงาน
+4. กรอกกำหนดการรายวันและงานของแต่ละแผนก › ติดตามการรับทราบ</aside>
+</section>
+<section id="sales-steps2" class="s-light s-foot">
+<p class="eyebrow">ฝ่ายขาย</p>
+<h2>งานประจำวัน <span class="part">2/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">5</p><p class="step-t">ดูปฏิทินก่อนรับงานใหม่ เพื่อเช็คห้องว่าง · ออกแบบผังงานได้จากใบฟังก์ชัน (แผงจำนวนโต๊ะ / แถว คำนวณจากจำนวนผู้เข้าร่วม)</p></div><div class="step" style="--i:1"><p class="step-n">6</p><p class="step-t">จัดเลี้ยง › อาหารกลางวัน › Lunch Menu / Set Table › “+ เพิ่มในใบเสนอ” › ในใบเสนอราคากด “🍽 เลือกอาหาร · จัดโต๊ะ” · ส่งไฟล์ให้ลูกค้า: ส่ง / พิมพ์ › “บันทึก” › PDF</p></div><div class="step" style="--i:2"><p class="step-n">7</p><p class="step-t">รายละเอียดฟังก์ชัน › “สำหรับ Operation” › “บันทึก” เป็น JPG/PDF ส่งให้ทีมหน้างานทาง LINE</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>5. ดูปฏิทินก่อนรับงานใหม่ เพื่อเช็คห้องว่าง · ออกแบบผังงานได้จากใบฟังก์ชัน (แผงจำนวนโต๊ะ / แถว คำนวณจากจำนวนผู้เข้าร่วม)
+6. จัดเลี้ยง › อาหารกลางวัน › Lunch Menu / Set Table › “+ เพิ่มในใบเสนอ” › ในใบเสนอราคากด “🍽 เลือกอาหาร · จัดโต๊ะ” · ส่งไฟล์ให้ลูกค้า: ส่ง / พิมพ์ › “บันทึก” › PDF
+7. รายละเอียดฟังก์ชัน › “สำหรับ Operation” › “บันทึก” เป็น JPG/PDF ส่งให้ทีมหน้างานทาง LINE</aside>
+</section>
+<section id="sales-screen1" class="s-light s-foot">
+<p class="eyebrow">ฝ่ายขาย · หน้าจอจริง</p>
+<h2>สร้างใบเสนอราคาใหม่ (5 ขั้นตอน)</h2>
+<div class="screen"><div class="shot"><img src="img/wiz1-th.webp" loading="lazy" alt="ขั้น 1 ข้อมูลลูกค้าและงาน"></div>
+<div class="side"><p class="cap">ขั้น 1 ข้อมูลลูกค้าและงาน</p><p class="intro">กด “+ ใบเสนอราคาใหม่” ระบบพาทำทีละขั้น ด้านขวาแสดงยอดสุทธิ (รวม Service + VAT) ตลอดเวลา</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. ขั้น 1 ลูกค้า: กรอกชื่องาน* และลูกค้า/บริษัท* เลขผู้เสียภาษี (เลข 13 หลัก ไม่บังคับ) ผู้ติดต่อ โทรศัพท์ อีเมล วันเริ่ม–วันสิ้นสุด และจำนวนผู้เข้าร่วม แล้วกด “ถัดไป”
+2. ขั้น 2 ห้องประชุม: เลือกรูปแบบห้อง และติ๊กเลือกห้อง (ระบบบอกความจุและราคา) เลือกครึ่งวัน/เต็มวัน และ AV Package ได้
+3. ขั้น 3 อาหาร: เปิด/ปิดแต่ละมื้อ (Coffee break เช้า · อาหารกลางวัน · Coffee break บ่าย · Gala dinner · Cocktail) แล้วเลือกเมนู เพิ่มข้อจำกัดด้านอาหารได้
+4. ขั้น 4 ห้องพัก: กำหนดจำนวนคืน และจำนวนห้องแต่ละประเภท</aside>
+</section>
+<section id="sales-screen2" class="s-light s-foot">
+<p class="eyebrow">ฝ่ายขาย · หน้าจอจริง</p>
+<h2>ใบเสนอราคา: รายการและการแก้ไข</h2>
+<div class="screen"><div class="shot"><img src="img/quote-edit-th.webp" loading="lazy" alt="หน้าแก้ไขใบเสนอราคาและกล่องสรุปยอด"></div>
+<div class="side"><p class="cap">หน้าแก้ไขใบเสนอราคาและกล่องสรุปยอด</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. ค้นหาด้วยชื่อลูกค้าหรือเลขที่ใบ แล้วกดแถวเพื่อเปิด — คอลัมน์ “ผู้รับผิดชอบ” ต่อจากเลขที่ บอกชื่อผู้ใช้ที่สร้างใบนั้น (บนมือถือแสดงใต้ชื่องาน)
+2. ในหน้าใบเสนอราคา รายการแบ่งเป็น ห้องประชุม · อาหารและเครื่องดื่ม · ห้องพัก — แก้จำนวนหรือราคาในช่องได้ทันที กด “+ เพิ่มรายการ…” เพื่อเพิ่ม
+3. เมนูที่ให้ลูกค้าเลือกอาหาร / คิดราคาแบบโต๊ะ (เช่น Lunch Menu ชุดที่ 1): ใต้ชื่อรายการมีปุ่ม “🍽 เลือกอาหาร · จัดโต๊ะ” และบรรทัดบอกจำนวนท่าน · โต๊ะ · จานที่เลือกแล้ว — กดเปิดหน้าต่าง ใส่ “จำนวนท่าน” ปรับ “จำนวนโต๊ะ” ด้วย − / + (ระบบเสนอให้ โต๊ะละไม่เกิน 10 ท่าน) แล้วดูยอด เช่น 1 โต๊ะ × ราคา (8 ท่าน) + 3 ท่าน × 50
+4. ป้ายเตือนสีเหลืองในหน้าต่าง: “เกิน 10 ท่านต่อโต๊ะ” › กด “เพิ่มเป็น N โต๊ะ” หรือคงไว้ (คิดเป็น 8+3 ท่าน) · “มีไม่ถึง 8 ท่านต่อโต๊ะ” › ตอนนี้คิดราคาเต็มโต๊ะ กด “ลดเป็น N โต๊ะ (คิด 8+x ท่าน)” หรือคงไว้ — เลือกตามที่ตกลงกับลูกค้า</aside>
+</section>
+<section id="sales-screen3" class="s-light s-foot">
+<p class="eyebrow">ฝ่ายขาย · หน้าจอจริง</p>
+<h2>ใบฟังก์ชัน (BEO)</h2>
+<div class="screen"><div class="shot"><img src="img/beo-th.webp" loading="lazy" alt="ใบฟังก์ชัน: กำหนดการรายวันและการ์ดแต่ละแผนก"></div>
+<div class="side"><p class="cap">ใบฟังก์ชัน: กำหนดการรายวันและการ์ดแต่ละแผนก</p><p class="intro">เมนู ใบฟังก์ชัน เป็นใบสั่งงานให้ทุกแผนก สร้างจากใบเสนอราคาที่อนุมัติจัดงานแล้ว แต่ละแผนกกดรับทราบได้ในระบบ</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. รายการด้านซ้ายแบ่งเป็น ยังไม่อนุมัติ · ใกล้ถึง · งานจบแล้ว · ทั้งหมด — “งานจบแล้ว” คือใบที่วันสุดท้ายของงานผ่านไปแล้ว งานที่เพิ่งจบอยู่บนสุด (ในแท็บ ทั้งหมด มีป้ายสีเทา “งานจบแล้ว”) · ป้ายบอกสถานะปัจจุบันของใบ: “รออนุมัติ” (สีส้ม · ใบที่แก้ไขขึ้น “แก้ไข · รออนุมัติ”) · “ถูกตีกลับ” (สีแดง) · “อนุมัติแล้ว” (สีเขียว) · ใต้ชื่องานแสดงชื่อห้องจัดงานและจำนวนท่าน
+2. กด “+ สร้างจากใบเสนอ” แล้วเลือกใบเสนอราคา ระบบดึงห้อง อาหาร จำนวนคนให้อัตโนมัติ — รายการแสดงเฉพาะใบเสนอราคาที่ “อนุมัติจัดงาน” แล้ว (หรือกดปุ่ม “ใบฟังก์ชัน” ในกรอบสถานะของใบเสนอราคา)
+3. ส่วนหัวแสดง วันงาน จำนวนยืนยัน (+5% สำรอง) ห้องจัดงาน ผู้ติดต่อ และฝ่ายขาย
+4. เปลี่ยนห้องจัดงาน: กดช่อง “ห้องจัดงาน ✏️” › ป๊อปอัพให้เลือกห้อง (บอกจำนวนคนที่รองรับ) และรูปแบบการจัดห้อง Theatre · Classroom · U-shape · Banquet · Cocktail › “บันทึก” — มีกรอบแดงเตือนถ้าจำนวนท่านเกินความจุ · หัวใบขึ้น “(เปลี่ยนจากใบเสนอราคา)” การ์ดในรายการ รายละเอียดฟังก์ชัน และออกแบบผังงานเปลี่ยนตาม · กด “ใช้ตามใบเสนอราคา” เพื่อกลับไปห้องเดิม</aside>
+</section>
+<section id="sales-screen4" class="s-light s-foot">
+<p class="eyebrow">ฝ่ายขาย · หน้าจอจริง</p>
+<h2>ใบเสนอราคา: รายการและการแก้ไข</h2>
+<div class="screen"><div class="shot"><img src="img/quote-dish-th.webp" loading="lazy" alt="เลือกอาหารและจัดโต๊ะ: จำนวนท่าน จำนวนโต๊ะ ป้ายเตือน และติ๊กอาหารทีละหมวด"></div>
+<div class="side"><p class="cap">เลือกอาหารและจัดโต๊ะ: จำนวนท่าน จำนวนโต๊ะ ป้ายเตือน และติ๊กอาหารทีละหมวด</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. ค้นหาด้วยชื่อลูกค้าหรือเลขที่ใบ แล้วกดแถวเพื่อเปิด — คอลัมน์ “ผู้รับผิดชอบ” ต่อจากเลขที่ บอกชื่อผู้ใช้ที่สร้างใบนั้น (บนมือถือแสดงใต้ชื่องาน)
+2. ในหน้าใบเสนอราคา รายการแบ่งเป็น ห้องประชุม · อาหารและเครื่องดื่ม · ห้องพัก — แก้จำนวนหรือราคาในช่องได้ทันที กด “+ เพิ่มรายการ…” เพื่อเพิ่ม
+3. เมนูที่ให้ลูกค้าเลือกอาหาร / คิดราคาแบบโต๊ะ (เช่น Lunch Menu ชุดที่ 1): ใต้ชื่อรายการมีปุ่ม “🍽 เลือกอาหาร · จัดโต๊ะ” และบรรทัดบอกจำนวนท่าน · โต๊ะ · จานที่เลือกแล้ว — กดเปิดหน้าต่าง ใส่ “จำนวนท่าน” ปรับ “จำนวนโต๊ะ” ด้วย − / + (ระบบเสนอให้ โต๊ะละไม่เกิน 10 ท่าน) แล้วดูยอด เช่น 1 โต๊ะ × ราคา (8 ท่าน) + 3 ท่าน × 50
+4. ป้ายเตือนสีเหลืองในหน้าต่าง: “เกิน 10 ท่านต่อโต๊ะ” › กด “เพิ่มเป็น N โต๊ะ” หรือคงไว้ (คิดเป็น 8+3 ท่าน) · “มีไม่ถึง 8 ท่านต่อโต๊ะ” › ตอนนี้คิดราคาเต็มโต๊ะ กด “ลดเป็น N โต๊ะ (คิด 8+x ท่าน)” หรือคงไว้ — เลือกตามที่ตกลงกับลูกค้า</aside>
+</section>
+<section id="sales-screen5" class="s-light s-foot">
+<p class="eyebrow">ฝ่ายขาย · หน้าจอจริง</p>
+<h2>พิมพ์และส่งใบเสนอราคา</h2>
+<div class="screen"><div class="shot"><img src="img/quote-save-th.webp" loading="lazy" alt="บันทึกใบเสนอราคาเป็นไฟล์ PDF · PNG · JPG"></div>
+<div class="side"><p class="cap">บันทึกใบเสนอราคาเป็นไฟล์ PDF · PNG · JPG</p><p class="intro">จากหน้าใบเสนอราคา กดปุ่ม “ส่ง / พิมพ์” จะเห็นตัวอย่างเอกสารจริงด้านซ้าย และแผงส่งด้านขวา</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. ตรวจเอกสารด้านซ้าย (หัวบริษัท ผู้รับบริการ รายการ ราคา เงื่อนไข)
+2. เลือกรูปแบบใบเสนอราคาที่แผงขวา: “ใบเสนอราคาสำหรับลูกค้า” (ซ่อนบรรทัดแยก Service Charge และ VAT แสดงยอดรวมสุทธิ) หรือ “ใบเสนอราคาฉบับเต็ม” (แสดงครบทุกบรรทัด) — พิมพ์และส่งตามแบบที่เลือก
+3. กด “แก้ไขข้อมูล” (ฝ่ายขาย): ข้อความบนใบกลายเป็นช่องเส้นประให้พิมพ์แก้ได้ เช่น ชื่อลูกค้า ที่อยู่ เลขผู้เสียภาษี ชื่อรายการ รายละเอียด จำนวน เงื่อนไข ชื่อผู้ลงนาม — ปุ่ม ↺ = ใช้ค่าจากระบบ แล้วกด “บันทึกแก้ไขข้อมูล” (มีผลเฉพาะใบนั้น)
+4. ส่วนห้องประชุมบนใบ: แสดงรูปห้องและราคา พิมพ์รายละเอียดห้องเองได้ในโหมดแก้ไข (กด “+ ใส่รายละเอียดห้องจากระบบ” เพื่อดึงข้อความเดิม) และกดที่รูปเพื่ออัปโหลดรูปใหม่ ✕ ลบรูป ↺ ใช้รูปของห้อง</aside>
+</section>
+<section id="manager" class="s-dark s-div">
+<p class="div-n">แผนก 3 / 7</p>
+<h1 class="div-t">ผู้จัดการฝ่ายขาย</h1>
+<p class="div-m"><b>เมนู:</b> ทุกเมนูของฝ่ายขาย + พนักงาน · ผู้ใช้งาน</p>
+<p class="div-c">ทำอะไรได้บ้าง</p><div class="pills"><p class="pill">ทุกอย่างของฝ่ายขาย</p><p class="pill">อนุมัติส่วนลดเกิน 10%</p><p class="pill">จัดรอบพนักงาน / อนุมัติต่อรอบ</p><p class="pill">จัดการผู้ใช้งาน</p></div>
+<aside>ผู้จัดการฝ่ายขาย — เมนู: ทุกเมนูของฝ่ายขาย + พนักงาน · ผู้ใช้งาน</aside>
+</section>
+<section id="manager-steps1" class="s-light s-foot">
+<p class="eyebrow">ผู้จัดการฝ่ายขาย</p>
+<h2>งานประจำวัน <span class="part">1/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">1</p><p class="step-t">ตรวจใบเสนอราคาที่ส่วนลดเกิน 10% แล้วอนุมัติ</p></div><div class="step" style="--i:1"><p class="step-n">2</p><p class="step-t">ดูหน้าหลัก: เป้าเดือน และใบเสนอราคาล่าสุด</p></div><div class="step" style="--i:2"><p class="step-n">3</p><p class="step-t">มอบหมายงานให้ทีม: Assignment › “+ มอบหมายงาน” (เมื่อผู้ดูแลระบบให้สิทธิ์ใน ⚙)</p></div><div class="step" style="--i:3"><p class="step-n">4</p><p class="step-t">อนุมัติคำขอต่อรอบ (QT) ในหน้ารอบพนักงาน</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. ตรวจใบเสนอราคาที่ส่วนลดเกิน 10% แล้วอนุมัติ
+2. ดูหน้าหลัก: เป้าเดือน และใบเสนอราคาล่าสุด
+3. มอบหมายงานให้ทีม: Assignment › “+ มอบหมายงาน” (เมื่อผู้ดูแลระบบให้สิทธิ์ใน ⚙)
+4. อนุมัติคำขอต่อรอบ (QT) ในหน้ารอบพนักงาน</aside>
+</section>
+<section id="manager-steps2" class="s-light s-foot">
+<p class="eyebrow">ผู้จัดการฝ่ายขาย</p>
+<h2>งานประจำวัน <span class="part">2/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">5</p><p class="step-t">เพิ่ม/แก้ไขผู้ใช้ในทีมขาย และกำหนดสิทธิ์</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>5. เพิ่ม/แก้ไขผู้ใช้ในทีมขาย และกำหนดสิทธิ์</aside>
+</section>
+<section id="manager-screen1" class="s-light s-foot">
+<p class="eyebrow">ผู้จัดการฝ่ายขาย · หน้าจอจริง</p>
+<h2>ใบเสนอราคา: รายการและการแก้ไข</h2>
+<div class="screen"><div class="shot"><img src="img/quote-edit-th.webp" loading="lazy" alt="หน้าแก้ไขใบเสนอราคาและกล่องสรุปยอด"></div>
+<div class="side"><p class="cap">หน้าแก้ไขใบเสนอราคาและกล่องสรุปยอด</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. ค้นหาด้วยชื่อลูกค้าหรือเลขที่ใบ แล้วกดแถวเพื่อเปิด — คอลัมน์ “ผู้รับผิดชอบ” ต่อจากเลขที่ บอกชื่อผู้ใช้ที่สร้างใบนั้น (บนมือถือแสดงใต้ชื่องาน)
+2. ในหน้าใบเสนอราคา รายการแบ่งเป็น ห้องประชุม · อาหารและเครื่องดื่ม · ห้องพัก — แก้จำนวนหรือราคาในช่องได้ทันที กด “+ เพิ่มรายการ…” เพื่อเพิ่ม
+3. เมนูที่ให้ลูกค้าเลือกอาหาร / คิดราคาแบบโต๊ะ (เช่น Lunch Menu ชุดที่ 1): ใต้ชื่อรายการมีปุ่ม “🍽 เลือกอาหาร · จัดโต๊ะ” และบรรทัดบอกจำนวนท่าน · โต๊ะ · จานที่เลือกแล้ว — กดเปิดหน้าต่าง ใส่ “จำนวนท่าน” ปรับ “จำนวนโต๊ะ” ด้วย − / + (ระบบเสนอให้ โต๊ะละไม่เกิน 10 ท่าน) แล้วดูยอด เช่น 1 โต๊ะ × ราคา (8 ท่าน) + 3 ท่าน × 50
+4. ป้ายเตือนสีเหลืองในหน้าต่าง: “เกิน 10 ท่านต่อโต๊ะ” › กด “เพิ่มเป็น N โต๊ะ” หรือคงไว้ (คิดเป็น 8+3 ท่าน) · “มีไม่ถึง 8 ท่านต่อโต๊ะ” › ตอนนี้คิดราคาเต็มโต๊ะ กด “ลดเป็น N โต๊ะ (คิด 8+x ท่าน)” หรือคงไว้ — เลือกตามที่ตกลงกับลูกค้า</aside>
+</section>
+<section id="manager-screen2" class="s-light s-foot">
+<p class="eyebrow">ผู้จัดการฝ่ายขาย · หน้าจอจริง</p>
+<h2>Assignment &amp; Approve (งานที่มอบหมายและการอนุมัติ)</h2>
+<div class="screen"><div class="shot"><img src="img/tasks-th.webp" loading="lazy" alt="รายการงานที่มอบหมาย และปุ่ม ⚙ ตั้งค่าสิทธิ์"></div>
+<div class="side"><p class="cap">รายการงานที่มอบหมาย และปุ่ม ⚙ ตั้งค่าสิทธิ์</p><p class="intro">มอบหมายงานให้ผู้ใช้หรือทั้งแผนก ติดตามสถานะ และอนุมัติใบฟังก์ชันที่แก้ไข</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. แท็บ Assignment: ดูงานทั้งหมด กรอง รอดำเนินการ / ยืนยันแล้ว — งานด่วนมีป้าย “ด่วน” งานเลยกำหนดเป็นสีแดง
+2. กด “+ มอบหมายงาน” กรอกชื่องาน รายละเอียด มอบให้ (ผู้ใช้ หรือ แผนก) กำหนดเสร็จ ความด่วน และผูกกับใบเสนอราคาได้
+3. มอบให้แผนก: กดปุ่ม “สถานที่” (ทุกสถานที่ · รีสอร์ท · บูติก · มณีอินทร์ · ช.ดรักส์ · ช.เฮ้าส์ · ภูมณีพันธุ์) ตัวเลขบนปุ่มบอกจำนวนพนักงานของแผนกในสถานที่นั้น แล้วติ๊กเลือกพนักงาน (ไม่เลือก = ทั้งแผนก) — สถานที่แสดงในตารางงาน
+4. ปุ่ม ⚙ ข้างหัวข้อ (ผู้ดูแลระบบ): ตั้งค่าสิทธิ์การสั่งงาน 2 แบบ — “แบบผังองค์กร” (บทบาทด้านบนสั่งงานได้ทุกบทบาทและแผนกที่อยู่ใต้สาย เปลี่ยน “อยู่ใต้” เพื่อย้าย มีปุ่ม − + พอดีจอ 100% สำหรับซูม และ ✏️ แก้ชื่อ ＋ เพิ่มบทบาท/แผนก 🗑 ลบ บนกล่อง) หรือ “แบบฟอร์มสำหรับเลือก” (แต่ละบทบาทเลือกบทบาทและแผนกที่สั่งงานได้) — กดบันทึกแล้วใช้แบบที่เลือก</aside>
+</section>
+<section id="manager-screen3" class="s-light s-foot">
+<p class="eyebrow">ผู้จัดการฝ่ายขาย · หน้าจอจริง</p>
+<h2>ผู้ใช้งาน บทบาท และสิทธิ์</h2>
+<div class="screen"><div class="shot"><img src="img/users-th.webp" loading="lazy" alt="รายชื่อผู้ใช้และแผงสิทธิ์"></div>
+<div class="side"><p class="cap">รายชื่อผู้ใช้และแผงสิทธิ์</p><p class="intro">เมนู ผู้ใช้งาน สร้างบัญชี กำหนดบทบาท และเปิด/ปิดสิทธิ์รายคน</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. ค้นหาหรือกรองตามบทบาท: พนักงานขาย · ผู้จัดการฝ่ายขาย · หัวหน้าแผนก · บัญชี · ผู้ดูแลระบบ
+2. กด “+ เพิ่มผู้ใช้” กรอกชื่อ อีเมล (ใช้เข้าสู่ระบบ) เบอร์ บทบาท แผนก แล้วบันทึก — รหัสผ่านเริ่มต้นแจ้งผู้ใช้ให้เปลี่ยนเมื่อเข้าครั้งแรก
+3. กดชื่อผู้ใช้ เพื่อดูแผงด้านขวา เปิด/ปิดสิทธิ์รายข้อ เช่น สร้างและส่งใบเสนอราคา · ให้ส่วนลดได้ถึง 10% · อนุมัติส่วนลดเกิน 10% · ดูใบฟังก์ชันและปฏิทิน · จัดการข้อมูลลูกค้า · จัดรอบพนักงาน · จัดการผู้ใช้งาน · แก้ไขราคาและแพ็กเกจ · ดูข้อมูลรายละเอียดใบลา (ฝ่ายบุคคล)
+4. กด ✏️ เพื่อแก้ไขข้อมูล เปลี่ยนสถานะ (ใช้งานอยู่ / ปิดใช้) ยืนยันตัวตน 2 ขั้นตอน หรือรีเซ็ตรหัสผ่าน</aside>
+</section>
+<section id="ops" class="s-dark s-div">
+<p class="div-n">แผนก 4 / 7</p>
+<h1 class="div-t">หัวหน้าแผนกปฏิบัติการ (ครัว/F&amp;B · จัดเลี้ยง · ช่าง/AV · ส่วนหน้า · แม่บ้าน)</h1>
+<p class="div-m"><b>เมนู:</b> หน้าหลัก · ใบฟังก์ชัน · ปฏิทิน · พนักงาน · การแจ้งใบลา · Assignment</p>
+<p class="div-c">ทำอะไรได้บ้าง</p><div class="pills"><p class="pill">ดูใบฟังก์ชันและปฏิทินการจอง</p><p class="pill">จัดรอบพนักงาน / อนุมัติต่อรอบ</p></div>
+<aside>หัวหน้าแผนกปฏิบัติการ (ครัว/F&amp;B · จัดเลี้ยง · ช่าง/AV · ส่วนหน้า · แม่บ้าน) — เมนู: หน้าหลัก · ใบฟังก์ชัน · ปฏิทิน · พนักงาน · การแจ้งใบลา · Assignment</aside>
+</section>
+<section id="ops-steps1" class="s-light s-foot">
+<p class="eyebrow">หัวหน้าแผนกปฏิบัติการ</p>
+<h2>งานประจำวัน <span class="part">1/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">1</p><p class="step-t">เช็คกระดิ่งทุกเช้า: ใบฟังก์ชันใหม่หรือแก้ไข › เปิดใบ › กด “รับทราบ” ในการ์ดแผนกของตัวเอง</p></div><div class="step" style="--i:1"><p class="step-n">2</p><p class="step-t">ดูกำหนดการรายวัน ประเภทผู้เข้าร่วมงาน ลักษณะงาน และผังงาน เพื่อเตรียมของและคน (F&amp;B และจัดเลี้ยง: ออกแบบผังงานได้ ใส่จำนวนแถว/โต๊ะ หมุน เพิ่มกล่องข้อความ หรือใช้รูปผังที่ได้มาเป็นผังงาน)</p></div><div class="step" style="--i:2"><p class="step-n">3</p><p class="step-t">แก้รายการงานในการ์ดแผนกของตัวเอง — ช่องของแผนกในรายละเอียดฟังก์ชันเปลี่ยนตามทันที</p></div><div class="step" style="--i:3"><p class="step-n">4</p><p class="step-t">พนักงาน › รอบพนักงาน › เลือกงาน › จัดพนักงานเข้ารอบ › ขอต่อรอบเมื่อจำเป็น</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. เช็คกระดิ่งทุกเช้า: ใบฟังก์ชันใหม่หรือแก้ไข › เปิดใบ › กด “รับทราบ” ในการ์ดแผนกของตัวเอง
+2. ดูกำหนดการรายวัน ประเภทผู้เข้าร่วมงาน ลักษณะงาน และผังงาน เพื่อเตรียมของและคน (F&amp;B และจัดเลี้ยง: ออกแบบผังงานได้ ใส่จำนวนแถว/โต๊ะ หมุน เพิ่มกล่องข้อความ หรือใช้รูปผังที่ได้มาเป็นผังงาน)
+3. แก้รายการงานในการ์ดแผนกของตัวเอง — ช่องของแผนกในรายละเอียดฟังก์ชันเปลี่ยนตามทันที
+4. พนักงาน › รอบพนักงาน › เลือกงาน › จัดพนักงานเข้ารอบ › ขอต่อรอบเมื่อจำเป็น</aside>
+</section>
+<section id="ops-steps2" class="s-light s-foot">
+<p class="eyebrow">หัวหน้าแผนกปฏิบัติการ</p>
+<h2>งานประจำวัน <span class="part">2/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">5</p><p class="step-t">ดูแลรายชื่อพนักงานในแผนก (เพิ่ม/แก้ไข/นำเข้า)</p></div><div class="step" style="--i:1"><p class="step-n">6</p><p class="step-t">พนักงาน › ตารางการทำงาน › แผนกของตัวเอง › ลงกะทั้งรอบ (26–25) › ลงนามช่อง “หัวหน้า”</p></div><div class="step" style="--i:2"><p class="step-n">7</p><p class="step-t">งานที่มอบหมายให้แผนก › เปิดดู › กด “ยืนยัน” เมื่อเตรียมเสร็จ</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>5. ดูแลรายชื่อพนักงานในแผนก (เพิ่ม/แก้ไข/นำเข้า)
+6. พนักงาน › ตารางการทำงาน › แผนกของตัวเอง › ลงกะทั้งรอบ (26–25) › ลงนามช่อง “หัวหน้า”
+7. งานที่มอบหมายให้แผนก › เปิดดู › กด “ยืนยัน” เมื่อเตรียมเสร็จ</aside>
+</section>
+<section id="ops-screen1" class="s-light s-foot">
+<p class="eyebrow">หัวหน้าแผนกปฏิบัติการ · หน้าจอจริง</p>
+<h2>ใบฟังก์ชัน (BEO)</h2>
+<div class="screen"><div class="shot"><img src="img/beo-th.webp" loading="lazy" alt="ใบฟังก์ชัน: กำหนดการรายวันและการ์ดแต่ละแผนก"></div>
+<div class="side"><p class="cap">ใบฟังก์ชัน: กำหนดการรายวันและการ์ดแต่ละแผนก</p><p class="intro">เมนู ใบฟังก์ชัน เป็นใบสั่งงานให้ทุกแผนก สร้างจากใบเสนอราคาที่อนุมัติจัดงานแล้ว แต่ละแผนกกดรับทราบได้ในระบบ</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. รายการด้านซ้ายแบ่งเป็น ยังไม่อนุมัติ · ใกล้ถึง · งานจบแล้ว · ทั้งหมด — “งานจบแล้ว” คือใบที่วันสุดท้ายของงานผ่านไปแล้ว งานที่เพิ่งจบอยู่บนสุด (ในแท็บ ทั้งหมด มีป้ายสีเทา “งานจบแล้ว”) · ป้ายบอกสถานะปัจจุบันของใบ: “รออนุมัติ” (สีส้ม · ใบที่แก้ไขขึ้น “แก้ไข · รออนุมัติ”) · “ถูกตีกลับ” (สีแดง) · “อนุมัติแล้ว” (สีเขียว) · ใต้ชื่องานแสดงชื่อห้องจัดงานและจำนวนท่าน
+2. กด “+ สร้างจากใบเสนอ” แล้วเลือกใบเสนอราคา ระบบดึงห้อง อาหาร จำนวนคนให้อัตโนมัติ — รายการแสดงเฉพาะใบเสนอราคาที่ “อนุมัติจัดงาน” แล้ว (หรือกดปุ่ม “ใบฟังก์ชัน” ในกรอบสถานะของใบเสนอราคา)
+3. ส่วนหัวแสดง วันงาน จำนวนยืนยัน (+5% สำรอง) ห้องจัดงาน ผู้ติดต่อ และฝ่ายขาย
+4. เปลี่ยนห้องจัดงาน: กดช่อง “ห้องจัดงาน ✏️” › ป๊อปอัพให้เลือกห้อง (บอกจำนวนคนที่รองรับ) และรูปแบบการจัดห้อง Theatre · Classroom · U-shape · Banquet · Cocktail › “บันทึก” — มีกรอบแดงเตือนถ้าจำนวนท่านเกินความจุ · หัวใบขึ้น “(เปลี่ยนจากใบเสนอราคา)” การ์ดในรายการ รายละเอียดฟังก์ชัน และออกแบบผังงานเปลี่ยนตาม · กด “ใช้ตามใบเสนอราคา” เพื่อกลับไปห้องเดิม</aside>
+</section>
+<section id="ops-screen2" class="s-light s-foot">
+<p class="eyebrow">หัวหน้าแผนกปฏิบัติการ · หน้าจอจริง</p>
+<h2>รอบพนักงานและต่อรอบ (QT)</h2>
+<div class="screen"><div class="shot"><img src="img/staff-shifts-th.webp" loading="lazy" alt="รอบพนักงาน: สรุป ไทม์ไลน์ และต่อรอบ"></div>
+<div class="side"><p class="cap">รอบพนักงาน: สรุป ไทม์ไลน์ และต่อรอบ</p><p class="intro">เมนู พนักงาน › รอบพนักงาน จัดคนเข้ารอบของแต่ละงาน ระบบคำนวณจำนวนคนที่ต้องใช้จากจำนวนลูกค้า</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. เลือกงานด้านบน (กดชื่อใบเสนอราคา ▾) และเลือกวัน
+2. ถ้ายังไม่มีแผน กด “สร้างแผนจากใบเสนอราคา” — ระบบสร้างรอบเฉพาะแผนกที่เปิด “ใช้เงื่อนไข” ในเงื่อนไขจำนวนพนักงาน จำนวนคนต่อรอบตามเงื่อนไข (ก่อนกดจะเห็นสรุป เช่น ครัว/F&amp;B 4 คน/รอบ) — “ใช้เงื่อนไขกับแผนนี้” คำนวณจำนวนของแผนที่มีอยู่ใหม่
+3. หลังสร้างแผน จะมีป๊อปอัพกลางจอถาม: “จัดคนอัตโนมัติ” = ระบบเลือกพนักงานของแต่ละแผนก เฉพาะโรงแรมของงานนั้น ลงทุกรอบให้ครบจำนวน · “จัดเอง” = รอบขึ้นสีแดง “ขาด … คน” ให้กดรอบหรือปุ่ม “มอบหมาย” เพื่อเลือกคนเอง
+4. ปุ่ม “จัดคนอัตโนมัติ” (สีเขียว ด้านบน) กดเติมคนที่ยังขาดได้ทุกเมื่อ — คนที่เลือกไว้แล้วยังอยู่ ระบบเติมเฉพาะที่ขาด และแจ้งว่ายังขาดกี่คน</aside>
+</section>
+<section id="ops-screen3" class="s-light s-foot">
+<p class="eyebrow">หัวหน้าแผนกปฏิบัติการ · หน้าจอจริง</p>
+<h2>ตารางการทำงาน (ตารางกะรายเดือน)</h2>
+<div class="screen"><div class="shot"><img src="img/roster-th.webp" loading="lazy" alt="ตารางการทำงาน: เลือกแผนก แถบรหัสกะ และตาราง"></div>
+<div class="side"><p class="cap">ตารางการทำงาน: เลือกแผนก แถบรหัสกะ และตาราง</p><p class="intro">เมนู พนักงาน › ตารางการทำงาน แทนตารางกะกระดาษ แยกตารางของแต่ละแผนกในฟอร์มเดียวกัน ตัดรอบวันที่ 26 – 25 ของทุกเดือน ตามสถานที่ที่เลือก</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. เลือกแผนกจากแถบด้านบน (✓ = แผนกที่สร้างตารางรอบนี้แล้ว) และกด ‹ › เพื่อเปลี่ยนรอบ — หัวหน้าแผนกจะเปิดมาที่แผนกตัวเอง
+2. กด “สร้างตารางรอบนี้” — ใช้รายชื่อและยอดพักร้อนคงเหลือจากรอบก่อน หรือรายชื่อพนักงานของแผนก
+3. ลงกะ: เลือกรหัสจากแถบ (ช6 · ช7 · ช8 · บ2 · ค4 · DAY OFF · EXTRA · CDO · WOP · VC · ล้างช่อง) แล้วแตะช่องต่อกันได้หลายช่อง หรือแตะช่องเดียวเพื่อเลือก — CDO จะถามวันที่หยุดแทน (วว/ดด)
+4. แถวบน: Room Forecast OCC% (ฝ่ายบุคคลกรอก) และ Function Forecast/pax (ระบบรวมจำนวนท่านจากใบเสนอราคาที่จองในวันนั้น)</aside>
+</section>
+<section id="acc" class="s-dark s-div">
+<p class="div-n">แผนก 5 / 7</p>
+<h1 class="div-t">บัญชี</h1>
+<p class="div-m"><b>เมนู:</b> หน้าหลัก · ใบเสนอราคา (ดู) · ใบฟังก์ชัน · ปฏิทิน · การแจ้งใบลา</p>
+<p class="div-c">ทำอะไรได้บ้าง</p><div class="pills"><p class="pill">ดูใบฟังก์ชันและปฏิทินการจอง</p><p class="pill">จัดการข้อมูลลูกค้า</p></div>
+<aside>บัญชี — เมนู: หน้าหลัก · ใบเสนอราคา (ดู) · ใบฟังก์ชัน · ปฏิทิน · การแจ้งใบลา</aside>
+</section>
+<section id="acc-steps1" class="s-light s-foot">
+<p class="eyebrow">บัญชี</p>
+<h2>งานประจำวัน <span class="part">1/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">1</p><p class="step-t">ดูใบเสนอราคาที่อนุมัติจัดงานแล้ว: ยอดสุทธิ เงื่อนไขมัดจำ และข้อมูลลูกค้า</p></div><div class="step" style="--i:1"><p class="step-n">2</p><p class="step-t">ใบฟังก์ชัน › “ใบสรุปสำหรับฝ่ายขาย” ตรวจรายรับ ค่าอาหาร ห้องพัก และข้อมูลใบกำกับภาษี › พิมพ์ / PDF</p></div><div class="step" style="--i:2"><p class="step-n">3</p><p class="step-t">รายละเอียดฟังก์ชัน › ส่วน “แผนกบัญชี / การเงิน” ดูยอดรวมและรายละเอียดค่าใช้จ่าย</p></div><div class="step" style="--i:3"><p class="step-n">4</p><p class="step-t">รับทราบการ์ด “บัญชี (Accounting)” ในใบฟังก์ชัน</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. ดูใบเสนอราคาที่อนุมัติจัดงานแล้ว: ยอดสุทธิ เงื่อนไขมัดจำ และข้อมูลลูกค้า
+2. ใบฟังก์ชัน › “ใบสรุปสำหรับฝ่ายขาย” ตรวจรายรับ ค่าอาหาร ห้องพัก และข้อมูลใบกำกับภาษี › พิมพ์ / PDF
+3. รายละเอียดฟังก์ชัน › ส่วน “แผนกบัญชี / การเงิน” ดูยอดรวมและรายละเอียดค่าใช้จ่าย
+4. รับทราบการ์ด “บัญชี (Accounting)” ในใบฟังก์ชัน</aside>
+</section>
+<section id="acc-steps2" class="s-light s-foot">
+<p class="eyebrow">บัญชี</p>
+<h2>งานประจำวัน <span class="part">2/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">5</p><p class="step-t">ปฏิทิน › มุมมอง Pipeline ดูยอดที่รอยืนยัน</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>5. ปฏิทิน › มุมมอง Pipeline ดูยอดที่รอยืนยัน</aside>
+</section>
+<section id="acc-screen1" class="s-light s-foot">
+<p class="eyebrow">บัญชี · หน้าจอจริง</p>
+<h2>รายละเอียดฟังก์ชันและใบสรุปสำหรับฝ่ายขาย</h2>
+<div class="screen"><div class="shot"><img src="img/ss-th.webp" loading="lazy" alt="ใบสรุปรายละเอียดงานฟังก์ชันสำหรับฝ่ายขาย"></div>
+<div class="side"><p class="cap">ใบสรุปรายละเอียดงานฟังก์ชันสำหรับฝ่ายขาย</p><p class="intro">แบบฟอร์มสำหรับพิมพ์ ตรงตามฟอร์มกระดาษเดิมของโรงแรม ข้อมูลดึงจากใบเสนอราคาและใบฟังก์ชัน</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. กด “รายละเอียดฟังก์ชัน” — สลับ “ตัวอย่างพิมพ์ / แก้ไขข้อมูล” · หัวใบแสดงชื่อและโลโก้ของโรงแรมของงาน (รีสอร์ต / บูติก / มณีอินทร์) · Function No. ระบบออกเลขถัดไปให้อัตโนมัติตั้งแต่สร้างใบฟังก์ชัน แยกตามโรงแรม: RS (รีสอร์ต) · BT (บูติก) · MI (มณีอินทร์) เช่น BT3/69 แต่ละโรงแรมนับต่อจากเลขที่สูงที่สุดของตัวเองในปีนั้น (แก้เองได้) — แท็บแก้ไขข้อมูล ปุ่ม “+ เพิ่มรายละเอียด” และการออกเลข ใช้ได้เฉพาะผู้ดูแลระบบ ผู้จัดการฝ่ายขาย และพนักงานขาย
+2. ใบที่ได้เลขของโรงแรมอื่นไว้ก่อน (เช่น งานบูติกที่เป็น RS2/69) มีแถบสีเหลือง “Function No. … เป็นเลขของ… แต่งานนี้เป็นของ…” — กด “เปลี่ยนเป็น BT…/69” เพื่อใช้เลขของโรงแรมนั้น
+3. ส่วน “แผนกบัญชี / การเงิน” (ยอดรวม รายละเอียดค่าใช้จ่าย ที่อยู่ออกบิล) เห็นเฉพาะผู้ดูแลระบบ ผู้จัดการฝ่ายขาย พนักงานขาย และบัญชี — บทบาทอื่นเห็นเฉพาะแผนกต้อนรับเต็มความกว้าง
+4. ปุ่ม “สำหรับเซลล์ / สำหรับ Operation” (ผู้ดูแลระบบ ผู้จัดการฝ่ายขาย พนักงานขาย บัญชี): สำหรับเซลล์ = ใบเต็มมีส่วนการเงิน · สำหรับ Operation = ฉบับที่ทีมหน้างานเห็น ไม่มีส่วนการเงิน — การพิมพ์และการบันทึกไฟล์ใช้ฉบับที่เลือกอยู่</aside>
+</section>
+<section id="acc-screen2" class="s-light s-foot">
+<p class="eyebrow">บัญชี · หน้าจอจริง</p>
+<h2>ใบเสนอราคา: รายการและการแก้ไข</h2>
+<div class="screen"><div class="shot"><img src="img/quotes-th.webp" loading="lazy" alt="รายการใบเสนอราคาพร้อมตัวกรองสถานะ (รออนุมัติ = สีส้ม · รอยืนยันการจอง = สีเหลือง)"></div>
+<div class="side"><p class="cap">รายการใบเสนอราคาพร้อมตัวกรองสถานะ (รออนุมัติ = สีส้ม · รอยืนยันการจอง = สีเหลือง)</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. ค้นหาด้วยชื่อลูกค้าหรือเลขที่ใบ แล้วกดแถวเพื่อเปิด — คอลัมน์ “ผู้รับผิดชอบ” ต่อจากเลขที่ บอกชื่อผู้ใช้ที่สร้างใบนั้น (บนมือถือแสดงใต้ชื่องาน)
+2. ในหน้าใบเสนอราคา รายการแบ่งเป็น ห้องประชุม · อาหารและเครื่องดื่ม · ห้องพัก — แก้จำนวนหรือราคาในช่องได้ทันที กด “+ เพิ่มรายการ…” เพื่อเพิ่ม
+3. เมนูที่ให้ลูกค้าเลือกอาหาร / คิดราคาแบบโต๊ะ (เช่น Lunch Menu ชุดที่ 1): ใต้ชื่อรายการมีปุ่ม “🍽 เลือกอาหาร · จัดโต๊ะ” และบรรทัดบอกจำนวนท่าน · โต๊ะ · จานที่เลือกแล้ว — กดเปิดหน้าต่าง ใส่ “จำนวนท่าน” ปรับ “จำนวนโต๊ะ” ด้วย − / + (ระบบเสนอให้ โต๊ะละไม่เกิน 10 ท่าน) แล้วดูยอด เช่น 1 โต๊ะ × ราคา (8 ท่าน) + 3 ท่าน × 50
+4. ป้ายเตือนสีเหลืองในหน้าต่าง: “เกิน 10 ท่านต่อโต๊ะ” › กด “เพิ่มเป็น N โต๊ะ” หรือคงไว้ (คิดเป็น 8+3 ท่าน) · “มีไม่ถึง 8 ท่านต่อโต๊ะ” › ตอนนี้คิดราคาเต็มโต๊ะ กด “ลดเป็น N โต๊ะ (คิด 8+x ท่าน)” หรือคงไว้ — เลือกตามที่ตกลงกับลูกค้า</aside>
+</section>
+<section id="acc-screen3" class="s-light s-foot">
+<p class="eyebrow">บัญชี · หน้าจอจริง</p>
+<h2>ปฏิทินการจอง</h2>
+<div class="screen"><div class="shot"><img src="img/cal-pipe-th.webp" loading="lazy" alt="มุมมอง Pipeline"></div>
+<div class="side"><p class="cap">มุมมอง Pipeline</p><p class="intro">เมนู ปฏิทิน ดูงานทั้งหมดตามวัน แยกสีตามสถานะ</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. กด ‹ › เปลี่ยนเดือน หรือ “วันนี้” กลับเดือนปัจจุบัน
+2. สลับมุมมอง เดือน · สัปดาห์ · Pipeline
+3. ตัวกรองด้านซ้าย: สถานะ (ร่าง · รอยืนยันการจอง · อนุมัติจัดงาน) พร้อมจำนวนและยอด และกรองตามห้อง/พื้นที่ — สี: ร่าง เทา · รอยืนยันการจอง เหลือง · อนุมัติจัดงาน เขียว
+4. กดชื่องานในปฏิทิน เพื่อเปิดใบฟังก์ชัน (หรือใบเสนอราคาถ้ายังไม่มีใบฟังก์ชัน)</aside>
+</section>
+<section id="hr" class="s-dark s-div">
+<p class="div-n">แผนก 6 / 7</p>
+<h1 class="div-t">ฝ่ายทรัพยากรบุคคล (HR)</h1>
+<p class="div-m"><b>เมนู:</b> การแจ้งใบลา (ข้อมูลรายละเอียด) · พนักงาน</p>
+<p class="div-c">ทำอะไรได้บ้าง</p><div class="pills"><p class="pill">ดูข้อมูลรายละเอียดใบลา (ฝ่ายทรัพยากรบุคคล)</p><p class="pill">ดูรายชื่อพนักงาน</p></div>
+<aside>ฝ่ายทรัพยากรบุคคล (HR) — เมนู: การแจ้งใบลา (ข้อมูลรายละเอียด) · พนักงาน</aside>
+</section>
+<section id="hr-steps1" class="s-light s-foot">
+<p class="eyebrow">ฝ่ายทรัพยากรบุคคล</p>
+<h2>งานประจำวัน <span class="part">1/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">1</p><p class="step-t">การแจ้งใบลา › แท็บ “ข้อมูลรายละเอียด”</p></div><div class="step" style="--i:1"><p class="step-n">2</p><p class="step-t">กรองเดือน ประเภท สถานะ แผนก หรือค้นหาชื่อ/ชื่อเล่น/เลขที่</p></div><div class="step" style="--i:2"><p class="step-n">3</p><p class="step-t">ดูสรุปรายบุคคล: ทำ QT · ลา QT · คงเหลือ · เปลี่ยนวันหยุด · ลืมสแกนนิ้ว · รออนุมัติ</p></div><div class="step" style="--i:3"><p class="step-n">4</p><p class="step-t">กด “ส่งออก Excel” เพื่อทำเงินเดือน/รายงาน</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. การแจ้งใบลา › แท็บ “ข้อมูลรายละเอียด”
+2. กรองเดือน ประเภท สถานะ แผนก หรือค้นหาชื่อ/ชื่อเล่น/เลขที่
+3. ดูสรุปรายบุคคล: ทำ QT · ลา QT · คงเหลือ · เปลี่ยนวันหยุด · ลืมสแกนนิ้ว · รออนุมัติ
+4. กด “ส่งออก Excel” เพื่อทำเงินเดือน/รายงาน</aside>
+</section>
+<section id="hr-steps2" class="s-light s-foot">
+<p class="eyebrow">ฝ่ายทรัพยากรบุคคล</p>
+<h2>งานประจำวัน <span class="part">2/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">5</p><p class="step-t">ตรวจรายชื่อพนักงานแต่ละสถานที่ในเมนู พนักงาน</p></div><div class="step" style="--i:1"><p class="step-n">6</p><p class="step-t">พนักงาน › ตารางการทำงาน: กรอก OCC% และยอดพักร้อนต้นรอบ แก้ได้ทุกแผนก › ลงนามช่อง “ทรัพยากรบุคคล”</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>5. ตรวจรายชื่อพนักงานแต่ละสถานที่ในเมนู พนักงาน
+6. พนักงาน › ตารางการทำงาน: กรอก OCC% และยอดพักร้อนต้นรอบ แก้ได้ทุกแผนก › ลงนามช่อง “ทรัพยากรบุคคล”</aside>
+</section>
+<section id="hr-screen1" class="s-light s-foot">
+<p class="eyebrow">ฝ่ายทรัพยากรบุคคล · หน้าจอจริง</p>
+<h2>การแจ้งใบลา (QT · เปลี่ยนวันหยุด · ลืมสแกนนิ้ว)</h2>
+<div class="screen"><div class="shot"><img src="img/leave-info-th.webp" loading="lazy" alt="ข้อมูลรายละเอียดสำหรับฝ่ายบุคคล"></div>
+<div class="side"><p class="cap">ข้อมูลรายละเอียดสำหรับฝ่ายบุคคล</p><p class="intro">เมนู การแจ้งใบลา แทนแบบฟอร์มกระดาษ HRSD08.1 มี 3 แบบ: แจ้งใบลา QT · เปลี่ยนวันหยุด · ลืมสแกนนิ้ว</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. กด “+ แจ้ง” ในการ์ดแบบที่ต้องการ
+2. กรอก ชื่อ-สกุล ชื่อเล่น ตำแหน่ง แผนก สาขา (ระบบเติมจากบัญชีให้ แก้ได้)
+3. แจ้งใบลา QT: เลือก ทำ QT หรือ ลา QT (ใช้ QT) เวลาเริ่ม–ถึง และวันที่ ระบบคำนวณจำนวนชั่วโมงให้
+4. เปลี่ยนวันหยุด: เลือก เปลี่ยนวันหยุด หรือ เปลี่ยนเวลาทำงาน จากวันที่… เป็นวันที่…</aside>
+</section>
+<section id="hr-screen2" class="s-light s-foot">
+<p class="eyebrow">ฝ่ายทรัพยากรบุคคล · หน้าจอจริง</p>
+<h2>ตารางการทำงาน (ตารางกะรายเดือน)</h2>
+<div class="screen"><div class="shot"><img src="img/roster-th.webp" loading="lazy" alt="ตารางการทำงาน: เลือกแผนก แถบรหัสกะ และตาราง"></div>
+<div class="side"><p class="cap">ตารางการทำงาน: เลือกแผนก แถบรหัสกะ และตาราง</p><p class="intro">เมนู พนักงาน › ตารางการทำงาน แทนตารางกะกระดาษ แยกตารางของแต่ละแผนกในฟอร์มเดียวกัน ตัดรอบวันที่ 26 – 25 ของทุกเดือน ตามสถานที่ที่เลือก</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. เลือกแผนกจากแถบด้านบน (✓ = แผนกที่สร้างตารางรอบนี้แล้ว) และกด ‹ › เพื่อเปลี่ยนรอบ — หัวหน้าแผนกจะเปิดมาที่แผนกตัวเอง
+2. กด “สร้างตารางรอบนี้” — ใช้รายชื่อและยอดพักร้อนคงเหลือจากรอบก่อน หรือรายชื่อพนักงานของแผนก
+3. ลงกะ: เลือกรหัสจากแถบ (ช6 · ช7 · ช8 · บ2 · ค4 · DAY OFF · EXTRA · CDO · WOP · VC · ล้างช่อง) แล้วแตะช่องต่อกันได้หลายช่อง หรือแตะช่องเดียวเพื่อเลือก — CDO จะถามวันที่หยุดแทน (วว/ดด)
+4. แถวบน: Room Forecast OCC% (ฝ่ายบุคคลกรอก) และ Function Forecast/pax (ระบบรวมจำนวนท่านจากใบเสนอราคาที่จองในวันนั้น)</aside>
+</section>
+<section id="hr-screen3" class="s-light s-foot">
+<p class="eyebrow">ฝ่ายทรัพยากรบุคคล · หน้าจอจริง</p>
+<h2>พนักงานทั้งหมด สถานที่ แผนก และตำแหน่ง</h2>
+<div class="screen"><div class="shot"><img src="img/staff-emps-th.webp" loading="lazy" alt="พนักงานทั้งหมด แยกตามสถานที่และแผนก"></div>
+<div class="side"><p class="cap">พนักงานทั้งหมด แยกตามสถานที่และแผนก</p><p class="intro">เมนู พนักงาน › พนักงานทั้งหมด เก็บรายชื่อพนักงานทุกสถานที่: รีสอร์ท · บูติก · มณีอินทร์ · ช.ดรักส์ · ช.เฮ้าส์ · ภูมณีพันธุ์</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. เลือกสถานที่จากแถบหมุดสีแดง (หรือ “ทุกสถานที่”) แล้วกรองตามแผนก หรือค้นหาชื่อ ตำแหน่ง เบอร์โทร
+2. กด “+ เพิ่มพนักงาน” กรอกชื่อ-นามสกุล เลือกสถานที่ แผนก ตำแหน่ง เบอร์โทร และชั่วโมงทำงานสะสม แล้วกด “เพิ่มพนักงาน”
+3. กด ✏️ เพื่อแก้ไข หรือ 🗑 เพื่อลบ (ระบบเอาออกจากรอบงานให้)
+4. ปุ่ม + ข้างช่อง สถานที่ / แผนก / ตำแหน่ง: เพิ่มใหม่ แก้ชื่อ (พนักงานที่ใช้อยู่เปลี่ยนตามทั้งหมด) หรือลบ (ลบได้เมื่อไม่มีพนักงานใช้)</aside>
+</section>
+<section id="admin" class="s-dark s-div">
+<p class="div-n">แผนก 7 / 7</p>
+<h1 class="div-t">ผู้ดูแลระบบ</h1>
+<p class="div-m"><b>เมนู:</b> ทุกเมนู</p>
+<p class="div-c">ทำอะไรได้บ้าง</p><div class="pills"><p class="pill">ทุกสิทธิ์</p><p class="pill">อนุมัติใบเสนอราคาและอนุมัติจัดงาน</p><p class="pill">ลงนามและอนุมัติใบลา</p><p class="pill">อนุมัติใบฟังก์ชันที่แก้ไข และการจองห้องทับเวลา</p><p class="pill">แก้ไขราคาห้องพักและเมนู</p><p class="pill">จัดการผู้ใช้ บทบาท และสิทธิ์</p></div>
+<aside>ผู้ดูแลระบบ — เมนู: ทุกเมนู</aside>
+</section>
+<section id="admin-steps1" class="s-light s-foot">
+<p class="eyebrow">ผู้ดูแลระบบ</p>
+<h2>งานประจำวัน <span class="part">1/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">1</p><p class="step-t">หน้าหลัก › ใบเสนอราคาที่ “รออนุมัติ” › ตรวจใบที่พนักงานขายพิมพ์มาให้เซ็น › กด “อนุมัติใบเสนอราคา” (เปลี่ยนเป็นรอยืนยันการจองอัตโนมัติ) หรือ “ตีกลับ” พร้อมเหตุผล › เมื่อพนักงานขายแจ้งว่าลูกค้ายืนยันแล้ว (🤝 ในกลุ่ม LINE) กด “อนุมัติจัดงาน”</p></div><div class="step" style="--i:1"><p class="step-n">2</p><p class="step-t">Assignment &amp; Approve › แท็บ Approve: อนุมัติใบฟังก์ชันที่แก้ไข · ⚙ ตั้งค่าสิทธิ์การสั่งงาน (ผังองค์กร / แบบฟอร์ม)</p></div><div class="step" style="--i:2"><p class="step-n">3</p><p class="step-t">การแจ้งใบลา › แท็บ รออนุมัติ › เปิดใบ › ลงนาม / ไม่อนุมัติ</p></div><div class="step" style="--i:3"><p class="step-n">4</p><p class="step-t">ผู้ใช้งาน: สร้างบัญชี กำหนดบทบาท สิทธิ์ และสถานที่ที่เข้าได้ เปิด/ปิดผู้ใช้</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. หน้าหลัก › ใบเสนอราคาที่ “รออนุมัติ” › ตรวจใบที่พนักงานขายพิมพ์มาให้เซ็น › กด “อนุมัติใบเสนอราคา” (เปลี่ยนเป็นรอยืนยันการจองอัตโนมัติ) หรือ “ตีกลับ” พร้อมเหตุผล › เมื่อพนักงานขายแจ้งว่าลูกค้ายืนยันแล้ว (🤝 ในกลุ่ม LINE) กด “อนุมัติจัดงาน”
+2. Assignment &amp; Approve › แท็บ Approve: อนุมัติใบฟังก์ชันที่แก้ไข · ⚙ ตั้งค่าสิทธิ์การสั่งงาน (ผังองค์กร / แบบฟอร์ม)
+3. การแจ้งใบลา › แท็บ รออนุมัติ › เปิดใบ › ลงนาม / ไม่อนุมัติ
+4. ผู้ใช้งาน: สร้างบัญชี กำหนดบทบาท สิทธิ์ และสถานที่ที่เข้าได้ เปิด/ปิดผู้ใช้</aside>
+</section>
+<section id="admin-steps2" class="s-light s-foot">
+<p class="eyebrow">ผู้ดูแลระบบ</p>
+<h2>งานประจำวัน <span class="part">2/2</span></h2>
+<div class="steps"><div class="step" style="--i:0"><p class="step-n">5</p><p class="step-t">ตารางการทำงาน: ลงนามช่อง “ผู้จัดการ” · ตั้งรหัสกะ</p></div><div class="step" style="--i:1"><p class="step-n">6</p><p class="step-t">ตั้งราคาห้องพัก แก้ห้องประชุม (✏️ รูป ราคา จำนวนคน) และแก้เมนูจัดเลี้ยงเมื่อราคาเปลี่ยน</p></div><div class="step" style="--i:2"><p class="step-n">7</p><p class="step-t">Dashboard: ติดตามยอดขาย · สำรองข้อมูลเป็นระยะ (GitHub › Actions › Backup data)</p></div><div class="step" style="--i:3"><p class="step-n">8</p><p class="step-t">บทบาทพนักงานขายย่อย: ผู้ใช้งาน › บทบาท › เอาติ๊ก “สร้างและส่งใบเสนอราคา” ออก ให้ดูห้องและเมนูได้อย่างเดียว</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>5. ตารางการทำงาน: ลงนามช่อง “ผู้จัดการ” · ตั้งรหัสกะ
+6. ตั้งราคาห้องพัก แก้ห้องประชุม (✏️ รูป ราคา จำนวนคน) และแก้เมนูจัดเลี้ยงเมื่อราคาเปลี่ยน
+7. Dashboard: ติดตามยอดขาย · สำรองข้อมูลเป็นระยะ (GitHub › Actions › Backup data)
+8. บทบาทพนักงานขายย่อย: ผู้ใช้งาน › บทบาท › เอาติ๊ก “สร้างและส่งใบเสนอราคา” ออก ให้ดูห้องและเมนูได้อย่างเดียว</aside>
+</section>
+<section id="admin-screen1" class="s-light s-foot">
+<p class="eyebrow">ผู้ดูแลระบบ · หน้าจอจริง</p>
+<h2>ใบเสนอราคา: รายการและการแก้ไข</h2>
+<div class="screen"><div class="shot"><img src="img/quote-approve-th.webp" loading="lazy" alt="รอยืนยันการจอง: อนุมัติใบเสนอราคาแล้ว พนักงานขายกด “ลูกค้ายืนยันการจอง” เมื่อลูกค้ายืนยัน"></div>
+<div class="side"><p class="cap">รอยืนยันการจอง: อนุมัติใบเสนอราคาแล้ว พนักงานขายกด “ลูกค้ายืนยันการจอง” เมื่อลูกค้ายืนยัน</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. ค้นหาด้วยชื่อลูกค้าหรือเลขที่ใบ แล้วกดแถวเพื่อเปิด — คอลัมน์ “ผู้รับผิดชอบ” ต่อจากเลขที่ บอกชื่อผู้ใช้ที่สร้างใบนั้น (บนมือถือแสดงใต้ชื่องาน)
+2. ในหน้าใบเสนอราคา รายการแบ่งเป็น ห้องประชุม · อาหารและเครื่องดื่ม · ห้องพัก — แก้จำนวนหรือราคาในช่องได้ทันที กด “+ เพิ่มรายการ…” เพื่อเพิ่ม
+3. เมนูที่ให้ลูกค้าเลือกอาหาร / คิดราคาแบบโต๊ะ (เช่น Lunch Menu ชุดที่ 1): ใต้ชื่อรายการมีปุ่ม “🍽 เลือกอาหาร · จัดโต๊ะ” และบรรทัดบอกจำนวนท่าน · โต๊ะ · จานที่เลือกแล้ว — กดเปิดหน้าต่าง ใส่ “จำนวนท่าน” ปรับ “จำนวนโต๊ะ” ด้วย − / + (ระบบเสนอให้ โต๊ะละไม่เกิน 10 ท่าน) แล้วดูยอด เช่น 1 โต๊ะ × ราคา (8 ท่าน) + 3 ท่าน × 50
+4. ป้ายเตือนสีเหลืองในหน้าต่าง: “เกิน 10 ท่านต่อโต๊ะ” › กด “เพิ่มเป็น N โต๊ะ” หรือคงไว้ (คิดเป็น 8+3 ท่าน) · “มีไม่ถึง 8 ท่านต่อโต๊ะ” › ตอนนี้คิดราคาเต็มโต๊ะ กด “ลดเป็น N โต๊ะ (คิด 8+x ท่าน)” หรือคงไว้ — เลือกตามที่ตกลงกับลูกค้า</aside>
+</section>
+<section id="admin-screen2" class="s-light s-foot">
+<p class="eyebrow">ผู้ดูแลระบบ · หน้าจอจริง</p>
+<h2>Assignment &amp; Approve (งานที่มอบหมายและการอนุมัติ)</h2>
+<div class="screen"><div class="shot"><img src="img/tasks-approve-th.webp" loading="lazy" alt="Approve: ใบฟังก์ชันรออนุมัติ"></div>
+<div class="side"><p class="cap">Approve: ใบฟังก์ชันรออนุมัติ</p><p class="intro">มอบหมายงานให้ผู้ใช้หรือทั้งแผนก ติดตามสถานะ และอนุมัติใบฟังก์ชันที่แก้ไข</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. แท็บ Assignment: ดูงานทั้งหมด กรอง รอดำเนินการ / ยืนยันแล้ว — งานด่วนมีป้าย “ด่วน” งานเลยกำหนดเป็นสีแดง
+2. กด “+ มอบหมายงาน” กรอกชื่องาน รายละเอียด มอบให้ (ผู้ใช้ หรือ แผนก) กำหนดเสร็จ ความด่วน และผูกกับใบเสนอราคาได้
+3. มอบให้แผนก: กดปุ่ม “สถานที่” (ทุกสถานที่ · รีสอร์ท · บูติก · มณีอินทร์ · ช.ดรักส์ · ช.เฮ้าส์ · ภูมณีพันธุ์) ตัวเลขบนปุ่มบอกจำนวนพนักงานของแผนกในสถานที่นั้น แล้วติ๊กเลือกพนักงาน (ไม่เลือก = ทั้งแผนก) — สถานที่แสดงในตารางงาน
+4. ปุ่ม ⚙ ข้างหัวข้อ (ผู้ดูแลระบบ): ตั้งค่าสิทธิ์การสั่งงาน 2 แบบ — “แบบผังองค์กร” (บทบาทด้านบนสั่งงานได้ทุกบทบาทและแผนกที่อยู่ใต้สาย เปลี่ยน “อยู่ใต้” เพื่อย้าย มีปุ่ม − + พอดีจอ 100% สำหรับซูม และ ✏️ แก้ชื่อ ＋ เพิ่มบทบาท/แผนก 🗑 ลบ บนกล่อง) หรือ “แบบฟอร์มสำหรับเลือก” (แต่ละบทบาทเลือกบทบาทและแผนกที่สั่งงานได้) — กดบันทึกแล้วใช้แบบที่เลือก</aside>
+</section>
+<section id="admin-screen3" class="s-light s-foot">
+<p class="eyebrow">ผู้ดูแลระบบ · หน้าจอจริง</p>
+<h2>การแจ้งใบลา (QT · เปลี่ยนวันหยุด · ลืมสแกนนิ้ว)</h2>
+<div class="screen"><div class="shot"><img src="img/leave-view-th.webp" loading="lazy" alt="รายละเอียดใบและขั้นการลงนาม"></div>
+<div class="side"><p class="cap">รายละเอียดใบและขั้นการลงนาม</p><p class="intro">เมนู การแจ้งใบลา แทนแบบฟอร์มกระดาษ HRSD08.1 มี 3 แบบ: แจ้งใบลา QT · เปลี่ยนวันหยุด · ลืมสแกนนิ้ว</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. กด “+ แจ้ง” ในการ์ดแบบที่ต้องการ
+2. กรอก ชื่อ-สกุล ชื่อเล่น ตำแหน่ง แผนก สาขา (ระบบเติมจากบัญชีให้ แก้ได้)
+3. แจ้งใบลา QT: เลือก ทำ QT หรือ ลา QT (ใช้ QT) เวลาเริ่ม–ถึง และวันที่ ระบบคำนวณจำนวนชั่วโมงให้
+4. เปลี่ยนวันหยุด: เลือก เปลี่ยนวันหยุด หรือ เปลี่ยนเวลาทำงาน จากวันที่… เป็นวันที่…</aside>
+</section>
+<section id="admin-screen4" class="s-light s-foot">
+<p class="eyebrow">ผู้ดูแลระบบ · หน้าจอจริง</p>
+<h2>Dashboard รายงานยอดขาย</h2>
+<div class="screen"><div class="shot"><img src="img/dash-th.webp" loading="lazy" alt="Dashboard รายรับรายปีและรายเดือน"></div>
+<div class="side"><p class="cap">Dashboard รายรับรายปีและรายเดือน</p><p class="intro">เมนู Dashboard สรุปรายรับตามวันจัดงาน รายปีและรายเดือน</p></div></div>
+<p class="foot">LÜX · อบรมตามแผนก</p>
+<aside>1. เลือกปี (‹ ปี ›) และเดือน หรือ “ทั้งปี”
+2. กล่องสรุป: รายรับยืนยันทั้งช่วง · เทียบกับปีก่อน · รอยืนยัน (รออนุมัติ + รอยืนยันการจอง) · ปิดได้ %
+3. กราฟรายรับรายเดือน (อนุมัติจัดงาน / รอยืนยัน) ชี้หรือแตะจุดเพื่อดูตัวเลข หรือกด “ดูเป็นตาราง”
+4. ส่งออกข้อมูลเป็นไฟล์ CSV ได้</aside>
+</section>
+<section id="end" class="s-dark s-end">
+<p class="mark">L<span class="o">Ü</span>X</p>
+<h1 class="div-t">ศึกษาเพิ่มเติม</h1>
+<div class="end-l"><p class="end-p">คู่มือฉบับเต็ม 3 ภาษา (ไทย · English · မြန်မာ) — เปิดได้ทุกเครื่อง</p><p class="end-p">เข้าระบบ: luckswan-sales.it-luckswan.workers.dev</p><p class="end-p">ลืมรหัสผ่านหรือมีปัญหา: ติดต่อผู้ดูแลระบบ โทร 053-750-855</p></div>
+<aside>คู่มือฉบับเต็ม 3 ภาษา (ไทย · English · မြန်မာ) — เปิดได้ทุกเครื่อง
+เข้าระบบ: luckswan-sales.it-luckswan.workers.dev
+ลืมรหัสผ่านหรือมีปัญหา: ติดต่อผู้ดูแลระบบ โทร 053-750-855</aside>
+</section>
+</div></div>
+<div class="bar"><a href="./">เลือกภาษา</a><button id="prev" aria-label="ก่อนหน้า">‹ ก่อนหน้า</button><span class="n" aria-live="polite"></span><button id="next" aria-label="ถัดไป">ถัดไป ›</button><span class="hint">ใช้ปุ่มลูกศร ปัดซ้าย-ขวา หรือแตะขอบจอเพื่อเปลี่ยนหน้า</span><span class="sp"></span><button id="full">เต็มจอ</button></div>
+<script>(function(){
+var S=[].slice.call(document.querySelectorAll('.frame section')),F=document.querySelector('.frame'),bar=document.querySelector('.bar'),cnt=document.querySelector('.n'),i=0;
+function fit(){var k=Math.min(innerWidth/1920,innerHeight/1080);F.style.transform='scale('+k+')';}
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(function(s,j){s.classList.toggle('on',j===i);});cnt.textContent=(i+1)+' / '+S.length;try{history.replaceState(null,'','#'+(i+1));}catch(e){}}
+var t;function wake(){bar.classList.remove('idle');clearTimeout(t);t=setTimeout(function(){bar.classList.add('idle');},3000);}
+document.getElementById('prev').onclick=function(){go(i-1);};document.getElementById('next').onclick=function(){go(i+1);};
+document.getElementById('full').onclick=function(){var d=document.documentElement;if(document.fullscreenElement){document.exitFullscreen();}else if(d.requestFullscreen){d.requestFullscreen().catch(function(){});}else if(d.webkitRequestFullscreen){d.webkitRequestFullscreen();}};
+addEventListener('keydown',function(e){if(['ArrowRight','ArrowDown','PageDown',' '].indexOf(e.key)>=0){e.preventDefault();go(i+1);}else if(['ArrowLeft','ArrowUp','PageUp'].indexOf(e.key)>=0){e.preventDefault();go(i-1);}else if(e.key==='Home'){go(0);}else if(e.key==='End'){go(S.length-1);}wake();});
+var x0=null;addEventListener('touchstart',function(e){x0=e.touches[0].clientX;wake();},{passive:true});
+addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(i+(dx<0?1:-1));x0=null;},{passive:true});
+document.querySelector('.stage').addEventListener('click',function(e){wake();if(e.clientX>innerWidth*0.66)go(i+1);else if(e.clientX<innerWidth*0.33)go(i-1);});
+addEventListener('mousemove',wake);addEventListener('resize',fit);
+addEventListener('hashchange',function(){var n=parseInt(location.hash.slice(1),10);if(!isNaN(n)&&n-1!==i)go(n-1);});
+var h=parseInt(location.hash.slice(1),10);fit();go(isNaN(h)?0:h-1);wake();})();</script></body></html>
