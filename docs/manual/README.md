@@ -18,3 +18,12 @@
 3. ถ่ายรูปหน้าจอใหม่: เพิ่มขั้นใน `tools/shots.js` แล้วรัน `node docs/manual/tools/shots.js /tmp/manual-raw` และ `python3 docs/manual/tools/webp.py /tmp/manual-raw`
 4. เพิ่มบรรทัดใน `changelog` และเปลี่ยน `meta.version` / `meta.updated` ทั้ง 3 ภาษา
 5. รัน `python3 docs/manual/build.py <โฟลเดอร์>` แล้วเผยแพร่ `manual.html` พร้อมโฟลเดอร์ `img/` ใหม่
+
+## สไลด์อบรมตามแผนก (3 ภาษา)
+
+สร้างจากคู่มือย่อตามแผนก (`quick`) ของ `content.<lang>.js` ด้วยสคริปต์ใน `tools/slides/`
+
+1. `node tools/slides/build.js docs/manual <th|en|my> <โฟลเดอร์>/<lang>`: ไฟล์สไลด์ของแต่ละภาษา (เผยแพร่เป็นสไลด์ใน Claude ได้)
+2. `node tools/slides/web.js <โฟลเดอร์> docs/manual/img sales-app`: หน้าเว็บ `sales-app/training/` (เลือกภาษา + สไลด์ เปิดได้ทุกเบราว์เซอร์ที่ `/training/`)
+
+`tools/slides/blobs.json` คือที่อยู่รูปในสไลด์ Claude แต่ละภาษา ถ้ารูปเปลี่ยนต้องอัปโหลดใหม่และแก้ไฟล์นี้
