@@ -845,6 +845,7 @@ main.bleed{padding:0;max-width:none}
 .ssf-t td{padding:4px;border-bottom:1px dotted #777;vertical-align:bottom}
 .ssf-t td.l{vertical-align:top;line-height:1.25}
 .ssf-t td.r{text-align:right}.ssf-t td.b{font-weight:600}
+.ssf-t tr.ssf-tot td{border-top:1.5px solid #111;border-bottom:none;font-weight:700;padding-top:6px}
 .ssf-t small{font-size:10px;font-weight:600}
 .ssf-lbl{font-size:10px;color:#555;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ssf-sum{margin:8px 0;font-size:14px;text-align:right}
