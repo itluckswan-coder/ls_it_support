@@ -29,8 +29,8 @@ window.MANUAL.en = {
     "title": "Sales System User Manual",
     "subtitle": "Luck Swan Resort — quotations, meeting rooms, guest rooms, catering, function sheets, staff, work roster, leave and assignments",
     "url": "https://luckswan-sales.it-luckswan.workers.dev",
-    "version": "1.9",
-    "updated": "Dec 1, 2026",
+    "version": "1.10",
+    "updated": "Dec 8, 2026",
     "intro": "The sales system is a web app that works on computers, iPads and phones. Everyone sees the same data in real time. The menus you see depend on the role and permissions the administrator gives you. This manual covers every chapter, from signing in to each department’s work, with real screenshots for every step."
   },
   "groups": [
@@ -582,7 +582,7 @@ window.MANUAL.en = {
         "The “Front office” section: each guest-room line of the quotation gets its own block, as on the old paper form — Check-in · Check-out (n nights) · Room (type) · Number of rooms, with no lines inside a block and a line under each room · every box can be edited, e.g. “1 room (Khun Thip + Phueng)”.",
         "“Issued by”: shows the quotation owner’s signature automatically (uploaded in the Users menu) — without a signature the space is left blank to sign by hand.",
         "Stage sign: in the Edit details tab tap “+ Add sign picture” to attach up to 4 pictures of the sign / banner under its text — the picture frames print in full.",
-        "Tap “Sales summary” — a summary of function revenue, food, snacks, guest rooms and tax invoice details · “Complimentary” rows show their amount for reference but are “not added to the total”.",
+        "Tap “Sales summary” — a summary of function revenue, food, snacks, guest rooms and tax invoice details · “Complimentary” rows show their amount for reference but are “not added to the total” · Each section ends with a total line (Food · Snacks · Guest rooms · Other revenue), and the edit screen shows “Total ฿…” beside each section’s name — the section totals add up to “Total amount received” (without OV).",
         "Check it, then tap “Print / PDF”.",
         "Tap “Save” (after Print / PDF) and choose PNG picture (sharp) · JPG picture (small, for LINE) · PDF (A4 landscape, split into pages if long) — the file goes to your device, named after the sheet and the copy, e.g. function-FS-2610-003-operation.pdf."
       ],
@@ -1176,6 +1176,11 @@ window.MANUAL.en = {
     }
   ],
   "changelog": [
+    {
+      "v": "1.10",
+      "date": "Dec 8, 2026",
+      "text": "Sales summary: a total line at the end of each section (food · snacks · guest rooms · other revenue), and each section’s total on the edit screen"
+    },
     {
       "v": "1.9",
       "date": "Dec 1, 2026",
