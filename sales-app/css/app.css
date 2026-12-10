@@ -1158,3 +1158,5 @@ input.input[type=date],input.input[type=time]{min-width:0;max-width:100%;-webkit
 .fnf-word{width:170px}.fnf-word b{font-size:24px}
 .fnf-sigw{position:relative;display:block}.fnf-sigx{position:absolute;top:0;right:0}
 .fnf-sigtools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:4px 0}
+.doc .sig .qd-sigtools{display:flex;gap:4px 10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.doc .sig .qd-sigtools button{border:1px dashed #b9a76a;background:#fffbe9;border-radius:8px;padding:2px 8px;font:inherit;font-size:11px;color:#5b4a14;cursor:pointer}
