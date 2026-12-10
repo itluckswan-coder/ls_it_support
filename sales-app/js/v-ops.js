@@ -203,6 +203,7 @@
       const a = b.approval || {}, at = U.nowTH();
       b.approval = decision === 'approve' ? { state: 'approved', by: me.id, byName: me.name, at, comment, requestedBy: a.requestedBy, requestedByName: a.requestedByName }
         : Object.assign({}, a, { state: 'rejected', by: me.id, byName: me.name, at, comment });
+      if (decision === 'approve' && me.role === 'admin') b.signoff = { by: me.id, byName: me.name, at };
       g.API.beoPrev[b.id] = JSON.stringify(b); Store.save();
     }
     App.closeModal(); App.render(); App.toast(decision === 'approve' ? 'อนุมัติแล้ว — ส่งให้แผนกได้' : 'ตีกลับแล้ว');

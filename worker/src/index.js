@@ -261,7 +261,8 @@ async function applyRules(env, user, kind, id, data, prev) {
     if (!salesSideOf(user)) { if (prev && prev.ss) data.ss = prev.ss; else delete data.ss; }
     // admin sign-off: only admins set it, and any change to the content clears it
     if (user.role !== 'admin') { if (prev && prev.signoff) data.signoff = prev.signoff; else delete data.signoff; }
-    if (changed) delete data.signoff;
+    // an admin's own edit is their approval and sign-off (owner, 10 Dec 2026: one approval, not two); anyone else's clears it
+    if (changed) { if (user.role === 'admin') data.signoff = { by: user.id, byName: user.name, at: now() }; else delete data.signoff; }
     const sending = data.status === 'sent' && (!prev || prev.status !== 'sent' || (data.rev || 0) > (prev.rev || 0));
     if (sending && data.approval.state !== 'approved') fail(409, 'ใบฟังก์ชันนี้ต้องได้รับอนุมัติก่อนส่งให้แผนก');
   }
@@ -481,6 +482,8 @@ async function decideBeo(req, env, user, id, decision, ctx) {
   b.approval = decision === 'approve'
     ? { state: 'approved', by: user.id, byName: user.name, at: now(), comment: String(comment || '').slice(0, 500), requestedBy: a.requestedBy, requestedByName: a.requestedByName }
     : Object.assign({}, a, { state: 'rejected', by: user.id, byName: user.name, at: now(), comment: String(comment).slice(0, 500) });
+  // an admin approving on the sheet also signs it off, so Assignment & Approve does not ask again
+  if (decision === 'approve' && user.role === 'admin') b.signoff = { by: user.id, byName: user.name, at: now() };
   const v = row.version + 1;
   await env.DB.prepare("UPDATE docs SET data = ?, version = ?, updated_at = ?, updated_by = ? WHERE kind = 'beo' AND id = ?").bind(JSON.stringify(b), v, now(), user.id, id).run();
   await audit(env, user, 'beo', id, decision, comment || '');

@@ -15,12 +15,23 @@
       return c;
     },
     state(b) { return (b && b.approval && b.approval.state) || 'approved'; },
+    // the admin's sign-off (owner, 10 Dec 2026: one approval, not two): the stored sign-off, or an approval an admin gave
+    // on the sheet itself (pressing อนุมัติ there, or an admin's own edit), so the admin is never asked to approve it again
+    signoff(b) {
+      if (!b) return null;
+      if (b.signoff) return b.signoff;
+      const a = b.approval;
+      if (!a || a.state !== 'approved' || !a.by || a.imported) return null;
+      const u = (Store.db.users || []).find(x => x.id === a.by);
+      return u && u.role === 'admin' ? { by: a.by, byName: a.byName || u.name, at: a.at || '' } : null;
+    },
     rank(u) { return (u && RANK[u.role]) || 1; },
     // called when a function sheet was saved; prev = the version before this edit
     apply(b, prev, user) {
       const changed = !prev || JSON.stringify(this.content(prev)) !== JSON.stringify(this.content(b));
       if (!changed) { if (prev && prev.approval) b.approval = prev.approval; return; }
-      delete b.signoff; // an edited sheet needs the admin's sign-off again
+      // an edited sheet needs the admin's sign-off again, unless an admin made the edit (their edit is their approval)
+      if (user && user.role === 'admin') b.signoff = { by: user.id, byName: user.name, at: U.nowTH() }; else delete b.signoff;
       const prevAppr = prev ? (prev.approval || { state: 'approved' }) : null;
       if (this.rank(user) >= RANK.manager) b.approval = { state: 'approved', by: user.id, byName: user.name, at: U.nowTH(), auto: true };
       else b.approval = { state: 'pending', requestedBy: user.id, requestedByName: user.name, requestedAt: U.nowTH(),

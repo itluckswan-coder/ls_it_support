@@ -85,7 +85,7 @@
       _legacy: { checkin: rooms.length ? U.fmtD(q.start) : '-', checkout: rooms.length ? U.fmtD(U.addDays(q.end, 1)) : '-', roomType: rooms.length ? rooms.map(i => i.name).join('\n') : '-', roomQty: rooms.length ? rooms.map(i => i.q1 + ' ห้อง × ' + (i.q2 || 1) + ' คืน').join('\n') : '-' },
       front: rooms.length ? dept('front').join('\n') : '** ไม่มีห้องพัก **',
       by: owner ? owner.name : '', byTitle: 'Sales and Marketing', bySig: owner && owner.sig ? owner.sig : '',
-      appr: b.signoff ? b.signoff.byName : '', apprTitle: b.signoff ? 'อนุมัติ ' + U.fmtD(b.signoff.at.slice(0, 10)) : ''
+      appr: (g.Approval.signoff(b) || {}).byName || '', apprTitle: (so => so && so.at ? 'อนุมัติ ' + U.fmtD(so.at.slice(0, 10)) : '')(g.Approval.signoff(b))
     };
   }
   // the sheet boxes fed by a department card (two-way: editing either one changes both) and the mark before each line
@@ -402,7 +402,7 @@
       const { v, a } = values(b, q), edit = canEdit(), ui = fnUi();
       const tab = edit ? ui.tab : 'preview', own = b.fn || {};
       const head = `<div class="page-hd no-print"><div><div class="small"><a class="link" href="#/beo/${encodeURIComponent(b.id)}">← ใบฟังก์ชัน ${H(b.id)}</a></div><h1>รายละเอียดฟังก์ชัน</h1>
-        <div class="small muted">${H(q.title)} · ${H(q.client)} · ${H(v.no || 'ยังไม่มี Function No.')}${b.signoff ? ' · อนุมัติแล้ว' : ''}</div></div>
+        <div class="small muted">${H(q.title)} · ${H(q.client)} · ${H(v.no || 'ยังไม่มี Function No.')}${g.Approval.signoff(b) ? ' · อนุมัติแล้ว' : ''}</div></div>
         <div class="row wrap">${moneyRole() ? `<div class="seg white" role="group" aria-label="ฉบับของใบ"><button class="${ui.view !== 'ops' ? 'on' : ''}" data-act="fnView" data-v="sales">สำหรับเซลล์</button><button class="${ui.view === 'ops' ? 'on' : ''}" data-act="fnView" data-v="ops">สำหรับ Operation</button></div>` : ''}
         ${edit ? `<div class="seg white"><button class="${tab === 'preview' ? 'on' : ''}" data-act="fnTab" data-v="preview">ตัวอย่างพิมพ์</button><button class="${tab === 'form' ? 'on' : ''}" data-act="fnTab" data-v="form">แก้ไขข้อมูล</button></div>` : ''}
         ${edit ? '<button class="btn ghost fnf-plus" data-act="fnX" title="เพิ่มรายละเอียดลงในใบรายละเอียดฟังก์ชัน">＋ เพิ่มรายละเอียด</button>' : ''}
