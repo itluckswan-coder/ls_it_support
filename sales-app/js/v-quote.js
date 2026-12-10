@@ -814,6 +814,17 @@ ${qs.map(q => `<tr class="click" data-act="openQuote" data-id="${H(q.id)}"><td c
         return `<span class="qd-ed">${T[k] != null && T[k] !== sys ? `<button type="button" class="qd-rv" data-act="qdRv" data-k="${H(k)}" title="ใช้ค่าจากระบบ">↺</button>` : ''}<span class="qd-in" contenteditable="true" spellcheck="false" data-qd="${H(k)}" data-ph="${H(ph)}">${nl(v)}</span></span>`;
       };
       const ik = it => 'i.' + (it.id || q.items.indexOf(it));
+      // the signature over ผู้เสนอราคา: the named user's (below), or one set on this quotation in the edit tab (X.sig: '' = none)
+      const sigCell = () => {
+        const auto = (u => u && u.sig || '')(T.sigOwner != null ? userByName(T.sigOwner) : owner), own = X.sig !== undefined, src = own ? X.sig : auto;
+        const img = src ? `<img class="qd-sig" src="${H(src)}" alt="ลายเซ็น">` : '';
+        return img;
+      };
+      const sigTools = () => {
+        if (!ed) return '';
+        const auto = (u => u && u.sig || '')(T.sigOwner != null ? userByName(T.sigOwner) : owner), own = X.sig !== undefined, src = own ? X.sig : auto;
+        return `<div class="qd-sigtools"><button type="button" data-act="qdSig">${src ? 'เปลี่ยนลายเซ็น' : '+ ใส่ลายเซ็น'}</button>${src ? '<button type="button" data-act="qdSigDel">✕ ลบลายเซ็น</button>' : ''}${own && auto ? '<button type="button" data-act="qdSigRv">↺ ใช้ลายเซ็นของเจ้าของใบเสนอราคา</button>' : ''}</div>`;
+      };
       const period = it => {
         if (it.sec === 'room') return `IN ${U.d(q.start).getDate()} OUT ${U.fmtD(U.addDays(q.start, Number(it.q2) || 1))}\nจำนวน ${it.q2 || 1} คืน`;
         if (it.sched && it.sched.length === 1 && q.end !== q.start) return 'คืนวันที่ ' + it.sched[0].day + ' ' + U.fmtD(U.addDays(q.start, it.sched[0].day - 1), { year: false });
@@ -905,7 +916,7 @@ ${qs.map(q => `<tr class="click" data-act="openQuote" data-id="${H(q.id)}"><td c
   <div class="sig">
     <div>(.................................................)<br>ผู้ยืนยันการจัดงาน/ผู้ชำระค่าบริการ<br>วันที่ ........./............./.................</div>
     <div>(.....${F('gm', S.gm)}.....)<br>ผู้จัดการทั่วไป<br>ผู้อนุมัติใบเสนอราคา ในนามบจก.ลักษวรรณ<br>วันที่ ........./............./.................</div>
-    <div>${(u => u && u.sig ? `<img class="qd-sig" src="${H(u.sig)}" alt="ลายเซ็น">` : '')(T.sigOwner != null ? userByName(T.sigOwner) : owner)}(${F('sigOwner', owner ? owner.name : '')})<br>พนักงานขายและการตลาด<br>Tel. ${F('sigTel', owner && owner.phone || S.phone)}<br>ผู้เสนอราคา ในนามบจก.ลักษวรรณ<br>${U.fmtD((q.updatedAt || U.today()).slice(0, 10), { long: true })}</div>
+    <div>${sigCell()}(${F('sigOwner', owner ? owner.name : '')})<br>พนักงานขายและการตลาด<br>Tel. ${F('sigTel', owner && owner.phone || S.phone)}<br>ผู้เสนอราคา ในนามบจก.ลักษวรรณ<br>${U.fmtD((q.updatedAt || U.today()).slice(0, 10), { long: true })}${sigTools()}</div>
   </div>
 </article>`;
     }
@@ -972,7 +983,7 @@ ${qs.map(q => `<tr class="click" data-act="openQuote" data-id="${H(q.id)}"><td c
     qdCancel() { const ui = DU(); ui.edit = false; ui.draft = null; ui.dirty = false; App.render(); },
     qdSave() {
       const ui = DU(), q = Store.quote(App.state.params[0]), d = ui.draft || {};
-      const out = {}; if (d.t && Object.keys(d.t).length) out.t = d.t; if (d.img !== undefined) out.img = d.img; if (d.rimg && Object.keys(d.rimg).length) out.rimg = d.rimg;
+      const out = {}; if (d.t && Object.keys(d.t).length) out.t = d.t; if (d.img !== undefined) out.img = d.img; if (d.sig !== undefined) out.sig = d.sig; if (d.rimg && Object.keys(d.rimg).length) out.rimg = d.rimg;
       if (Object.keys(out).length) q.docEdit = out; else delete q.docEdit;
       ui.edit = false; ui.draft = null; ui.dirty = false;
       App.touch(q, 'แก้ไขข้อมูลบนใบเสนอราคา'); App.render(); App.toast('บันทึกการแก้ไขบนใบเสนอราคาแล้ว');
@@ -1002,6 +1013,14 @@ ${qs.map(q => `<tr class="click" data-act="openQuote" data-id="${H(q.id)}"><td c
       cur.splice(Number(el.dataset.i), 1); (d.rimg || (d.rimg = {}))[k] = cur; ui.dirty = true; App.render();
     },
     qdRImgRv(el) { const ui = DU(), d = ui.draft; if (d && d.rimg) { delete d.rimg[el.dataset.k]; ui.dirty = true; App.render(); } },
+    async qdSig() {
+      const ui = DU(), d = ui.draft; if (!d || !g.CatalogImages) return;
+      const [f] = await g.CatalogImages.pickFiles(false); if (!f) return;
+      App.toast('กำลังอัปโหลดลายเซ็น…');
+      try { d.sig = await App.sigUpload(f); ui.dirty = true; App.render(); } catch (e) { App.toast(e.message || 'อัปโหลดลายเซ็นไม่สำเร็จ'); }
+    },
+    qdSigDel() { const ui = DU(); if (ui.draft) { ui.draft.sig = ''; ui.dirty = true; App.render(); } },
+    qdSigRv() { const ui = DU(); if (ui.draft) { delete ui.draft.sig; ui.dirty = true; App.render(); } },
     qdImgDel() { const ui = DU(); if (ui.draft) { ui.draft.img = ''; ui.dirty = true; App.render(); } },
     qdImgRv() { const ui = DU(); if (ui.draft) { delete ui.draft.img; ui.dirty = true; App.render(); } },
     docSend() {
