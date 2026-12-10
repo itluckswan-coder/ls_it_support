@@ -107,6 +107,8 @@
     v.sty = f.sty || {}; // text style per field (size, colour, weight…) from the edit toolbar
     v.more = f.more || {}; // lines added inside a cell with its corner "+": { field: [{ t: 'h'|'d', text }] }
     v.appr = a.appr; v.apprTitle = a.apprTitle; // always the real sign-off
+    // the signature over ออกโดย (owner, 10 Dec 2026): the quotation owner's unless this sheet removed it ('') or has its own
+    v.bySigAuto = a.bySig; if (f.sig !== undefined) v.bySig = f.sig;
     v.stageImgs = Array.isArray(f.stageImgs) ? f.stageImgs : []; // pictures of the stage sign / banner, under its text
     // room blocks: a sheet whose room boxes were typed over before the split keeps one block, as it was typed
     if (legacyStays(f)) { for (const k of STAY_KEYS) v[k] = f[k] != null ? f[k] : a._legacy[k]; v.stays = 1; }
@@ -293,7 +295,7 @@
   </table>`}
   ${xs('other').length || ed ? `<table class="fnf-t"><tr><th colspan="2" class="sec">รายละเอียดเพิ่มเติม</th></tr>${xs('other').map(x => `<tr>${xth(x)}${xtd(x)}</tr>`).join('')}${addRow('other', 2)}</table>` : ''}
   <div class="fnf-sign">
-    <div><span>ออกโดย :</span>${v.bySig ? `<img class="fnf-sig" src="${H(v.bySig)}" alt="ลายเซ็น">` : ''}<div class="fnf-line${v.bySig ? ' has-sig' : ''}"></div><div>${ed ? T('by', '', 'ชื่อผู้ออกเอกสาร') : wrapS(sty.by, `(${rtx(v.by, rich.by, '................................')})`, 'span')}</div><div>${ed ? T('byTitle', '', 'ตำแหน่ง') : wrapS(sty.byTitle, rtx(v.byTitle, rich.byTitle), 'span')}</div></div>
+    <div><span>ออกโดย :</span>${v.bySig ? `<span class="fnf-sigw"><img class="fnf-sig" src="${H(v.bySig)}" alt="ลายเซ็น">${ed ? '<button type="button" class="fnf-rv red no-print fnf-sigx" data-act="fnSigDel" title="ลบลายเซ็น" aria-label="ลบลายเซ็น">✕</button>' : ''}</span>` : ''}${ed ? `<div class="fnf-sigtools no-print">${v.bySig ? '<button type="button" class="link xs" data-act="fnSig">เปลี่ยนลายเซ็น</button>' : '<button type="button" class="fnf-add" data-act="fnSig">+ ใส่ลายเซ็น</button>'}${v.sigOwn && v.bySigAuto ? ' <button type="button" class="link xs" data-act="fnSigAuto">↺ ใช้ลายเซ็นของเจ้าของใบเสนอราคา</button>' : ''}</div>` : ''}<div class="fnf-line${v.bySig ? ' has-sig' : ''}"></div><div>${ed ? T('by', '', 'ชื่อผู้ออกเอกสาร') : wrapS(sty.by, `(${rtx(v.by, rich.by, '................................')})`, 'span')}</div><div>${ed ? T('byTitle', '', 'ตำแหน่ง') : wrapS(sty.byTitle, rtx(v.byTitle, rich.byTitle), 'span')}</div></div>
     <div><span>อนุมัติโดย :</span><div class="fnf-line"></div><div>(${H(v.appr || '................................')})</div><div>${H(v.apprTitle || 'ยังไม่อนุมัติ')}</div></div>
   </div>
 </div>`;
@@ -385,7 +387,7 @@
     const ui = fnUi();
     // an untouched copy is rebuilt every time, so changes made meanwhile (a department card, the quotation) show up
     if (!ui.draft || ui.draft.bid !== b.id || !ui.dirty) {
-      const { v } = values(b, Store.quote(b.quoteId)), d = { bid: b.id, v: {}, stageImgs: clone(v.stageImgs), menu: clone(v.menu), extra: clone((b.fn && b.fn.extra) || []), more: clone(v.more), sty: clone(v.sty), rich: clone(v.rich), split: clone(v.split) };
+      const { v } = values(b, Store.quote(b.quoteId)), d = { bid: b.id, sig: v.bySig, sigAuto: !b.fn || b.fn.sig === undefined, v: {}, stageImgs: clone(v.stageImgs), menu: clone(v.menu), extra: clone((b.fn && b.fn.extra) || []), more: clone(v.more), sty: clone(v.sty), rich: clone(v.rich), split: clone(v.split) };
       for (const k of EDIT_KEYS) d.v[k] = v[k] == null ? '' : String(v[k]);
       d.base = Object.assign({}, d.v); // what each box showed when editing began
       ui.draft = d; ui.dirty = false;
@@ -408,7 +410,7 @@
         ${edit ? '<button class="btn ghost fnf-plus" data-act="fnX" title="เพิ่มรายละเอียดลงในใบรายละเอียดฟังก์ชัน">＋ เพิ่มรายละเอียด</button>' : ''}
         <button class="btn red" data-act="fnPrint">พิมพ์ / PDF</button><button class="btn ghost" data-act="fnSave">บันทึก</button></div></div>`;
       if (tab === 'preview') return head + `${!v.no && edit ? '<div class="note no-print" style="margin-bottom:12px">ยังไม่มี Function No. — <button class="link" data-act="fnNo">ออกเลขอัตโนมัติ (' + H(nextNo()) + ')</button> หรือกรอกเองในแท็บ “แก้ไขข้อมูล”</div>' : ''}${v.no && edit && noOther(v.no) ? '<div class="note no-print" style="margin-bottom:12px">Function No. ' + H(v.no) + ' เป็นเลขของ' + H(App.prop(noOther(v.no)).th) + ' แต่งานนี้เป็นของ' + H(App.prop(siteOfB(curB())).th) + ' — <button class="link" data-act="fnNo">เปลี่ยนเป็น ' + H(nextNo()) + '</button></div>' : ''}<div class="fnf-wrap">${paper(v, own.extra || [])}</div>`;
-      const d = draft(b), dv = Object.assign({}, d.v, { bySig: v.bySig, stageImgs: d.stageImgs, menu: d.menu, more: d.more, sty: d.sty, rich: d.rich, split: d.split, stays: v.stays, appr: v.appr, apprTitle: v.apprTitle });
+      const d = draft(b), dv = Object.assign({}, d.v, { bySig: d.sigAuto ? v.bySigAuto : d.sig, bySigAuto: v.bySigAuto, sigOwn: !d.sigAuto, stageImgs: d.stageImgs, menu: d.menu, more: d.more, sty: d.sty, rich: d.rich, split: d.split, stays: v.stays, appr: v.appr, apprTitle: v.apprTitle });
       const tdMode = ui.td ? ' tdraw-' + ui.td : '';
       return head + `<div class="fnf-bar no-print"><div><b>แก้ไขข้อมูลบนใบ</b> — พิมพ์แก้ในช่องได้เลย ปุ่ม ↺ = ใช้ค่าจากระบบ<div id="fnDirty" class="${ui.dirty ? 'small red' : 'small muted'}">${ui.dirty ? 'มีการแก้ไขที่ยังไม่บันทึก' : 'ยังไม่มีการแก้ไข'}</div></div>
         <div class="row"><button class="btn ghost" data-act="fnDCancel">ยกเลิก</button><button class="btn red" data-act="fnDSave">บันทึกแก้ไขข้อมูล</button></div>${tools()}</div>
@@ -638,6 +640,7 @@
         const ex = d.extra.filter(x => (x.label || '').trim() || (x.text || '').trim() || keep(x.more).length || x.split).map(x => { const o = Object.assign({}, x), l = keep(x.more); if (l.length) o.more = l; else delete o.more; return o; });
         f.extra = ex.length ? ex : undefined;
         f.stageImgs = d.stageImgs && d.stageImgs.length ? d.stageImgs.slice(0, 4) : undefined;
+        f.sig = d.sigAuto ? undefined : (d.sig || '');
       });
       dropDraft(); fnUi().td = null; fnUi().tab = 'preview'; App.render(); App.toast('บันทึกแก้ไขข้อมูลแล้ว');
     },
@@ -652,6 +655,15 @@
       for (const f of files) { try { (d.stageImgs = d.stageImgs || []).push(await g.CatalogImages.storeImage(f)); } catch (e) { App.toast(e.message || 'อัปโหลดรูปไม่สำเร็จ'); } }
       fnUi().dirty = true; App.render();
     },
+    // the signature over ออกโดย: remove it, put another (a photo made transparent and trimmed), or go back to the owner's
+    async fnSig() {
+      const d = fnUi().draft; if (!d || !g.CatalogImages || !App.sigUpload) return;
+      const [file] = await g.CatalogImages.pickFiles(false); if (!file) return;
+      App.toast('กำลังอัปโหลดลายเซ็น…');
+      try { d.sig = await App.sigUpload(file); d.sigAuto = false; fnUi().dirty = true; App.render(); } catch (e) { App.toast(e.message || 'อัปโหลดลายเซ็นไม่สำเร็จ'); }
+    },
+    fnSigDel() { const d = fnUi().draft; if (!d) return; d.sig = ''; d.sigAuto = false; fnUi().dirty = true; App.render(); },
+    fnSigAuto() { const d = fnUi().draft; if (!d) return; d.sigAuto = true; d.sig = undefined; fnUi().dirty = true; App.render(); },
     fnStageImgDel(el) { const d = fnUi().draft; if (!d || !d.stageImgs) return; d.stageImgs.splice(Number(el.dataset.i), 1); fnUi().dirty = true; App.render(); },
     fnDXAdd(el) { const d = fnUi().draft; if (!d) return; d.extra.push({ sec: el.dataset.sec, label: '', text: '' }); fnUi().dirty = true; fnUi().focusX = d.extra.length - 1; App.render(); },
     // a cell's corner "+": choose heading or detail, then a new line appears inside that cell

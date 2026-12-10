@@ -1156,3 +1156,5 @@ input.input[type=date],input.input[type=time]{min-width:0;max-width:100%;-webkit
 .ce-grps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px}
 .ce-grp{border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
 .fnf-word{width:170px}.fnf-word b{font-size:24px}
+.fnf-sigw{position:relative;display:block}.fnf-sigx{position:absolute;top:0;right:0}
+.fnf-sigtools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:4px 0}

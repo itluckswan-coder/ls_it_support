@@ -1399,6 +1399,11 @@ ${canEdit ? '' : '<div class="note" style="margin-top:14px">คุณดูร�
       return out.toDataURL('image/png');
     } finally { URL.revokeObjectURL(src); }
   }
+  // a signature photo, made transparent and trimmed, stored like other pictures (the function details use it too)
+  App.sigUpload = async file => {
+    const png = await sigPng(file);
+    return g.API && g.API.online ? (await g.API.req('POST', 'images', { mime: 'image/png', data: png.slice(png.indexOf(',') + 1) })).url : png;
+  };
   Object.assign(App.ACT, {
     usRole(el) { UU().role = el.dataset.v; UU().page = 1; App.render(); },
     usPage(el) { UU().page = Number(el.dataset.v); App.render(); },
