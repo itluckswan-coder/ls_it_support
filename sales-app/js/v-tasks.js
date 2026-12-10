@@ -20,7 +20,7 @@
   const when = iso => iso ? U.fmtD(iso.slice(0, 10), { year: false }) + ' ' + iso.slice(11, 16) : '—';
   const empName = id => (Store.db.employees.find(e => e.id === id) || {}).name;
   // function sheets waiting for the admin's sign-off: the quote is confirmed and no edit is waiting for approval
-  const toApprove = () => App.siteBeos().filter(b => { const q = Store.quote(b.quoteId); return q && q.status === 'confirmed' && !b.signoff && g.Approval && g.Approval.state(b) !== 'pending'; });
+  const toApprove = () => App.siteBeos().filter(b => { const q = Store.quote(b.quoteId); return q && q.status === 'confirmed' && g.Approval && !g.Approval.signoff(b) && g.Approval.state(b) !== 'pending'; });
   const ICON_BELL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
 
   /* ---------------- notifications (bell) ---------------- */
@@ -47,7 +47,8 @@
       const a = b.approval || {};
       if (g.Approval && g.Approval.canDecide(b, me)) out.push({ at: a.requestedAt, title: 'การแก้ไขใบฟังก์ชันรออนุมัติ', sub: b.id + ' · แก้ไขโดย ' + (a.requestedByName || ''), href: '#/beo/' + encodeURIComponent(b.id), tone: 'yellow' });
       if (a.state === 'rejected' && a.requestedBy === me.id) out.push({ at: a.at, title: 'ใบฟังก์ชันถูกตีกลับ', sub: b.id + (a.comment ? ' · ' + a.comment : ''), href: '#/beo/' + encodeURIComponent(b.id), tone: 'red' });
-      if (b.signoff && (Store.quote(b.quoteId) || {}).owner === me.id) out.push({ at: b.signoff.at, title: 'ใบฟังก์ชันได้รับอนุมัติ', sub: b.id + ' · โดย ' + b.signoff.byName, href: '#/beo/' + encodeURIComponent(b.id), tone: 'teal' });
+      const so = g.Approval && g.Approval.signoff(b);
+      if (so && (Store.quote(b.quoteId) || {}).owner === me.id) out.push({ at: so.at, title: 'ใบฟังก์ชันได้รับอนุมัติ', sub: b.id + ' · โดย ' + b.signoff.byName, href: '#/beo/' + encodeURIComponent(b.id), tone: 'teal' });
     }
     const seen = seenAt();
     return out.map(n => Object.assign(n, { unread: (n.at || '') > seen })).sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 30);
@@ -156,7 +157,7 @@
     },
 
     approve() {
-      const wait = toApprove(), done = App.siteBeos().filter(b => b.signoff).sort((a, b) => b.signoff.at.localeCompare(a.signoff.at));
+      const wait = toApprove(), done = App.siteBeos().filter(b => g.Approval.signoff(b)).sort((a, b) => String(g.Approval.signoff(b).at).localeCompare(String(g.Approval.signoff(a).at)));
       const editing = App.siteBeos().filter(b => g.Approval && g.Approval.state(b) === 'pending');
       const row = (b, btn) => { const q = Store.quote(b.quoteId) || {}, ack = Object.values(b.depts || {}), ok = ack.filter(d => d.ack).length; return `<tr>
         <td><a href="#/beo/${encodeURIComponent(b.id)}" style="font-weight:600">${H(b.id)}</a><div class="sub">${H(q.client || '')} · ${H(q.title || '')}</div><div class="sub show-m">${q.start ? U.fmtRange(q.start, q.end) : ''} · ${U.n(q.pax || 0)} ท่าน</div></td>
@@ -174,7 +175,7 @@
 <section class="card" style="overflow:hidden">
   <div class="card-hd"><div><h2>อนุมัติแล้ว <span class="muted" style="font-weight:400">${done.length}</span></h2><div class="small muted">ถ้ามีการแก้ไขใบฟังก์ชันภายหลัง จะกลับไปรออนุมัติใหม่</div></div></div>
   <table class="tbl resp"><thead><tr><th>ใบฟังก์ชัน</th><th>วันงาน</th><th>ท่าน</th><th>สถานะแผนก</th><th class="r">อนุมัติโดย</th></tr></thead><tbody>
-  ${done.map(b => row(b, `<span class="badge st-confirmed">อนุมัติแล้ว</span><div class="xs muted" style="margin-top:4px">${H(b.signoff.byName)} · ${H(when(b.signoff.at))}</div>`)).join('') || '<tr><td colspan="5"><div class="empty">ยังไม่มีรายการที่อนุมัติ</div></td></tr>'}
+  ${done.map(b => row(b, `<span class="badge st-confirmed">อนุมัติแล้ว</span><div class="xs muted" style="margin-top:4px">${H(g.Approval.signoff(b).byName)} · ${H(when(g.Approval.signoff(b).at))}</div>`)).join('') || '<tr><td colspan="5"><div class="empty">ยังไม่มีรายการที่อนุมัติ</div></td></tr>'}
   </tbody></table>
 </section>`;
     }
