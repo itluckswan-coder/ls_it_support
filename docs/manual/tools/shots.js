@@ -76,6 +76,8 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     await go('#/fn/FS-2611-018'); await shot('fn');
     await p.evaluate(() => { const r = document.querySelector('.fnf-t th.st'); if (r) { const tr = r.closest('tr'); (tr.previousElementSibling || tr).scrollIntoView({ block: 'start' }); window.scrollBy(0, -20); } }); await shot('fn-front'); await click('[data-act=fnSave]'); await shot('fn-save'); await close();
     await go('#/ss/FS-2611-018'); await click('[data-act=ssTab][data-v=form]'); await shot('ss');
+    // the monthly income report branch (รายงานการสรุปรายรับการประชุม)
+    await click('[data-act=ssTab][data-v=preview]'); await click('[data-act=ssBr][data-v=rep]'); await p.evaluate(() => window.scrollTo(0, 0)); await shot('ss-rep'); await click('[data-act=ssBr][data-v=sum]');
     await go('#/cal'); await click('[data-act=calNav][data-v="1"]'); await shot('cal-month'); await click('[data-act=calView][data-v=week]'); await shot('cal-week'); await click('[data-act=calView][data-v=pipe]'); await shot('cal-pipe');
     await go('#/staff'); await click('[data-act=stTab][data-v=shifts]');
     // a new plan → the pop-up (auto or by hand) → filled automatically

@@ -29,8 +29,8 @@ window.MANUAL.en = {
     "title": "Sales System User Manual",
     "subtitle": "Luck Swan Resort — quotations, meeting rooms, guest rooms, catering, function sheets, staff, work roster, leave and assignments",
     "url": "https://luckswan-sales.it-luckswan.workers.dev",
-    "version": "1.10",
-    "updated": "Dec 8, 2026",
+    "version": "1.11",
+    "updated": "Dec 11, 2026",
     "intro": "The sales system is a web app that works on computers, iPads and phones. Everyone sees the same data in real time. The menus you see depend on the role and permissions the administrator gives you. This manual covers every chapter, from signing in to each department’s work, with real screenshots for every step."
   },
   "groups": [
@@ -434,7 +434,7 @@ window.MANUAL.en = {
         "Tap “Edit details” (sales): the text on the quotation turns into dashed boxes you can type in, such as the customer name, address, Tax ID, item names, details, quantities, terms and the signatory’s name — the ↺ button = Use the system value. Then tap “Save changes” (it applies to that quotation only).",
         "Meeting room section on the quotation: shows the room photo and price. In edit mode you can type your own room details (tap “+ Insert the room’s details from the system” to bring in the existing text), and tap the photo to upload a new one, ✕ to remove the photo, or ↺ to use the room’s photo.",
         "Room photos on the document: each room type chosen (e.g. Superior) has its photos under the room details — in edit mode tap the 📷 “Add room photo” box (several at once), ✕ to remove, ↺ to use the system photos (this quotation only).",
-        "The “Quoted by” space at the end: shows a signature automatically (uploaded in the Users menu) — the owner’s if the name is not changed, or that of the user whose name is typed there (titles, a nickname in brackets and spaces are ignored); a name not in the system shows no signature.",
+        "The “Quoted by” space at the end: shows a signature automatically (uploaded in the Users menu) — the owner’s if the name is not changed, or that of the user whose name is typed there (titles, a nickname in brackets and spaces are ignored); a name not in the system shows no signature. · Change it for this quotation only: “Edit details” tab › under the signature tap “Change signature / + Add signature” (choose a photo; the background is removed) · “✕ Remove signature” · “↺ Use the quotation owner’s signature” › “Save edits” — the signature in the Users menu does not change.",
         "Tap “Print / PDF” to print or save as PDF — a quotation just over one A4 page (for example only the signatures spill onto page 2) is shrunk to fit one page (down to 80%), a long one prints on several pages as usual, and the 3 signature spaces always stay on the same page.",
         "Tap “Save” (the red button next to Print / PDF) and choose PDF (A4 paper, portrait) · PNG picture (sharp) · JPG picture (small file, for LINE) — the whole quotation is made into a file on the device, named quotation-<number>.pdf; a long one goes onto more pages without cutting through a picture or a line",
         "Before an administrator approves: email, LINE and link cannot be sent (a red box says so) — Print / PDF still works, so an administrator can sign in the “Approved by” space at the bottom of the quotation.",
@@ -488,7 +488,7 @@ window.MANUAL.en = {
         "The “Attendees and type of event” box: tap a branch heading to open it, then tap to choose as many as you need, e.g. Secondary school students · Teachers / lecturers / Team building · Training class. The branch heading shows what you chose · ✏️ Edit / add / delete choices inside the branch (Administrator, Sales Manager, Sales Staff); other roles can only view.",
         "Daily schedule: time, details, place and responsible department (switch between “Day 1 / Day 2”). You can import it from an Excel file.",
         "Each department card (kitchen, banquet, AV, front office, housekeeping, accounting) shows its tasks and “Acknowledged / Waiting” — tap “Edit” to add the department’s tasks. The card and that department’s box in “Function details” are one list: edit either and both change.",
-        "Every change made after sending is counted as “Revision …” and goes to an administrator for approval before it is sent to departments.",
+        "Every change made after sending is counted as “Revision …” and goes to an administrator for approval before it is sent to departments. · A sales manager’s own edit is approved automatically · the administrator approves once, on the sheet or on Assignment & Approve.",
         "Buttons at the top: Function details · Sales summary · Floor plan (administrators, sales, F&B and banquet) · Room setup (administrators) · Print / PDF."
       ],
       "shots": [
@@ -580,9 +580,10 @@ window.MANUAL.en = {
         "“For sales / For operations” buttons (administrators, sales managers, sales staff, accounting): For sales = the full sheet with the finance part · For operations = the copy the operations team sees, without the finance part — printing and saving use the copy shown.",
         "The “Room layout”, kitchen, housekeeping, AV and front office boxes come from the department cards on the function sheet — edit them in the Edit details tab and the card changes; edit the card and the sheet changes · the “Type of event” box comes from the attendees and type of event chosen.",
         "The “Front office” section: each guest-room line of the quotation gets its own block, as on the old paper form — Check-in · Check-out (n nights) · Room (type) · Number of rooms, with no lines inside a block and a line under each room · every box can be edited, e.g. “1 room (Khun Thip + Phueng)”.",
-        "“Issued by”: shows the quotation owner’s signature automatically (uploaded in the Users menu) — without a signature the space is left blank to sign by hand.",
+        "“Issued by”: shows the quotation owner’s signature automatically (uploaded in the Users menu) — without a signature the space is left blank to sign by hand. · Change it for this sheet only on the “Edit details” tab: ✕ on the picture removes it · “+ Add signature / Change signature” picks a new photo · “↺ Use the quotation owner’s signature” goes back to the automatic one › “Save edits”.",
         "Stage sign: in the Edit details tab tap “+ Add sign picture” to attach up to 4 pictures of the sign / banner under its text — the picture frames print in full.",
         "Tap “Sales summary” — a summary of function revenue, food, snacks, guest rooms and tax invoice details · “Complimentary” rows show their amount for reference but are “not added to the total” · Each section ends with a total line (Food · Snacks · Guest rooms · Other revenue), and the edit screen shows “Total ฿…” beside each section’s name — the section totals add up to “Total amount received” (without OV).",
+        "The sales summary has 2 branches under the page title: “Function summary” (this event’s summary) and “Meeting income report” — a monthly report laid out like the commission workbook: one row per function sheet of this hotel in the chosen month. At the top choose the month · salesperson (everyone / one person) · commission % (starts at 1%). Columns 1–5 (Room · Breakfast · Coffee Break · Lunch · Dinner) · 8 Seminar room · 9 OV · 10 Comp. · 11 Other income come from each event’s summary, with its lines under the name, e.g. L 450*1*45. On the “Edit details” tab type: 6 Restaurant · 7 Bev. · 12 Discount/refund · 13 card/bank fees · 14 withholding tax · note/Folio. Formula: total income = 1–11 · deductions = 9–14 · balance = income − deductions · commission = balance × %. Print / PDF gives A4 landscape.",
         "Check it, then tap “Print / PDF”.",
         "Tap “Save” (after Print / PDF) and choose PNG picture (sharp) · JPG picture (small, for LINE) · PDF (A4 landscape, split into pages if long) — the file goes to your device, named after the sheet and the copy, e.g. function-FS-2610-003-operation.pdf."
       ],
@@ -602,6 +603,10 @@ window.MANUAL.en = {
         {
           "img": "ss",
           "cap": "Function summary for sales"
+        },
+        {
+          "img": "ss-rep",
+          "cap": "Meeting income report: monthly, with the balance and commission"
         }
       ],
       "tips": [
@@ -609,7 +614,8 @@ window.MANUAL.en = {
         "Sheets whose room boxes were typed over before this update still show one combined block as typed — tap ↺ in the room boxes and save to use the block layout.",
         "With unsaved edits, tap “Save changes” before printing or saving a file.",
         "On iPad / iPhone, after Save choose “Save to Files” or share it.",
-        "A number typed by hand needs the “/year” at the end, e.g. BT2/69, for the next number to follow it · every hotel starts again at 1 in a new year"
+        "A number typed by hand needs the “/year” at the end, e.g. BT2/69, for the next number to follow it · every hotel starts again at 1 in a new year",
+        "Meeting income report: amounts are prices including discount, service charge and VAT (as on the summary) · the commission % is remembered only on the device where it was typed · to change a column that is filled in, tap the function number in the table and edit that event’s summary."
       ]
     },
     {
@@ -783,7 +789,7 @@ window.MANUAL.en = {
         "The ⚙ button next to the heading (administrator): Assignment permissions, 2 ways — “Org chart” (a role higher up can assign work to every role and department below it; change “Reports to” to move one; − + Fit 100% buttons to zoom; and ✏️ rename, ＋ add a role/department, 🗑 delete on each box) or “Selection form” (choose, for each role, which roles and departments it can assign work to) — tap Save and the chosen way is used.",
         "Roles given permission see the “+ Assign task” button (only the people and departments they are allowed to pick) and a “Tasks I assigned” list, where they can edit/delete only their own tasks, and they are notified when the assignee confirms.",
         "The assignee taps the task on the Home page or in the bell to see the details, then taps “Confirm” with a note, such as “All set up”.",
-        "Approve tab (administrator): function sheets awaiting approval. Tap “View” to compare the changes, then “Approve” or send it back.",
+        "Approve tab (administrator): function sheets awaiting approval. Tap “View” to compare the changes, then “Approve” or send it back. · The administrator can approve on the function sheet or on this tab — it counts once, with no second approval (an administrator’s own edit counts as approved).",
         "Approved sheets can be sent to departments and move to the “Approved” section."
       ],
       "shots": [
@@ -973,7 +979,8 @@ window.MANUAL.en = {
         "Fill in the daily schedule and each department’s tasks › follow up on acknowledgements.",
         "Check the calendar before taking a new event, to see free rooms · design the floor plan from the function sheet (the tables / rows panel works it out from the guests).",
         "Catering › Lunch › Lunch Menu / Set Table › “+ Add to quote” › on the quotation tap “🍽 Pick dishes · Tables” · to send a file to the customer: Send / Print › “Save” › PDF",
-        "Function details › “For operations” › “Save” as JPG/PDF and send it to the operations team on LINE."
+        "Function details › “For operations” › “Save” as JPG/PDF and send it to the operations team on LINE.",
+        "At month end: Sales summary › “Meeting income report” › choose your name to see the month’s total and commission."
       ],
       "shots": [
         "wiz1",
@@ -1061,6 +1068,7 @@ window.MANUAL.en = {
       "steps": [
         "Review quotations at Event approved: net total, deposit terms and customer details.",
         "Function Sheets › “Sales summary”: check revenue, food, guest rooms and tax invoice details › Print / PDF.",
+        "Sales summary › “Meeting income report” branch › choose the month › type restaurant, Bev., discount, fees, withholding tax and the Folio number › check the balance and commission › Print / PDF.",
         "Function details › “Accounting / Finance” section: see the total and cost details.",
         "Acknowledge the “Accounting” card on the function sheet.",
         "Calendar › Pipeline view to see amounts awaiting confirmation."
@@ -1119,7 +1127,7 @@ window.MANUAL.en = {
       ],
       "steps": [
         "Home › quotations “Awaiting approval” › check the copy the salesperson printed for you to sign › tap “Approve quotation” (it becomes Awaiting booking confirmation automatically) or “Send back” with a reason › when sales report that the customer confirmed (🤝 in the LINE group), tap “Approve event”.",
-        "Assignment & Approve › Approve tab: approve edited function sheets · ⚙ Assignment permissions (org chart / form).",
+        "Assignment & Approve › Approve tab: approve edited function sheets · ⚙ Assignment permissions (org chart / form). — approving on the function sheet means no second approval here.",
         "Leave Requests › Awaiting approval tab › open the request › Sign / Reject.",
         "Users: create accounts, set roles, permissions and allowed properties, turn users on/off.",
         "Work roster: sign the “Manager” box · set the shift codes.",
@@ -1176,6 +1184,11 @@ window.MANUAL.en = {
     }
   ],
   "changelog": [
+    {
+      "v": "1.11",
+      "date": "Dec 11, 2026",
+      "text": "One approval for function sheets (on the sheet or in Assignment & Approve) · change the signature for one document on the “Edit details” tab, on quotations (Quoted by) and function details (Issued by): remove · add a new one · use the owner’s · Sales summary: new “Meeting income report” branch, monthly, with balance and commission."
+    },
     {
       "v": "1.10",
       "date": "Dec 8, 2026",
