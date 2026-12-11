@@ -1160,3 +1160,30 @@ input.input[type=date],input.input[type=time]{min-width:0;max-width:100%;-webkit
 .fnf-sigtools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:4px 0}
 .doc .sig .qd-sigtools{display:flex;gap:4px 10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
 .doc .sig .qd-sigtools button{border:1px dashed #b9a76a;background:#fffbe9;border-radius:8px;padding:2px 8px;font:inherit;font-size:11px;color:#5b4a14;cursor:pointer}
+/* the branch picker on the sales summary and the monthly income report (landscape A4) */
+.ss-br{display:flex;flex-wrap:wrap;gap:0;margin-top:12px;border-left:2px solid var(--line);padding-left:14px}
+.ss-br button{position:relative;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 13px var(--fb);cursor:pointer;margin:0 8px 6px 0}
+.ss-br button::before{content:'';position:absolute;left:-15px;top:50%;width:14px;border-top:2px solid var(--line)}
+.ss-br button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.ssr-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 12px}.ssr-bar .f{margin:0;display:inline-block}.ssr-bar .input{width:auto;min-width:0}
+.ssr-paper{background:#fff;color:#111;width:1120px;margin:0 auto;padding:22px 24px;box-shadow:0 2px 12px rgba(0,0,0,.08);font:11px/1.35 var(--fb);page:ssland}
+.ssr-paper h2{text-align:center;font:700 17px var(--fh);margin:0}
+.ssr-sub{text-align:center;font:600 14px var(--fh);margin:2px 0 10px}
+.ssr-t{width:100%;border-collapse:collapse;table-layout:auto}
+.ssr-t th,.ssr-t td{border:1px solid #444;padding:3px 4px;vertical-align:top}
+.ssr-t th{font-weight:700;text-align:center;background:#f3f1ea;font-size:10.5px;min-width:46px}
+.ssr-t .ssr-no th{background:#fff;font-weight:400;color:#555;font-size:9.5px;padding:1px}
+.ssr-t td.r{text-align:right;white-space:nowrap}.ssr-t td.c{text-align:center;white-space:nowrap}.ssr-t td.b{font-weight:700}
+.ssr-t td.l{min-width:170px}
+.ssr-ln{font-size:9.5px;color:#555;line-height:1.25}
+.ssr-t tr.on td{background:#fff8dc}
+.ssr-t tr.ssr-tot td{font-weight:700;border-top:2px solid #111;background:#f3f1ea}
+.ssr-foot{display:flex;gap:24px;justify-content:space-between;align-items:flex-start;margin-top:14px;flex-wrap:wrap}
+.ssr-how{font-size:11.5px;line-height:1.7;color:#333}
+.ssr-eq{display:flex;gap:8px;align-items:center;margin:4px 0 8px 12px}.ssr-eq span{display:flex;flex-direction:column;font-size:10px;color:#555}
+.ssr-eq b{font-size:13px;color:#111;border-bottom:1px dotted #555;min-width:100px;text-align:right}.ssr-eq i{font-style:normal;font-weight:700}
+.ssr-ded{border-collapse:collapse;min-width:300px}.ssr-ded td{padding:2px 8px;border-bottom:1px dotted #999}.ssr-ded td.r{text-align:right}.ssr-ded td.c{text-align:center;color:#555}
+.ssr-ded tr.ssr-tot td{border-top:1.5px solid #111;font-weight:700}.ssr-ded tr.ssr-big td{font-weight:700;font-size:14px;border-bottom:3px double #111}
+.ssr-ed td{vertical-align:middle}.ssr-ed .nw{white-space:nowrap}.ssr-ed td:nth-child(3){min-width:180px}.ssr-ed tr.ssr-cur td{background:var(--bg)}
+@page ssland{size:A4 landscape;margin:7mm}
+@media print{.ssr-paper{box-shadow:none;width:auto;padding:0;margin:0;font-size:8.5px}.ssr-paper h2{font-size:14px}.ssr-sub{font-size:12px;margin-bottom:6px}.ssr-t th{font-size:8px}.ssr-ln{font-size:7.5px}.ssr-t tr.on td{background:none}.ssr-t th,.ssr-t td{padding:2px 3px}.ssr-how{font-size:9.5px;line-height:1.5}}
