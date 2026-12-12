@@ -29,8 +29,8 @@ window.MANUAL.en = {
     "title": "Sales System User Manual",
     "subtitle": "Luck Swan Resort — quotations, meeting rooms, guest rooms, catering, function sheets, staff, work roster, leave and assignments",
     "url": "https://luckswan-sales.it-luckswan.workers.dev",
-    "version": "1.11",
-    "updated": "Dec 11, 2026",
+    "version": "1.12",
+    "updated": "Dec 12, 2026",
     "intro": "The sales system is a web app that works on computers, iPads and phones. Everyone sees the same data in real time. The menus you see depend on the role and permissions the administrator gives you. This manual covers every chapter, from signing in to each department’s work, with real screenshots for every step."
   },
   "groups": [
@@ -175,7 +175,7 @@ window.MANUAL.en = {
       ],
       "tips": [
         "Messages in the LINE group have no prices, amounts, phone numbers or customer emails — use a group with staff only.",
-        "To add or remove what is notified, or move to another LINE group: the administrator changes it in n8n (see “Backups and system updates”)."
+        "To add or remove what is notified, or move to another LINE group: IT sets it up (see “Backups and system updates”)."
       ]
     },
     {
@@ -951,11 +951,11 @@ window.MANUAL.en = {
         "If no administrator can sign in: GitHub › Actions › “Reset admin account” (put the e-mail and a new password in the secrets ADMIN_RESET_EMAIL / ADMIN_RESET_PASSWORD first), then change the password again in the app.",
         "System updates: when new features are released, the app on every device updates itself within a few minutes.",
         "Test LINE notification: tap your profile picture › “Test LINE notification” — the system sends a 🔔 test message to the group and shows the result: ✅ received · ❌ 403 the secret does not match · ❌ 404 the workflow is not published or the link is wrong.",
-        "Setting up LINE notifications (n8n): see the IT guide on GitHub at docs/it/n8n/README.md — turn what is notified on/off with SEND, and change the group with GROUP_ID, in the “จัดข้อความ” box in n8n."
+        "Setting up LINE notifications: the system sends to the LINE group itself (n8n is no longer used). Put the bot’s Channel access token in GitHub Secrets as LINE_CHANNEL_TOKEN and run Deploy — test it from your name at the top right › “Test LINE notification” · details in the IT guide at docs/it/line/README.md."
       ],
       "shots": [],
       "tips": [
-        "Never send passwords or API tokens by chat or email — including the LINE Channel access token / Channel secret and N8N_SECRET.",
+        "Never send passwords or API tokens by chat or email — including the LINE Channel access token / Channel secret.",
         "If everyone cannot sign in at once and see “This user was not found”, the free daily database quota on Cloudflare may be used up — wait until 07:00 (Thailand) and refresh; do not save work meanwhile."
       ]
     }
@@ -1184,6 +1184,11 @@ window.MANUAL.en = {
     }
   ],
   "changelog": [
+    {
+      "v": "1.12",
+      "date": "Dec 12, 2026",
+      "text": "LINE notifications are sent straight from the system to the LINE group (n8n is no longer used) · the administrator’s “Test LINE notification” shows LINE’s own answer."
+    },
     {
       "v": "1.11",
       "date": "Dec 11, 2026",
