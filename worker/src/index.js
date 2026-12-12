@@ -379,20 +379,70 @@ async function putDoc(req, env, user, kind, id, ctx) {
   const v = (row ? row.version : 0) + 1, at = now();
   await env.DB.prepare('INSERT INTO docs (kind, id, data, version, updated_at, updated_by, deleted) VALUES (?, ?, ?, ?, ?, ?, 0) ON CONFLICT(kind, id) DO UPDATE SET data = excluded.data, version = excluded.version, updated_at = excluded.updated_at, updated_by = excluded.updated_by, deleted = 0')
     .bind(kind, id, JSON.stringify(out), v, at, user.id).run();
-  if (kind === 'beo' && env.N8N_WEBHOOK_URL) { const p = notifyBeo(env, user, req, out, prev).catch(e => console.error('n8n', e.message)); if (ctx && ctx.waitUntil) ctx.waitUntil(p); }
-  if (kind === 'quote' && env.N8N_WEBHOOK_URL) { const p = notifyQuote(env, user, req, out, prev).catch(e => console.error('n8n', e.message)); if (ctx && ctx.waitUntil) ctx.waitUntil(p); }
+  if (kind === 'beo' && env.LINE_CHANNEL_TOKEN) { const p = notifyBeo(env, user, req, out, prev).catch(e => console.error('line', e.message)); if (ctx && ctx.waitUntil) ctx.waitUntil(p); }
+  if (kind === 'quote' && env.LINE_CHANNEL_TOKEN) { const p = notifyQuote(env, user, req, out, prev).catch(e => console.error('line', e.message)); if (ctx && ctx.waitUntil) ctx.waitUntil(p); }
   if (kind === 'beo' || kind === 'quote' || kind === 'task' || kind === 'leave') await audit(env, user, kind, id, prev ? 'update' : 'create', kind === 'beo' ? out.approval && out.approval.state : kind === 'task' || kind === 'leave' ? out.status : '');
   return json({ doc: { kind, id, version: v, data: out } });
 }
 
-/* ---------------- notifications to n8n (→ LINE) ----------------
- * When the secret N8N_WEBHOOK_URL is set, every change worth telling about on a function sheet is posted there, one
- * request per event, with the header X-LUX-Secret: N8N_SECRET so n8n can check it came from here. Events: created ·
- * sent (to the departments; rev > 0 = a revised sheet) · pending (a change waits for approval) · approved · rejected ·
- * ack (a department acknowledged). Only what the message needs is sent: no prices, no customer contact details. */
-/* Quotations (owner, 13 Nov 2026): quote_pending (sales sent it for approval, ส่งขออนุมัติ) · quote_approved (an admin
- * approved it, bookOk) · quote_rejected (an admin sent it back, okBack, with the reason) · quote_custok (the customer
- * confirmed, waiting for อนุมัติจัดงาน) · quote_eventok (the admin approved the event, อนุมัติจัดงาน). Same rules: no prices, no contacts. */
+/* ---------------- notifications to the LINE group (owner, 12 Dec 2026: sent straight to LINE, no service in between) ----------------
+ * With the secret LINE_CHANNEL_TOKEN (the LINE OA's Messaging API channel access token) set, every change worth telling
+ * about is pushed to the LINE group LINE_GROUP_ID (a secret too; the group in use since Nov 2026 when it is not set),
+ * one message per event. Without the token nothing is sent and the app works as before.
+ * Function sheets: created · sent (to the departments; rev > 0 = a revised sheet) · pending (a change waits for approval) ·
+ * approved · rejected · ack (a department acknowledged). Quotations (owner, 13 Nov 2026): quote_pending (sent for approval,
+ * ส่งขออนุมัติ) · quote_approved (bookOk) · quote_rejected (okBack, with the reason) · quote_custok (the customer confirmed,
+ * waiting for อนุมัติจัดงาน) · quote_eventok (อนุมัติจัดงาน). Only what the message needs: no prices, no customer contacts. */
+const LINE_GROUP = 'Cdfa4f3ef64472a17e5176618a318a81a';
+// which events go to the group (owner, 13 Nov 2026: only the approval steps, for function sheets and quotations)
+const LINE_SEND = {
+  created: false, sent: false, pending: true, approved: true, rejected: true, ack: false,
+  quote_pending: true, quote_approved: true, quote_rejected: true, quote_custok: true, quote_eventok: true, test: true
+};
+const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const thDate = s => { const x = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return x ? `${Number(x[3])} ${TH_M[Number(x[2]) - 1]} ${Number(x[1]) + 543}` : ''; };
+const thRange = (a, b) => !a ? '' : (!b || a === b ? thDate(a) : `${thDate(a)} – ${thDate(b)}`);
+function lineText(e) {
+  if (!LINE_SEND[e.event]) return '';
+  if (e.event === 'test') return ['🔔 ทดสอบการแจ้งเตือนจาก LUX', e.by ? 'โดย ' + e.by : '', 'ถ้าเห็นข้อความนี้ แปลว่า LUX → LINE ทำงานครบ'].filter(Boolean).join('\n');
+  const b = e.beo || {}, q = e.quote || {}, lines = [];
+  if (e.kind === 'quote') {
+    const qn = `ใบเสนอราคา ${q.id}`;
+    lines.push({ quote_pending: `⏳ ${qn} ส่งขออนุมัติ`, quote_approved: `✅ ${qn} อนุมัติแล้ว`, quote_rejected: `↩️ ${qn} ถูกตีกลับ`,
+      quote_custok: `🤝 ${qn} ลูกค้ายืนยันการจองแล้ว รออนุมัติจัดงาน`, quote_eventok: `🎉 ${qn} อนุมัติจัดงานแล้ว — ออกใบฟังก์ชันได้` }[e.event],
+    [q.title, q.client].filter(Boolean).join(' · '), [thRange(q.start, q.end), q.pax ? q.pax + ' ท่าน' : ''].filter(Boolean).join(' · '));
+    if (q.owner) lines.push('พนักงานขาย: ' + q.owner);
+    if (e.event === 'quote_rejected' && e.reason) lines.push('เหตุผล: ' + e.reason);
+  } else {
+    const name = `ใบฟังก์ชัน ${b.id}${b.no ? ' (' + b.no + ')' : ''}`;
+    lines.push({
+      created: `🆕 สร้าง${name}`, sent: b.rev ? `📋 ${name} แก้ไขครั้งที่ ${b.rev} — ส่งให้แผนกแล้ว` : `📋 ${name} — ส่งให้แผนกแล้ว`,
+      pending: `⏳ ${name} มีการแก้ไข รออนุมัติ`, approved: `✅ ${name} อนุมัติแล้ว`, rejected: `↩️ ${name} ถูกตีกลับ`,
+      ack: `👍 ${(e.acked || []).join(', ')} รับทราบ${name}`
+    }[e.event], [q.title, q.client].filter(Boolean).join(' · '), [thRange(q.start, q.end), b.pax || (q.pax ? q.pax + ' ท่าน' : '')].filter(Boolean).join(' · '));
+    if (e.event === 'rejected' && e.reason) lines.push('เหตุผล: ' + e.reason);
+    if ((e.event === 'sent' || e.event === 'ack') && (e.waiting || []).length) lines.push('รอรับทราบ: ' + e.waiting.join(', '));
+    if (e.event === 'ack' && !(e.waiting || []).length) lines.push('ครบทุกแผนกแล้ว');
+  }
+  if (e.by) lines.push('โดย ' + e.by);
+  if (e.link) lines.push(e.link);
+  return lines.filter(Boolean).join('\n').slice(0, 4900);
+}
+// LINE_API_URL is only for tests on this machine (a stand-in for LINE); anything else goes to LINE itself
+const lineApi = env => { const u = String(env.LINE_API_URL || '').trim(); return /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u) ? u : 'https://api.line.me/v2/bot/message/push'; };
+async function pushLine(env, events) {
+  const token = String(env.LINE_CHANNEL_TOKEN || '').trim(); if (!token) return [];
+  const to = String(env.LINE_GROUP_ID || '').trim() || LINE_GROUP;
+  return Promise.all(events.map(async e => {
+    const text = lineText(e); if (!text) return null;
+    try {
+      const r = await fetch(lineApi(env), { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ to, messages: [{ type: 'text', text }] }) });
+      const body = r.ok ? '' : (await r.text().catch(() => '')).slice(0, 300);
+      if (!r.ok) console.error('line', r.status, body);
+      return { status: r.status, ok: r.ok, body };
+    } catch (err) { console.error('line', err.message); return { ok: false, error: String(err.message || err).slice(0, 200) }; }
+  }));
+}
 async function notifyQuote(env, user, req, out, prev) {
   const ev = [];
   if (out.status === 'pending' && (!prev || prev.status !== 'pending')) ev.push({ event: 'quote_pending' });
@@ -409,14 +459,7 @@ async function notifyQuote(env, user, req, out, prev) {
     quote: { id: out.id || '', title: out.title || '', client: out.client || '', start: out.start || '', end: out.end || '', pax: out.pax || '', owner },
     by: user.name || '', at: now(), link: new URL(req.url).origin + '/#/quote/' + encodeURIComponent(out.id || '')
   };
-  await postN8n(env, ev.map(e => Object.assign({}, base, e)));
-}
-async function postN8n(env, bodies) {
-  const url = String(env.N8N_WEBHOOK_URL || '').trim();
-  if (!/^https:\/\//.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(url)) return; // https only (http on this machine, for testing)
-  await Promise.all(bodies.map(body => fetch(url, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-lux-secret': String(env.N8N_SECRET || '').trim() }, body: JSON.stringify(body)
-  }).catch(err => console.error('n8n', err.message))));
+  await pushLine(env, ev.map(e => Object.assign({}, base, e)));
 }
 async function notifyBeo(env, user, req, out, prev) {
   const ev = [], st = b => (b && b.approval && b.approval.state) || 'approved';
@@ -440,12 +483,7 @@ async function notifyBeo(env, user, req, out, prev) {
     by: user.name || '', at: now(), link: new URL(req.url).origin + '/#/beo/' + encodeURIComponent(out.id),
     depts: ids.map(nm), waiting: ids.filter(k => !(out.depts[k] && out.depts[k].ack)).map(nm)
   };
-  const url = String(env.N8N_WEBHOOK_URL || '').trim();
-  if (!/^https:\/\//.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(url)) return; // https only (http on this machine, for testing)
-  await Promise.all(ev.map(e => fetch(url, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-lux-secret': String(env.N8N_SECRET || '').trim() },
-    body: JSON.stringify(Object.assign({}, base, e, e.ackedIds ? { acked: e.ackedIds.map(nm), ackedIds: undefined } : {}))
-  }).catch(err => console.error('n8n', err.message))));
+  await pushLine(env, ev.map(e => Object.assign({}, base, e, e.ackedIds ? { acked: e.ackedIds.map(nm), ackedIds: undefined } : {})));
 }
 
 async function deleteDoc(env, user, kind, id) {
@@ -487,7 +525,7 @@ async function decideBeo(req, env, user, id, decision, ctx) {
   const v = row.version + 1;
   await env.DB.prepare("UPDATE docs SET data = ?, version = ?, updated_at = ?, updated_by = ? WHERE kind = 'beo' AND id = ?").bind(JSON.stringify(b), v, now(), user.id, id).run();
   await audit(env, user, 'beo', id, decision, comment || '');
-  if (env.N8N_WEBHOOK_URL) { const p = notifyBeo(env, user, req, b, JSON.parse(row.data)).catch(e => console.error('n8n', e.message)); if (ctx && ctx.waitUntil) ctx.waitUntil(p); }
+  if (env.LINE_CHANNEL_TOKEN) { const p = notifyBeo(env, user, req, b, JSON.parse(row.data)).catch(e => console.error('line', e.message)); if (ctx && ctx.waitUntil) ctx.waitUntil(p); }
   return json({ doc: { kind: 'beo', id, version: v, data: b } });
 }
 
@@ -661,21 +699,15 @@ async function api(req, env, url, ctx) {
     if (!data || !Array.isArray(data.quotes)) fail(400, 'ไฟล์สำรองไม่ถูกต้อง');
     return json({ ok: true, rows: await importData(env, user, data, { users: !!users }) });
   }
-  // admin: send one test event to n8n and report n8n's answer, so a missing LINE message can be traced without the dashboards
-  // (n8n answers 403 for a wrong secret and 404 for an unknown or unpublished webhook, and records no execution for either)
-  if (path === '/api/n8n-test' && m === 'POST') {
+  // admin: push one test message to the LINE group and report LINE's answer, so a missing message can be traced
+  // (LINE answers 401 for a wrong or expired token, 400 when the bot is not in the group, 429 when the month's quota is used up)
+  if (path === '/api/line-test' && m === 'POST') {
     if (user.role !== 'admin') fail(403, 'เฉพาะผู้ดูแลระบบ');
-    const raw = String(env.N8N_WEBHOOK_URL || ''), rawSec = String(env.N8N_SECRET || ''), sec = rawSec.trim(), u = raw.trim();
-    const info = { urlSet: !!u, secretSet: !!sec, urlSpaces: raw !== u, secretSpaces: rawSec !== sec, secretLen: sec.length };
-    let p = null; try { p = new URL(u); } catch (e) { /* not a URL */ }
-    if (!p) return json(Object.assign(info, { ok: false, why: u ? 'bad_url' : 'no_url' }));
-    Object.assign(info, { host: p.host, path: p.pathname, https: p.protocol === 'https:' });
-    try {
-      const r = await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json', 'x-lux-secret': sec },
-        body: JSON.stringify({ kind: 'test', event: 'test', by: user.name || '', at: now(), link: new URL(req.url).origin }) });
-      const t = (await r.text().catch(() => '')).slice(0, 300);
-      return json(Object.assign(info, { ok: r.ok, status: r.status, body: t }));
-    } catch (e) { return json(Object.assign(info, { ok: false, why: 'network', error: String(e.message || e).slice(0, 200) })); }
+    const raw = String(env.LINE_CHANNEL_TOKEN || ''), tok = raw.trim();
+    const info = { tokenSet: !!tok, tokenSpaces: raw !== tok, ownGroup: !!String(env.LINE_GROUP_ID || '').trim() };
+    if (!tok) return json(Object.assign(info, { ok: false, why: 'no_token' }));
+    const [r] = await pushLine(env, [{ event: 'test', by: user.name || '', at: now() }]);
+    return json(Object.assign(info, r || { ok: false, why: 'not_sent' }));
   }
   if (path === '/api/audit' && m === 'GET') {
     const kind = url.searchParams.get('kind'), id = url.searchParams.get('id');
