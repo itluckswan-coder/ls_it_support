@@ -343,7 +343,7 @@
           <span class="btn ${pl ? 'ghost' : 'red'} sm" style="margin-top:8px">${pl ? 'แก้ไขผัง' : 'ทำผังห้องนี้'}</span></span></a>`; }).join('')}</div>`;
     },
     render(params) {
-      const b = curBeo(), q = b && Store.quote(b.quoteId);
+      const b = curBeo(), q = b && App.beoQuote(b);
       if (!b || !q) return '<div class="empty">ไม่พบใบฟังก์ชัน — <a href="#/beo">กลับไปหน้าใบฟังก์ชัน</a></div>';
       if (!App.canPlan()) return `<div class="empty">ออกแบบผังงานใช้ได้เฉพาะผู้ดูแลระบบ ฝ่ายขาย แผนก F&B และแผนกจัดเลี้ยง — <a href="#/beo/${encodeURIComponent(b.id)}">กลับไปใบฟังก์ชัน</a></div>`;
       const days = U.daysOf(q.start, q.end), day = Math.min(dayOf(), days.length), rooms = meetRooms(q), rp = roomParam();
@@ -578,7 +578,7 @@
   function refreshSide() {
     const p = P(), el = document.getElementById('fpSel'), w = document.getElementById('fpWarn');
     if (el) el.innerHTML = selPanel(p);
-    if (w && !setupMode()) w.innerHTML = warn(p, Number(Store.quote(curBeo().quoteId).pax) || 0);
+    if (w && !setupMode()) w.innerHTML = warn(p, Number(App.beoQuote(curBeo()).pax) || 0);
   }
   function save() { const p = P(); if (p) delete p.missing; touchWork(); record(); }
   function bindSvg() {
@@ -680,8 +680,8 @@
   // apply a change to every selected item
   const step = fn => { const p = P(), list = p ? picked(p) : []; if (!list.length) return; list.forEach(it => fn(it, p, list)); save(); drawSvg(); refreshSide(); };
   Object.assign(App.ACT, {
-    fpAuto() { const b = curBeo(), q = Store.quote(b.quoteId); const go = () => setPlan(autoPlan(q, dayOf())); if (P() && P().items.length) App.confirm('แทนที่ผังปัจจุบันด้วยผังจากใบเสนอราคา?', go, 'แทนที่'); else go(); },
-    fpBlank() { const b = curBeo(), q = Store.quote(b.quoteId), rf = roomFor(q, dayOf()), [w, h] = roomDim(rf.id); setPlan({ title: q.title || '', room: rf.room ? rf.id : undefined, W: w, H: h, items: [] }); },
+    fpAuto() { const b = curBeo(), q = App.beoQuote(b); const go = () => setPlan(autoPlan(q, dayOf())); if (P() && P().items.length) App.confirm('แทนที่ผังปัจจุบันด้วยผังจากใบเสนอราคา?', go, 'แทนที่'); else go(); },
+    fpBlank() { const b = curBeo(), q = App.beoQuote(b), rf = roomFor(q, dayOf()), [w, h] = roomDim(rf.id); setPlan({ title: q.title || '', room: rf.room ? rf.id : undefined, W: w, H: h, items: [] }); },
     fpTpl(el) {
       const p = P(), t = el.dataset.v;
       const G = geom(p), go = () => { const n = t === 'blank' ? Object.assign({}, p, { items: [] }) : Object.assign({ room: p.room }, template(t, G.W, G.H), { title: p.title }); if (t === 'kin' || t === 'red') n.title = t === 'kin' ? 'งานเลี้ยง 250 ท่าน · ห้องกินรี' : 'งานเลี้ยง 200 ท่าน · ห้องกินรี · พรมแดงกลางห้อง'; setPlan(n); };
@@ -794,9 +794,9 @@
       sel = list.map(it => { const n = mk(p, it.type, it.x + 1, it.y + 1, it.rot, it.seats); ['w', 'h', 'label'].forEach(k => { if (it[k] != null) n[k] = it[k]; }); return n.id; });
       save(); drawSvg(); refreshSide();
     },
-    fpGridAuto() { const p = P(), q = Store.quote(curBeo().quoteId), g = gridOf(p, q); Object.assign(g, gridSuggest(g.layout, g.pax, geom(p).W, g.layout === 'banquet' ? g.seats : g.layout === 'classroom' ? g.seats : 0)); App.render(); },
+    fpGridAuto() { const p = P(), q = App.beoQuote(curBeo()), g = gridOf(p, q); Object.assign(g, gridSuggest(g.layout, g.pax, geom(p).W, g.layout === 'banquet' ? g.seats : g.layout === 'classroom' ? g.seats : 0)); App.render(); },
     fpGridGo() {
-      const b = curBeo(), q = Store.quote(b.quoteId), old = P(), g = gridOf(old, q), G = geom(old);
+      const b = curBeo(), q = App.beoQuote(b), old = P(), g = gridOf(old, q), G = geom(old);
       const go = () => {
         const p = { title: old.title, room: old.room, W: old.W, H: old.H, items: [] };
         p._auto = true; p.missing = genGrid(p, G.W, G.H, g) || 0; delete p._auto;
@@ -809,7 +809,7 @@
     fpBgOnly(el) {
       const p = P(); if (!p || !bgOf(p)) return;
       const on = el.dataset.v === '1';
-      if (on) { p.bg.only = true; p.bg.op = 100; if (p.bg.seats == null) p.bg.seats = seatsOf(Object.assign({}, p, { bg: null })) || Number((Store.quote(curBeo().quoteId) || {}).pax) || 0; sel = []; }
+      if (on) { p.bg.only = true; p.bg.op = 100; if (p.bg.seats == null) p.bg.seats = seatsOf(Object.assign({}, p, { bg: null })) || Number((App.beoQuote(curBeo()) || {}).pax) || 0; sel = []; }
       else delete p.bg.only;
       save(); App.render(); App.toast(on ? 'ใช้รูปที่อัปโหลดเป็นผังงานแล้ว — ใบฟังก์ชันและการพิมพ์ใช้รูปนี้' : 'กลับไปใช้ผังที่วาดแล้ว');
     },
@@ -834,7 +834,7 @@
     },
     fpLabel(el) { step(it => { it.label = el.value.slice(0, it.type === 'text' ? 80 : 40); }); },
     fpG(el) {
-      const p = P(), q = Store.quote(curBeo().quoteId), g = gridOf(p, q), k = el.dataset.k;
+      const p = P(), q = App.beoQuote(curBeo()), g = gridOf(p, q), k = el.dataset.k;
       if (k === 'aisle') g.aisle = el.checked;
       else if (k === 'layout') { g.layout = el.value; Object.assign(g, gridSuggest(g.layout, g.pax, geom(p).W)); g.aisle = g.layout !== 'banquet'; }
       else { g[k] = Math.max(1, Math.min(k === 'pax' ? 5000 : k === 'seats' ? 16 : 60, Math.round(Number(el.value) || 1))); if (k === 'pax' || k === 'seats') Object.assign(g, gridSuggest(g.layout, g.pax, geom(p).W, g.layout === 'theatre' ? 0 : g.seats)); }

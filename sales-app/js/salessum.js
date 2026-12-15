@@ -31,6 +31,7 @@
 
   /* ---------- rows from the quote (prices including discount, service charge and VAT) ---------- */
   function autoRows(q) {
+    if (q && q._parts) return q._parts.flatMap(autoRows); // joined quotations: each with its own discount
     const c = App.calc(q), f = c.sub ? c.net / c.sub : 1, rows = [];
     const inc = v => num(v) * f; // kept unrounded so the rows add up to the quote's net total
     for (const i of q.items || []) {
@@ -103,7 +104,7 @@
   function repRows(ui) {
     const out = [];
     for (const b of App.siteBeos()) {
-      const q = Store.quote(b.quoteId); if (!q || q.status === 'cancelled' || !q.start || q.start.slice(0, 7) !== ui.mon) continue;
+      const q = App.beoQuote(b); if (!q || q.status === 'cancelled' || !q.start || q.start.slice(0, 7) !== ui.mon) continue;
       if (ui.who && q.owner !== ui.who) continue;
       const d = data(b, q), v = {}, m = d.s.rep || {};
       RCOL.forEach(([k]) => { v[k] = 0; });
@@ -155,7 +156,7 @@
   }
   function repView(ui, b, q) {
     const rows = repRows(ui), hotel = App.prop(App.siteOfQ(q)).th;
-    const owners = [...new Set(App.siteBeos().map(x => (Store.quote(x.quoteId) || {}).owner).filter(Boolean))].map(id => Store.db.users.find(u => u.id === id)).filter(Boolean);
+    const owners = [...new Set(App.siteBeos().map(x => (App.beoQuote(x) || {}).owner).filter(Boolean))].map(id => Store.db.users.find(u => u.id === id)).filter(Boolean);
     const bar = `<div class="ssr-bar no-print"><label class="f" for="ssrMon">เดือนที่จัดงาน</label><input class="input sm" type="month" id="ssrMon" value="${H(ui.mon)}" data-change="ssrSet" data-k="mon">
       <label class="f" for="ssrWho">พนักงานขาย</label><select class="input sm" id="ssrWho" data-change="ssrSet" data-k="who"><option value="">ทุกคน</option>${owners.map(u => `<option value="${H(u.id)}" ${u.id === ui.who ? 'selected' : ''}>${H(u.name)}</option>`).join('')}</select>
       <label class="f" for="ssrPct">ค่าคอม (%)</label><input class="input sm r" id="ssrPct" style="width:80px" inputmode="decimal" value="${H(String(getPct()))}" data-change="ssrSet" data-k="pct"></div>`;
@@ -174,7 +175,7 @@
     title: 'ใบสรุปสำหรับฝ่ายขาย', nav: 'beo',
     render() {
       if (!allowed()) return '<div class="card pad" style="max-width:520px;margin:40px auto;text-align:center"><h2>เฉพาะฝ่ายขาย</h2><p class="muted">ใบสรุปสำหรับฝ่ายขายเปิดได้เฉพาะผู้ดูแลระบบ ผู้จัดการฝ่ายขาย และพนักงานขาย</p><a class="btn ghost" href="#/beo">กลับ</a></div>';
-      const b = curB(), q = b && Store.quote(b.quoteId);
+      const b = curB(), q = b && App.beoQuote(b);
       if (!b || !q) return '<div class="empty">ไม่พบใบฟังก์ชัน — <a href="#/beo">กลับ</a></div>';
       const d = data(b, q), ui = App.state.ui.ss || (App.state.ui.ss = { tab: 'preview' });
       if (!ui.br) ui.br = 'sum'; if (!ui.mon) ui.mon = (q.start || U.today()).slice(0, 7);
@@ -214,7 +215,7 @@
 
   function setSs(fn) {
     const b = curB(); if (!b || !allowed()) return;
-    const q = Store.quote(b.quoteId);
+    const q = App.beoQuote(b);
     b.ss = Object.assign({}, b.ss); fn(b.ss, () => (b.ss.rows = Array.isArray(b.ss.rows) ? b.ss.rows.map(r => Object.assign({}, r)) : autoRows(q)));
     Store.save(); App.render();
   }

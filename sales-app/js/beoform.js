@@ -12,7 +12,7 @@
   const money = v => U.n(Math.round(Number(v) || 0));
 
   // the hotel a sheet belongs to: its quotation's property (a boutique event is the boutique's, not the resort's)
-  const siteOfB = b => { const q = b && Store.quote(b.quoteId); return q ? App.siteOfQ(q) : App.site(); };
+  const siteOfB = b => { const q = b && App.beoQuote(b); return q ? App.siteOfQ(q) : App.site(); };
   // Function No. per hotel (owner, 1 Dec 2026): RS (resort), BT (boutique), MI (Manee Inn) + number/2-digit Buddhist year,
   // each hotel counting on from its own highest number this year
   const FN_PRE = { resort: 'RS', boutique: 'BT', maneein: 'MI' };
@@ -67,7 +67,7 @@
     const stays = staysOf(q, rooms), sk = i => i ? String(i + 1) : '';
     const stayVals = {}; stays.forEach((g, i) => Object.assign(stayVals, { ['checkin' + sk(i)]: U.fmtD(g.ci), ['checkout' + sk(i)]: U.fmtD(g.co) + ' (' + g.n + ' คืน)', ['roomType' + sk(i)]: g.lines.map(l => l.name).join('\n'), ['roomQty' + sk(i)]: g.lines.map(l => l.q1 + ' ห้อง').join('\n') }));
     return {
-      no: '', issued: U.today(), org: q.clientFull || q.client || '', coord: [q.contact, q.phone].filter(Boolean).join(' '), quote: q.id,
+      no: '', issued: U.today(), org: q.clientFull || q.client || '', coord: [q.contact, q.phone].filter(Boolean).join(' '), quote: (q._parts || [q]).map(x => x.id).join(', '),
       date: U.fmtRange(q.start, q.end, { long: true }),
       venue: [isParty ? 'งานเลี้ยง' : 'ประชุม', room ? '@' + (room.th || room.name).replace(/^ห้อง/, '') : '', t0 ? t0 + 'น. - ' + t1 + 'น.' : ''].filter(Boolean).join(' '),
       // ประเภทงาน: the type of event and who comes, as picked on the function sheet (else meeting / party from the quote; see values())
@@ -387,7 +387,7 @@
     const ui = fnUi();
     // an untouched copy is rebuilt every time, so changes made meanwhile (a department card, the quotation) show up
     if (!ui.draft || ui.draft.bid !== b.id || !ui.dirty) {
-      const { v } = values(b, Store.quote(b.quoteId)), d = { bid: b.id, sig: v.bySig, sigAuto: !b.fn || b.fn.sig === undefined, v: {}, stageImgs: clone(v.stageImgs), menu: clone(v.menu), extra: clone((b.fn && b.fn.extra) || []), more: clone(v.more), sty: clone(v.sty), rich: clone(v.rich), split: clone(v.split) };
+      const { v } = values(b, App.beoQuote(b)), d = { bid: b.id, sig: v.bySig, sigAuto: !b.fn || b.fn.sig === undefined, v: {}, stageImgs: clone(v.stageImgs), menu: clone(v.menu), extra: clone((b.fn && b.fn.extra) || []), more: clone(v.more), sty: clone(v.sty), rich: clone(v.rich), split: clone(v.split) };
       for (const k of EDIT_KEYS) d.v[k] = v[k] == null ? '' : String(v[k]);
       d.base = Object.assign({}, d.v); // what each box showed when editing began
       ui.draft = d; ui.dirty = false;
@@ -399,7 +399,7 @@
   App.V.fn = {
     title: 'รายละเอียดฟังก์ชัน', nav: 'beo',
     render() {
-      const b = curB(), q = b && Store.quote(b.quoteId);
+      const b = curB(), q = b && App.beoQuote(b);
       if (!b || !q) return '<div class="empty">ไม่พบใบฟังก์ชัน — <a href="#/beo">กลับ</a></div>';
       const { v, a } = values(b, q), edit = canEdit(), ui = fnUi();
       const tab = edit ? ui.tab : 'preview', own = b.fn || {};
@@ -600,7 +600,7 @@
     fnDCancel() { App.ACT.fnTab({ dataset: { v: 'preview' } }); },
     fnDSave() {
       const b = curB(), d = fnUi().draft; if (!b || !d || !canEdit()) return;
-      const a = auto(b, Store.quote(b.quoteId));
+      const a = auto(b, App.beoQuote(b));
       setFn(f => {
         if (!legacyStays(f)) f.stayV = 1; // room boxes saved in the block layout
         // only boxes that were changed are stored: an untouched box keeps following the system (department cards, quotation)
@@ -644,7 +644,7 @@
       });
       dropDraft(); fnUi().td = null; fnUi().tab = 'preview'; App.render(); App.toast('บันทึกแก้ไขข้อมูลแล้ว');
     },
-    fnDRv(el) { const b = curB(), d = fnUi().draft; if (!b || !d) return; const a = auto(b, Store.quote(b.quoteId)); d.v[el.dataset.k] = a[el.dataset.k] == null ? '' : String(a[el.dataset.k]); if (d.rich) delete d.rich[el.dataset.k]; fnUi().dirty = true; App.render(); },
+    fnDRv(el) { const b = curB(), d = fnUi().draft; if (!b || !d) return; const a = auto(b, App.beoQuote(b)); d.v[el.dataset.k] = a[el.dataset.k] == null ? '' : String(a[el.dataset.k]); if (d.rich) delete d.rich[el.dataset.k]; fnUi().dirty = true; App.render(); },
     fnDMAdd() { const d = fnUi().draft; if (!d) return; d.menu.push({ time: '', title: '', items: '' }); fnUi().dirty = true; App.render(); },
     fnDMDel(el) { const d = fnUi().draft; if (!d) return; d.menu.splice(Number(el.dataset.i), 1); fnUi().dirty = true; App.render(); },
     // pictures of the stage sign: picked from the device, shrunk and stored like menu photos, kept in the draft until saved
