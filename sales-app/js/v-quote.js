@@ -138,7 +138,7 @@ ${qs.map(q => `<tr class="click" data-act="openQuote" data-id="${H(q.id)}"><td c
         ${q.status === 'confirmed' ? `<button class="btn ghost sm" data-act="qToBeo">ใบฟังก์ชัน</button>` : ''}${App.holding(q) ? `<a class="btn ghost sm" href="#/staff/${qid(q.id)}">จัดรอบพนักงาน</a>` : ''}
         ${q.status !== 'cancelled' ? `<button class="btn ghost sm" data-act="qStatus" data-v="cancelled" style="color:var(--red)">ยกเลิก</button>` : `<button class="btn ghost sm" data-act="qStatus" data-v="draft">กู้คืนเป็นร่าง</button>`}
       </div>
-      ${q.status === 'tentative' && !Store.db.beos.some(b => b.quoteId === q.id) ? `<div class="xs muted" style="margin-top:10px">ออกใบฟังก์ชันได้หลังผู้ดูแลระบบอนุมัติจัดงาน</div>` : ''}
+      ${q.status === 'tentative' && !App.beoOfQ(q.id) ? `<div class="xs muted" style="margin-top:10px">ออกใบฟังก์ชันได้หลังผู้ดูแลระบบอนุมัติจัดงาน</div>` : ''}
       ${eventOkBox(q)}
       ${bookOkBox(q)}
       ${canDelQ() ? `<button class="btn ghost red sm" style="width:100%;margin-top:12px" data-act="qDelete" data-id="${H(q.id)}">ลบใบเสนอราคา</button>` : ''}
@@ -312,13 +312,15 @@ ${qs.map(q => `<tr class="click" data-act="openQuote" data-id="${H(q.id)}"><td c
     qDelete(el) {
       const q = Store.quote(el.dataset.id); if (!q) return;
       if (!canDelQ()) { App.toast('เฉพาะผู้ดูแลระบบและผู้จัดการฝ่ายขายที่ลบใบเสนอราคาได้'); return; }
-      const db = Store.db, beos = db.beos.filter(b => b.quoteId === q.id), plan = !!db.staff[q.id];
-      const also = [beos.length ? 'ใบฟังก์ชัน ' + beos.map(b => b.id).join(', ') : '', plan ? 'แผนรอบพนักงานของงานนี้' : ''].filter(Boolean);
+      const db = Store.db, beos = db.beos.filter(b => b.quoteId === q.id), joined = db.beos.filter(b => b.quoteId !== q.id && App.beoQids(b).includes(q.id)), plan = !!db.staff[q.id];
+      const also = [beos.length ? 'ใบฟังก์ชัน ' + beos.map(b => b.id).join(', ') + (beos.some(b => App.beoQids(b).length > 1) ? ' (ใบที่รวมใบเสนอราคาอื่นไว้จะย้ายไปใช้ใบเสนอราคาที่เหลือแทน ไม่ถูกลบ)' : '') : '', joined.length ? 'รายการของใบนี้ในใบฟังก์ชัน ' + joined.map(b => b.id).join(', ') : '', plan ? 'แผนรอบพนักงานของงานนี้' : ''].filter(Boolean);
       App.modal(`<h2>ลบใบเสนอราคานี้?</h2><p class="muted" style="margin-top:-8px">${H(q.id)} · ${H(q.client)} · ${H(q.title)}</p>
         ${also.length ? `<div class="note" style="margin-bottom:10px">จะลบ ${H(also.join(' และ '))} ที่ผูกกับใบเสนอนี้ไปด้วย</div>` : ''}
         <p class="small">ลบแล้วกู้คืนไม่ได้ — ถ้าลูกค้าแค่ยกเลิกงาน แนะนำให้ใช้ปุ่ม “ยกเลิก” แทนเพื่อเก็บประวัติไว้</p>
         <div class="acts"><button class="btn ghost" data-act="closeModal">ยกเลิก</button><button class="btn red" id="qdYes">ลบใบเสนอราคา</button></div>`, bg => bg.querySelector('#qdYes').onclick = () => {
         db.quotes = db.quotes.filter(x => x.id !== q.id);
+        // a function sheet that joins other quotations loses only this one (the next becomes its main quotation)
+        db.beos.forEach(b => { if (App.beoQids(b).length > 1 && App.beoQids(b).includes(q.id)) { const rest = App.beoQids(b).filter(x => x !== q.id); b.quoteId = rest[0]; b.quoteIds = rest.slice(1); } });
         db.beos = db.beos.filter(b => b.quoteId !== q.id);
         delete db.staff[q.id];
         if (App.state.ctx === q.id) App.setCtx('');
@@ -352,7 +354,7 @@ ${qs.map(q => `<tr class="click" data-act="openQuote" data-id="${H(q.id)}"><td c
       Store.db.quotes.push(n); Store.save(); App.toast('ทำสำเนาเป็น ' + n.id); App.go('#/quote/' + qid(n.id));
     },
     qToBeo() {
-      const q = cur(); const b = Store.db.beos.find(x => x.quoteId === q.id);
+      const q = cur(); const b = App.beoOfQ(q.id);
       // a function sheet is issued only from a quotation the admin approved (อนุมัติใบเสนอราคา)
       if (!b && !q.bookOk) { App.toast('ต้องให้ผู้ดูแลระบบอนุมัติใบเสนอราคาก่อน จึงออกใบฟังก์ชันได้'); return; }
       if (!b && q.status !== 'confirmed') { App.toast('ออกใบฟังก์ชันได้หลังลูกค้ายืนยันการจอง'); return; }
@@ -1174,7 +1176,7 @@ ${qs.map(q => `<tr class="click" data-act="openQuote" data-id="${H(q.id)}"><td c
   function eventOkBox(q) {
     const admin = App.me().role === 'admin', t = x => H((x.at || '').slice(0, 16).replace('T', ' '));
     if (q.status === 'confirmed') return q.eventOk ? `<div class="note" style="margin-top:12px;background:var(--teal-soft);color:var(--teal-d)"><b>✓ อนุมัติจัดงานแล้ว</b><div class="xs" style="margin-top:2px">โดย ${H(q.eventOk.byName)} · ${t(q.eventOk)}${q.custOk ? ' · ลูกค้ายืนยันเมื่อ ' + t(q.custOk) : ''}</div>
-      ${admin && !Store.db.beos.some(b => b.quoteId === q.id) ? '<button class="link red small" data-act="qEventUndo" style="margin-top:6px">ยกเลิกการอนุมัติจัดงาน</button>' : ''}</div>` : '';
+      ${admin && !App.beoOfQ(q.id) ? '<button class="link red small" data-act="qEventUndo" style="margin-top:6px">ยกเลิกการอนุมัติจัดงาน</button>' : ''}</div>` : '';
     if (q.status !== 'tentative' || !q.bookOk) return '';
     if (!q.custOk) return admin ? `<button class="btn ghost sm" style="width:100%;margin-top:10px" data-act="qEventOk">อนุมัติจัดงาน (ลูกค้ายืนยันแล้ว)</button>` : '';
     return `<div class="note" style="margin-top:12px;background:#FFE1C2;color:#8A3F00"><b>ลูกค้ายืนยันการจองแล้ว · รอผู้ดูแลระบบอนุมัติจัดงาน</b>
@@ -1199,7 +1201,7 @@ ${qs.map(q => `<tr class="click" data-act="openQuote" data-id="${H(q.id)}"><td c
       }, btnT('อนุมัติจัดงาน', 'อนุมัติจัดงาน (ปุ่ม)'));
     },
     qEventUndo() {
-      const q = cur(); if (App.me().role !== 'admin' || q.status !== 'confirmed' || Store.db.beos.some(b => b.quoteId === q.id)) return;
+      const q = cur(); if (App.me().role !== 'admin' || q.status !== 'confirmed' || App.beoOfQ(q.id)) return;
       App.confirm('ยกเลิกการอนุมัติจัดงาน ' + q.id + '? สถานะจะกลับเป็นรอยืนยันการจอง', () => { delete q.eventOk; q.status = 'tentative'; App.touch(q, 'ยกเลิกการอนุมัติจัดงาน'); App.render(); }, 'ยกเลิกการอนุมัติ');
     }
   });

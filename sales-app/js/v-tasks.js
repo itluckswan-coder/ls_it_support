@@ -20,7 +20,7 @@
   const when = iso => iso ? U.fmtD(iso.slice(0, 10), { year: false }) + ' ' + iso.slice(11, 16) : '—';
   const empName = id => (Store.db.employees.find(e => e.id === id) || {}).name;
   // function sheets waiting for the admin's sign-off: the quote is confirmed and no edit is waiting for approval
-  const toApprove = () => App.siteBeos().filter(b => { const q = Store.quote(b.quoteId); return q && q.status === 'confirmed' && g.Approval && !g.Approval.signoff(b) && g.Approval.state(b) !== 'pending'; });
+  const toApprove = () => App.siteBeos().filter(b => { const q = App.beoQuote(b); return q && q.status === 'confirmed' && g.Approval && !g.Approval.signoff(b) && g.Approval.state(b) !== 'pending'; });
   const ICON_BELL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
 
   /* ---------------- notifications (bell) ---------------- */
@@ -33,7 +33,7 @@
       if (t.status !== 'done' && mine(t, me)) out.push({ at: t.at, title: 'งานใหม่ที่ได้รับมอบหมาย', sub: t.title + (t.due ? ' · กำหนด ' + U.fmtD(t.due, { year: false }) : ''), href: '#/tasks', tone: t.priority === 'high' ? 'red' : 'teal' });
       if ((admin || t.by === me.id) && t.status === 'done' && t.doneBy !== me.id) out.push({ at: t.doneAt, title: (t.doneByName || 'ผู้รับงาน') + ' ยืนยันงานแล้ว', sub: t.title, href: '#/tasks', tone: 'teal' });
     }
-    if (admin) for (const b of toApprove()) { const q = Store.quote(b.quoteId); out.push({ at: q.updatedAt || '', title: 'ใบฟังก์ชันรออนุมัติ', sub: b.id + ' · ' + q.client, href: '#/tasks/approve', tone: 'yellow' }); }
+    if (admin) for (const b of toApprove()) { const q = App.beoQuote(b); out.push({ at: q.updatedAt || '', title: 'ใบฟังก์ชันรออนุมัติ', sub: b.id + ' · ' + q.client, href: '#/tasks/approve', tone: 'yellow' }); }
     // leave requests (การแจ้งใบลา): waiting on this user's signature, and the requester hears the outcome
     if (App.leaveWaiting) for (const l of App.leaveWaiting()) out.push({ at: l.at, title: 'ใบลารออนุมัติ', sub: l.no + ' · ' + (l.fullName || l.byName), href: '#/leave', tone: 'yellow' });
     for (const l of Store.db.leaves || []) if (l.by === me.id && (l.status === 'approved' || l.status === 'rejected')) { const x = (l.sign || {}).gm || (l.sign || {}).head || {}; out.push({ at: x.at, title: l.status === 'approved' ? 'ใบลาได้รับอนุมัติ' : 'ใบลาไม่ได้รับอนุมัติ', sub: l.no + (x.byName ? ' · โดย ' + x.byName : ''), href: '#/leave', tone: l.status === 'approved' ? 'teal' : 'red' }); }
@@ -48,7 +48,7 @@
       if (g.Approval && g.Approval.canDecide(b, me)) out.push({ at: a.requestedAt, title: 'การแก้ไขใบฟังก์ชันรออนุมัติ', sub: b.id + ' · แก้ไขโดย ' + (a.requestedByName || ''), href: '#/beo/' + encodeURIComponent(b.id), tone: 'yellow' });
       if (a.state === 'rejected' && a.requestedBy === me.id) out.push({ at: a.at, title: 'ใบฟังก์ชันถูกตีกลับ', sub: b.id + (a.comment ? ' · ' + a.comment : ''), href: '#/beo/' + encodeURIComponent(b.id), tone: 'red' });
       const so = g.Approval && g.Approval.signoff(b);
-      if (so && (Store.quote(b.quoteId) || {}).owner === me.id) out.push({ at: so.at, title: 'ใบฟังก์ชันได้รับอนุมัติ', sub: b.id + ' · โดย ' + b.signoff.byName, href: '#/beo/' + encodeURIComponent(b.id), tone: 'teal' });
+      if (so && (App.beoQuote(b) || {}).owner === me.id) out.push({ at: so.at, title: 'ใบฟังก์ชันได้รับอนุมัติ', sub: b.id + ' · โดย ' + b.signoff.byName, href: '#/beo/' + encodeURIComponent(b.id), tone: 'teal' });
     }
     const seen = seenAt();
     return out.map(n => Object.assign(n, { unread: (n.at || '') > seen })).sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 30);
@@ -159,7 +159,7 @@
     approve() {
       const wait = toApprove(), done = App.siteBeos().filter(b => g.Approval.signoff(b)).sort((a, b) => String(g.Approval.signoff(b).at).localeCompare(String(g.Approval.signoff(a).at)));
       const editing = App.siteBeos().filter(b => g.Approval && g.Approval.state(b) === 'pending');
-      const row = (b, btn) => { const q = Store.quote(b.quoteId) || {}, ack = Object.values(b.depts || {}), ok = ack.filter(d => d.ack).length; return `<tr>
+      const row = (b, btn) => { const q = App.beoQuote(b) || {}, ack = Object.values(b.depts || {}), ok = ack.filter(d => d.ack).length; return `<tr>
         <td><a href="#/beo/${encodeURIComponent(b.id)}" style="font-weight:600">${H(b.id)}</a><div class="sub">${H(q.client || '')} · ${H(q.title || '')}</div><div class="sub show-m">${q.start ? U.fmtRange(q.start, q.end) : ''} · ${U.n(q.pax || 0)} ท่าน</div></td>
         <td class="hide-m">${q.start ? U.fmtRange(q.start, q.end) : '—'}</td><td class="hide-m num">${U.n(q.pax || 0)}</td>
         <td class="hide-m small">${b.status === 'sent' ? `ส่งแผนกแล้ว · รับทราบ ${ok}/${ack.length}` : 'ยังไม่ส่งแผนก'}</td>
@@ -271,7 +271,7 @@
     },
     apApprove(el) {
       const b = Store.db.beos.find(x => x.id === el.dataset.id), me = App.me(); if (!b || !isAdmin()) return;
-      const q = Store.quote(b.quoteId) || {};
+      const q = App.beoQuote(b) || {};
       App.confirm(`อนุมัติใบฟังก์ชัน ${b.id} · ${q.client || ''}?`, () => {
         b.signoff = { by: me.id, byName: me.name, at: U.nowTH() };
         if (g.API && g.API.beoPrev) g.API.beoPrev[b.id] = JSON.stringify(b); // sign-off is not a content edit

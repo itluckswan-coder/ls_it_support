@@ -207,12 +207,40 @@
     // tentative is yellow (st-hold); st-tentative stays the red badge used for urgent / rejected
     statusBadge(s) { if (s && typeof s === 'object') s = App.qSt(s); return `<span class="badge st-${s === 'tentative' ? 'hold' : s}">${H(D.STATUS[s] || s)}</span>`; },
     // the stage a quotation shows: อนุมัติฟังก์ชั่น once the event is approved and its function sheet is approved
-    qSt(q) { return q.status === 'confirmed' && g.Approval && Store.db.beos.some(b => b.quoteId === q.id && g.Approval.state(b) === 'approved') ? 'fnok' : q.status; },
+    qSt(q) { return q.status === 'confirmed' && g.Approval && Store.db.beos.some(b => App.beoQids(b).includes(q.id) && g.Approval.state(b) === 'approved') ? 'fnok' : q.status; },
     save() { Store.save(); },
     sw(name, on, attrs = '') { return `<label class="switch"><input type="checkbox" ${on ? 'checked' : ''} ${attrs} aria-label="${H(name)}"><span></span></label>`; },
 
     /* ---------- domain helpers ---------- */
-    calc(q) { return U.calc(q, Store.db.settings); },
+    calc(q) {
+      // a function sheet that joins several quotations: each quotation keeps its own discount, the totals add up
+      if (q && q._parts) {
+        const cs = q._parts.map(p => U.calc(p, Store.db.settings)), o = { by: {} };
+        for (const c of cs) {
+          for (const k of ['gross', 'credit', 'roomFee', 'sub', 'disc', 'base', 'svc', 'pre', 'vat', 'net']) o[k] = Math.round(((o[k] || 0) + (c[k] || 0)) * 100) / 100;
+          for (const k in c.by) o.by[k] = (o.by[k] || 0) + c.by[k];
+        }
+        o.roomFree = cs.some(c => c.roomFee) && cs.every(c => !c.roomFee || c.roomFree); o.pct = o.sub ? o.disc / o.sub * 100 : 0; o.perPax = q.pax ? o.net / q.pax : 0;
+        return o;
+      }
+      return U.calc(q, Store.db.settings);
+    },
+    /* ---------- one function sheet, several quotations (owner, 15 Dec 2026) ----------
+       b.quoteId is the main quotation (hotel, customer, salesperson, approval); b.quoteIds lists the others joined to it.
+       Only quotations of the same customer and hotel, confirmed and approved, are joined (the worker checks too). */
+    beoQids(b) { return b ? [b.quoteId].concat(Array.isArray(b.quoteIds) ? b.quoteIds : []).filter(Boolean) : []; },
+    beoOfQ(id) { return Store.db.beos.find(b => App.beoQids(b).includes(id)); },
+    // the quotation a function sheet reads: the main one, or every joined one as one (lines together, days counted from
+    // the earliest start, the highest number of people; owner, 15 Dec 2026)
+    beoQuote(b) {
+      const main = b && Store.quote(b.quoteId); if (!main) return main;
+      const parts = [main].concat(App.beoQids(b).slice(1).map(id => Store.quote(id)).filter(q => q && q.status !== 'cancelled'));
+      if (parts.length < 2) return main;
+      const start = parts.map(q => q.start).filter(Boolean).sort()[0] || main.start, end = parts.map(q => q.end || q.start).filter(Boolean).sort().slice(-1)[0] || main.end;
+      const items = parts.flatMap(q => { const off = q.start && start ? U.diffDays(start, q.start) : 0;
+        return (q.items || []).map(i => !off ? i : Object.assign({}, i, i.sched ? { sched: i.sched.map(s => Object.assign({}, s, { day: (Number(s.day) || 1) + off })) } : {}, i.sec === 'room' && !i.ci ? { ci: q.start } : {})); });
+      return Object.assign({}, main, { start, end, items, pax: Math.max(...parts.map(q => Number(q.pax) || 0)), dietary: parts.flatMap(q => q.dietary || []), _parts: parts });
+    },
     holding(q) { return q.status === 'tentative' || q.status === 'confirmed'; },
     // the event's room and layout: the function sheet's own choice (b.venue), else the quotation's meeting room and layout
     beoVenue(b, q) {
@@ -606,7 +634,7 @@
     followUps() {
       const out = [], today = U.today(), me = App.me();
       for (const b of App.siteBeos()) {
-        const st = g.Approval ? g.Approval.state(b) : 'approved', q = Store.quote(b.quoteId), lnk = `<a class="link" href="#/beo/${encodeURIComponent(b.id)}">`;
+        const st = g.Approval ? g.Approval.state(b) : 'approved', q = App.beoQuote(b), lnk = `<a class="link" href="#/beo/${encodeURIComponent(b.id)}">`;
         if (st === 'pending' && g.Approval.canDecide(b, me))
           out.push({ p: 0, color: 'var(--yellow)', title: `ใบฟังก์ชัน ${b.id} รออนุมัติ`, sub: `${q ? q.title + ' · ' : ''}แก้ไขโดย ${b.approval.requestedByName || '-'}`, action: lnk + 'ตรวจ</a>' });
         if (st === 'rejected' && b.approval.requestedBy === App.state.uid)

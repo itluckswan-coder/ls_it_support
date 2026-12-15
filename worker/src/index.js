@@ -247,6 +247,25 @@ async function applyRules(env, user, kind, id, data, prev) {
       if (!qr || !qr.ok) fail(403, 'ต้องให้ผู้ดูแลระบบอนุมัติใบเสนอราคาก่อน จึงออกใบฟังก์ชันได้');
       if (qr.st !== 'confirmed') fail(403, 'ออกใบฟังก์ชันได้หลังลูกค้ายืนยันการจอง');
     }
+    // other quotations joined to the sheet (owner, 15 Dec 2026): same customer and hotel as the main one, confirmed and
+    // approved, on no other function sheet; checked only when newly added
+    if (data.quoteIds != null) {
+      if (!Array.isArray(data.quoteIds) || data.quoteIds.length > 10 || data.quoteIds.some(x => typeof x !== 'string')) fail(400, 'รายการใบเสนอราคาที่รวมไม่ถูกต้อง');
+      const had = new Set([prev && prev.quoteId].concat((prev && prev.quoteIds) || []));
+      const fresh = [...new Set(data.quoteIds)].filter(x => !had.has(x));
+      if (data.quoteIds.includes(data.quoteId)) fail(400, 'รายการใบเสนอราคาที่รวมไม่ถูกต้อง');
+      if (fresh.length) {
+        const key = x => String(x || '').replace(/\s+/g, '').toLowerCase();
+        const main = await env.DB.prepare("SELECT json_extract(data, '$.site') AS site, json_extract(data, '$.client') AS client FROM docs WHERE kind = 'quote' AND id = ? AND deleted = 0").bind(String(data.quoteId || '')).first();
+        for (const qid of fresh) {
+          const r = await env.DB.prepare("SELECT json_extract(data, '$.bookOk.by') AS ok, json_extract(data, '$.status') AS st, json_extract(data, '$.site') AS site, json_extract(data, '$.client') AS client FROM docs WHERE kind = 'quote' AND id = ? AND deleted = 0").bind(qid).first();
+          if (!main || !r || !r.ok || r.st !== 'confirmed') fail(403, 'รวมได้เฉพาะใบเสนอราคาที่ลูกค้ายืนยันการจองและผู้ดูแลระบบอนุมัติแล้ว (' + qid + ')');
+          if ((r.site || 'resort') !== (main.site || 'resort') || key(r.client) !== key(main.client)) fail(403, 'รวมได้เฉพาะใบเสนอราคาของลูกค้าและโรงแรมเดียวกัน (' + qid + ')');
+          const other = await env.DB.prepare("SELECT id FROM docs WHERE kind = 'beo' AND deleted = 0 AND id != ? AND (json_extract(data, '$.quoteId') = ? OR EXISTS (SELECT 1 FROM json_each(docs.data, '$.quoteIds') WHERE value = ?))").bind(String(id), qid, qid).first();
+          if (other) fail(409, qid + ' อยู่ในใบฟังก์ชัน ' + other.id + ' แล้ว');
+        }
+      }
+    }
     const rank = RANK[user.role] || 1;
     const changed = !prev || JSON.stringify(beoContent(prev)) !== JSON.stringify(beoContent(data));
     const prevAppr = prev ? (prev.approval || { state: 'approved' }) : null;

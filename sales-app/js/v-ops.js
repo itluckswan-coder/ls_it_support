@@ -9,10 +9,13 @@
   /* =====================================================================
      FUNCTION SHEET / BEO (1j)
      ===================================================================== */
-  App.makeBEO = function (q) {
+  // the starting schedule and department lists a quotation gives; off = days after the function sheet's first day,
+  // tag = the quotation's number on the accounting lines of a joined quotation
+  function beoParts(q, off, tag) {
+    off = off || 0;
     const days = U.daysOf(q.start, q.end), schedule = {};
-    days.forEach((d, i) => schedule[i + 1] = []);
-    const push = (day, time, task, place, dp) => { (schedule[day] = schedule[day] || []).push({ time, task, place, dept: dp }); };
+    days.forEach((d, i) => schedule[i + 1 + off] = []);
+    const push = (day, time, task, place, dp) => { day = (Number(day) || 1) + off; (schedule[day] = schedule[day] || []).push({ time, task, place, dept: dp }); };
     const mr = q.items.find(i => i.sec === 'meet' && D.MEETING_ROOMS.some(r => r.id === i.ref));
     const room = mr && D.MEETING_ROOMS.find(r => r.id === mr.ref);
     for (const it of q.items) for (const s of it.sched || []) {
@@ -36,14 +39,72 @@
       av: { items: q.items.filter(i => i.ref && i.ref.startsWith('svc:')).map(i => i.name + ' · ' + i.desc), owner: '', ack: false },
       front: { items: rooms.map(r => `${r.name} ${r.q1} ห้อง × ${r.q2} คืน`), owner: '', ack: false },
       hk: { items: rooms.length ? [`เตรียม ${rooms.reduce((a, r) => a + Number(r.q1), 0)} ห้องก่อน 13:00`, 'ทำความสะอาดห้องประชุมหลังเลิก'] : ['ทำความสะอาดห้องประชุมหลังเลิก'], owner: '', ack: false },
-      acc: { items: [`ยอดสุทธิ ${U.n2(c.net)} ฿`, 'มัดจำ ' + (q.deposit || '-'), 'ใบกำกับภาษีในนาม ' + (q.clientFull || q.client)], owner: '', ack: false }
+      acc: { items: [`${tag ? q.id + ' · ' : ''}ยอดสุทธิ ${U.n2(c.net)} ฿`, (tag ? q.id + ' · ' : '') + 'มัดจำ ' + (q.deposit || '-'), 'ใบกำกับภาษีในนาม ' + (q.clientFull || q.client)], owner: '', ack: false }
     };
+    return { schedule, depts };
+  }
+  App.makeBEO = function (q) {
+    const { schedule, depts } = beoParts(q);
     const b = { id: Store.nextId('FS'), quoteId: q.id, rev: 0, status: 'draft', confirmPax: q.pax + ' ท่าน', payment: q.status === 'confirmed' ? 'มัดจำแล้ว' : 'รอมัดจำ', schedule, depts,
       note: (q.dietary || []).length ? 'ข้อจำกัดอาหาร: ' + q.dietary.map(x => x.k + ' ' + x.n).join(' / ') : '' };
     // the Function No. (RS / BT / MI …/yy, by the quotation's hotel) is issued as the sheet is made; it can still be typed over on the function details page
     if (App.fnNextNo) b.fn = { no: App.fnNextNo(App.siteOfQ(q)) };
     Store.db.beos.unshift(b); Store.save(); App.toast('สร้างใบฟังก์ชัน ' + b.id + (b.fn ? ' · Function No. ' + b.fn.no : '')); return b;
   };
+
+  /* ---------- joining quotations (owner, 15 Dec 2026: some events are split over several quotations) ---------- */
+  const nameKey = x => String(x || '').replace(/\s+/g, '').toLowerCase();
+  // a quotation that can join: the same customer and hotel as the main one, confirmed and approved, on no other function sheet
+  const joinable = (b, q) => { const m = Store.quote(b.quoteId); return !!m && !!q && q.id !== m.id && !App.beoOfQ(q.id) && q.status === 'confirmed' && !!q.bookOk && App.siteOfQ(q) === App.siteOfQ(m) && nameKey(q.client) === nameKey(m.client); };
+  // the days of the schedule and floor plans are counted from the first day: renumber them when it moves (delta > 0 = later numbers)
+  function shiftDays(b, delta) {
+    if (!delta) return;
+    const mv = o => { const n = {}; for (const [k, v] of Object.entries(o || {})) { const m = String(k).match(/^(\d+)(.*)$/); if (!m) { n[k] = v; continue; } const d = Number(m[1]) + delta; if (d >= 1) n[d + m[2]] = v; } return n; };
+    b.schedule = mv(b.schedule); if (b.plans) b.plans = mv(b.plans);
+  }
+  const paxTxt = q => (Number(q.pax) || 0) + ' ท่าน';
+  App.beoJoinable = joinable;
+  App.beoJoin = function (b, id) {
+    const q = Store.quote(id); if (!joinable(b, q)) return false;
+    const before = App.beoQuote(b);
+    b.quoteIds = (b.quoteIds || []).concat(id);
+    const after = App.beoQuote(b);
+    shiftDays(b, U.diffDays(after.start, before.start));
+    const p = beoParts(q, U.diffDays(after.start, q.start), true);
+    b.schedule = b.schedule || {};
+    U.daysOf(after.start, after.end).forEach((x, i) => { if (!b.schedule[i + 1]) b.schedule[i + 1] = []; });
+    for (const [d, rows] of Object.entries(p.schedule)) { const l = b.schedule[d] || (b.schedule[d] = []); l.push(...rows); l.sort((x, y) => x.time.localeCompare(y.time)); }
+    b.depts = b.depts || {};
+    for (const [k, v] of Object.entries(p.depts)) { const d = b.depts[k] || (b.depts[k] = { items: [], owner: '', ack: false }); d.items = d.items || []; for (const it of v.items) if (!d.items.includes(it)) d.items.push(it); }
+    if (b.confirmPax === paxTxt(before)) b.confirmPax = paxTxt(after);
+    if ((q.dietary || []).length) { const t = q.dietary.map(x => x.k + ' ' + x.n).join(' / '); if (!String(b.note || '').includes(t)) b.note = [b.note, (b.note ? '' : 'ข้อจำกัดอาหาร: ') + t].filter(Boolean).join(' / '); }
+    return true;
+  };
+  App.beoUnjoin = function (b, id) {
+    if (!(b.quoteIds || []).includes(id)) return false;
+    const before = App.beoQuote(b), q = Store.quote(id);
+    b.quoteIds = b.quoteIds.filter(x => x !== id);
+    const after = App.beoQuote(b);
+    if (q) {
+      // take out what the quotation added, unless the quotations still on the sheet give the same line
+      const p = beoParts(q, U.diffDays(before.start, q.start), true);
+      const keep = new Set(App.beoQids(b).map(x => Store.quote(x)).filter(Boolean).flatMap(x => Object.values(beoParts(x, 0, true).depts).flatMap(d => d.items)));
+      for (const [k, v] of Object.entries(p.depts)) { const d = (b.depts || {})[k]; if (d && d.items) d.items = d.items.filter(it => keep.has(it) || !v.items.includes(it)); }
+      for (const [d, rows] of Object.entries(p.schedule)) { const l = (b.schedule || {})[d]; if (!l) continue; for (const r of rows) { const i = l.findIndex(x => x.time === r.time && x.task === r.task && x.dept === r.dept); if (i >= 0) l.splice(i, 1); } }
+    }
+    shiftDays(b, U.diffDays(after.start, before.start));
+    const n = U.daysOf(after.start, after.end).length; for (const k of Object.keys(b.schedule || {})) if (Number(k) > n && !(b.schedule[k] || []).length) delete b.schedule[k];
+    if (b.confirmPax === paxTxt(before)) b.confirmPax = paxTxt(after);
+    if (!b.quoteIds.length) delete b.quoteIds;
+    return true;
+  };
+  // the quotations on a function sheet, with join / remove for the sales side
+  function joinBar(b) {
+    const ids = App.beoQids(b), edit = App.salesRole() && App.can('create_quote');
+    if (ids.length < 2 && !edit) return '';
+    const chip = (id, i) => { const q = Store.quote(id); return `<span class="beo-qchip${q && q.status === 'cancelled' ? ' off' : ''}"><a class="link" href="#/quote/${encodeURIComponent(id)}">${H(id)}</a>${i === 0 ? (ids.length > 1 ? ' <span class="xs muted">(หลัก)</span>' : '') : `${q ? ' <span class="xs muted">' + H(q.title || '') + (q.status === 'cancelled' ? ' · ยกเลิกแล้ว ไม่นับ' : '') + '</span>' : ''}${edit ? `<button class="icon-btn" data-act="beoUnjoin" data-id="${H(id)}" aria-label="เอาใบเสนอราคา ${H(id)} ออก" title="เอาออกจากใบฟังก์ชันนี้">×</button>` : ''}`}</span>`; };
+    return `<div class="beo-qbar row wrap small"><span class="muted">ใบเสนอราคาในใบฟังก์ชันนี้</span>${ids.map(chip).join('')}${edit ? '<button class="link" data-act="beoJoin">+ รวมใบเสนอราคาอื่น</button>' : ''}</div>`;
+  }
 
   /* ---------- ประเภทผู้เข้าร่วมงาน และ ลักษณะงาน: two branches of choices on the function sheet ---------- */
   const BT = {
@@ -77,7 +138,7 @@
     render(p) {
       const ui = App.state.ui.beo || (App.state.ui.beo = { f: 'soon', day: 1 });
       const today = U.today();
-      const all = App.siteBeos().map(b => ({ b, q: Store.quote(b.quoteId) })).filter(x => x.q).sort((a, b) => a.q.start.localeCompare(b.q.start));
+      const all = App.siteBeos().map(b => ({ b, q: App.beoQuote(b) })).filter(x => x.q).sort((a, b) => a.q.start.localeCompare(b.q.start));
       // tabs (owner, 26 Nov 2026): ยังไม่อนุมัติ · ใกล้ถึง · งานจบแล้ว (the event's last day has passed, latest first) · ทั้งหมด
       const ended = q => q.end < today;
       const list = all.filter(({ b, q }) => ui.f === 'all' || (ui.f === 'draft' ? g.Approval.state(b) !== 'approved' : ui.f === 'done' ? ended(q) : !ended(q) && U.diffDays(today, q.start) <= 60));
@@ -112,7 +173,7 @@
   <div style="min-width:0">
     <div class="page-hd" style="align-items:flex-start;margin-bottom:16px"><div>
       <div class="row wrap small" style="gap:8px"><span class="mono muted">${H(b.id)}</span>${b.fn && b.fn.no ? `<span class="badge st-draft">Function No. ${H(b.fn.no)}</span>` : ''}<a class="link" href="#/quote/${encodeURIComponent(q.id)}">อ้างอิง ${H(q.id)}</a>${b.rev ? `<span class="badge st-tentative">แก้ไขครั้งที่ ${b.rev}${b.revNote ? ' · ' + H(b.revNote) : ''}</span>` : ''}</div>
-      <h1 style="margin-top:6px">${H(q.title)} · ${H(q.client)}</h1></div>
+      <h1 style="margin-top:6px">${H(q.title)} · ${H(q.client)}</h1>${joinBar(b)}</div>
       <div class="row wrap"><a class="btn ghost no-print" href="#/fn/${encodeURIComponent(b.id)}">รายละเอียดฟังก์ชัน</a>${App.canSalesSum && App.canSalesSum() ? `<a class="btn ghost no-print" href="#/ss/${encodeURIComponent(b.id)}">ใบสรุปสำหรับฝ่ายขาย</a>` : ''}${App.canPlan() ? `<a class="btn ghost no-print" href="#/plan/${encodeURIComponent(b.id)}/${ui.day}">ออกแบบผังงาน</a>` : ''}${App.me() && App.me().role === 'admin' ? '<a class="btn ghost no-print" href="#/plansetup">แก้ไขปรับปรุง</a>' : ''}<button class="btn ghost" data-act="docPrint">พิมพ์ / PDF</button><button class="btn red" data-act="beoSend" ${g.Approval.state(b) === 'approved' ? '' : 'disabled title="ต้องได้รับอนุมัติก่อน"'}>${b.status === 'draft' ? 'ส่งให้ ' + Object.keys(D.DEPTS).length + ' แผนก' : 'ส่งฉบับแก้ไข'}</button></div></div>
     ${apprBanner(b)}
     <section class="card facts" style="margin-bottom:16px">
@@ -297,7 +358,7 @@
     });
   }
   function templateRows(b) {
-    const q = Store.quote(b.quoteId), days = U.daysOf(q.start, q.end);
+    const q = App.beoQuote(b), days = U.daysOf(q.start, q.end);
     const rows = [['วัน', 'เวลา', 'รายละเอียดงาน', 'สถานที่', 'แผนก']];
     const cur = Object.entries(b.schedule).flatMap(([d, l]) => l.map(s => [Number(d), s.time, s.task, s.place, dept(s.dept).short]));
     if (cur.length) return rows.concat(cur.sort((a, c) => a[0] - c[0] || a[1].localeCompare(c[1])));
@@ -323,7 +384,7 @@
 
   App.ACT.beoImport = () => {
     if (!App.salesRole()) { App.toast('เฉพาะฝ่ายขายและผู้ดูแลระบบที่แก้กำหนดการได้'); return; }
-    const b = curB(), q = Store.quote(b.quoteId), days = U.daysOf(q.start, q.end), fallback = App.state.ui.beo.day || 1;
+    const b = curB(), q = App.beoQuote(b), days = U.daysOf(q.start, q.end), fallback = App.state.ui.beo.day || 1;
     let parsed = null;
     const bg = App.modal(`<h2>นำเข้ากำหนดการจากไฟล์</h2>
       <div id="impBody">${IMPORT_HELP}
@@ -370,12 +431,26 @@
     beoDay(el) { App.state.ui.beo.day = Number(el.dataset.v); App.render(); },
     beoNew() {
       App.pickQuoteModal('สร้างใบฟังก์ชันจากใบเสนอราคา', id => {
-        const ex = Store.db.beos.find(b => b.quoteId === id);
+        const ex = App.beoOfQ(id);
         const b = ex || App.makeBEO(Store.quote(id)); App.go('#/beo/' + encodeURIComponent(b.id));
-      }, q => Store.db.beos.some(b => b.quoteId === q.id) || (q.status === 'confirmed' && !!q.bookOk)); // only quotations the admin approved and the customer confirmed
+      }, q => !!App.beoOfQ(q.id) || (q.status === 'confirmed' && !!q.bookOk)); // only quotations the admin approved and the customer confirmed
+    },
+    beoJoin() {
+      const b = curB(); if (!b || !App.salesRole()) return;
+      App.pickQuoteModal('รวมใบเสนอราคาเข้าใบฟังก์ชัน ' + b.id, id => {
+        if (!App.beoJoin(b, id)) { App.toast('รวมใบนี้ไม่ได้ — ต้องเป็นลูกค้าและโรงแรมเดียวกัน ที่ยืนยันการจองและอนุมัติแล้ว'); return; }
+        Store.save(); App.render(); App.toast('รวม ' + id + ' เข้าใบฟังก์ชัน ' + b.id + ' แล้ว' + (g.Approval && g.Approval.state(b) === 'pending' ? ' · รออนุมัติใหม่' : ''));
+      }, q => joinable(b, q));
+    },
+    beoUnjoin(el) {
+      const b = curB(), id = el.dataset.id; if (!b || !App.salesRole()) return;
+      App.confirm('เอาใบเสนอราคา ' + id + ' ออกจากใบฟังก์ชัน ' + b.id + '? รายการที่มาจากใบนี้ในตารางงานและรายการแผนกจะถูกเอาออกด้วย', () => {
+        if (!App.beoUnjoin(b, id)) return;
+        Store.save(); App.render(); App.toast('เอา ' + id + ' ออกแล้ว');
+      }, 'เอาออก');
     },
     beoSend() {
-      const b = curB(), q = Store.quote(b.quoteId);
+      const b = curB(), q = App.beoQuote(b);
       if (g.Approval.state(b) !== 'approved') { App.toast('ใบฟังก์ชันนี้ต้องได้รับอนุมัติก่อนส่งให้แผนก'); return; }
       if (b.status !== 'draft') { b.rev = (b.rev || 0) + 1; b.revNote = ''; }
       b.status = 'sent'; Object.values(b.depts).forEach(d => d.ack = false);
@@ -442,7 +517,7 @@
     },
     // change the event's room and layout on this function sheet (owner, 17 Nov 2026); the quotation and its prices stay
     beoVenue() {
-      const b = curB(), q = Store.quote(b.quoteId); if (!b || !q || !canVenue()) return;
+      const b = curB(), q = App.beoQuote(b); if (!b || !q || !canVenue()) return;
       const v = App.beoVenue(b, q), pax = Number(q.pax) || 0;
       const opt = (name, val, on, txt, sub) => `<label class="vn-opt"><input type="radio" name="${name}" value="${H(val)}" ${on ? 'checked' : ''}><span>${txt}${sub ? `<small>${sub}</small>` : ''}</span></label>`;
       const capOf = (r, l) => (r && r.cap && r.cap[l]) || [0, 0];
@@ -479,7 +554,7 @@
     draft: ['#E4E2DA', '#3D4542', '#8A8A82'], pending: ['#FFF1C2', '#7a5c00', '#D4A21A'], tentative: ['#FFE08A', '#6B4E00', '#E0A800'], confirmed: ['#DDF3EF', '#0B7C6F', '#0E9F8E']
   };
   // an event on the calendar opens its function sheet; a quote without one (e.g. a draft) opens the quote
-  const beoOf = q => App.can('view_beo') && !App.navHidden().includes('beo') ? Store.db.beos.find(b => b.quoteId === q.id) : null;
+  const beoOf = q => App.can('view_beo') && !App.navHidden().includes('beo') ? App.beoOfQ(q.id) : null;
   const calHref = q => { const b = beoOf(q); return b ? '#/beo/' + encodeURIComponent(b.id) : '#/quote/' + encodeURIComponent(q.id); };
   App.ACT.calOpen = el => { const q = Store.quote(el.dataset.id); if (!q) return; if (!beoOf(q)) App.toast('งานนี้ยังไม่มีใบฟังก์ชัน — เปิดใบเสนอราคาแทน'); App.go(calHref(q)); };
   App.V.cal = {

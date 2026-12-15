@@ -270,7 +270,7 @@
       const db = Store.db, App = g.App, enc = encodeURIComponent;
       if (d.kind === 'quote') {
         const q = db.quotes.find(x => x.id === d.id); if (!q) return; q.id = id;
-        db.beos.forEach(b => { if (b.quoteId === d.id) b.quoteId = id; });
+        db.beos.forEach(b => { if (b.quoteId === d.id) b.quoteId = id; if (Array.isArray(b.quoteIds)) b.quoteIds = b.quoteIds.map(x => x === d.id ? id : x); });
         if (db.staff && db.staff[d.id]) { db.staff[id] = db.staff[d.id]; delete db.staff[d.id]; }
         if (App) { if (App.state.ctx === d.id) App.setCtx(id); const u = App.state.ui || {}; if (u.staffQ === d.id) u.staffQ = id; if (u.doc && u.doc.id === d.id) u.doc.id = id; }
       } else if (d.kind === 'beo') { const b = db.beos.find(x => x.id === d.id); if (!b) return; b.id = id; }

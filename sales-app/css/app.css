@@ -422,6 +422,10 @@ main.bleed{padding:0;max-width:none}
 .beo-item{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
 .beo-item+.beo-item{margin-top:12px}
 .beo-item.on{border-color:var(--red);background:var(--red-tint)}
+.beo-qbar{gap:6px 8px;margin-top:8px;align-items:center}
+.beo-qchip{display:inline-flex;align-items:center;gap:4px;background:var(--bg2,#f4f1ec);border:1px solid var(--line);border-radius:999px;padding:2px 6px 2px 10px}
+.beo-qchip.off{opacity:.6;text-decoration:line-through}
+.beo-qchip .icon-btn{width:22px;height:22px;min-width:22px;font-size:15px;line-height:1}
 .facts{display:grid;grid-template-columns:repeat(6,1fr)}
 .facts>div{padding:14px 16px;border-right:1px solid var(--line)}
 .facts>div:last-child{border-right:0}

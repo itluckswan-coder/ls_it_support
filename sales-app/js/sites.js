@@ -27,7 +27,7 @@
     siteOfQ: q => (q && q.site) || 'resort',
     inSite: q => App.siteOfQ(q) === (App.site() || 'resort'),
     siteQuotes() { return Store.db.quotes.filter(App.inSite); },
-    siteBeos() { return Store.db.beos.filter(b => { const q = Store.quote(b.quoteId); return !q || App.inSite(q); }); }
+    siteBeos() { return Store.db.beos.filter(b => { const q = App.beoQuote(b); return !q || App.inSite(q); }); }
   });
 
   App.V.site = {
