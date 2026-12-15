@@ -1275,6 +1275,11 @@
   I18N.pattern(/^แยกเป็น (\S+) แล้ว(?: · รวมอยู่ในใบฟังก์ชัน (\S+))?$/, (m, L) => L === 'en' ? 'Split into ' + m[1] + (m[2] ? ' · joined function sheet ' + m[2] : '') : m[1] + ' အဖြစ် ခွဲပြီး' + (m[2] ? ' · ပွဲအစီအစဉ်စာရွက် ' + m[2] + ' တွင် ပါဝင်' : ''));
   I18N.add({ 'ต้องมีอย่างน้อย 2 รายการจึงจะแยกใบเสนอราคาได้': ['A quotation needs at least 2 items to be split', 'ခွဲရန် ပစ္စည်း အနည်းဆုံး ၂ ခု လိုသည်'],
     'ต้องมีอย่างน้อย 2 รายการจึงจะแยกใบเสนอราคาได้ — เพิ่มรายการก่อน แล้วกดแยกอีกครั้ง': ['A quotation needs at least 2 items to be split. Add an item first, then press Split again.', 'ခွဲရန် ပစ္စည်း အနည်းဆုံး ၂ ခု လိုသည် — ပစ္စည်းအရင်ထည့်ပြီး ခွဲရန် ထပ်နှိပ်ပါ'] });
+  // sales summary: the salesperson's name can be typed over
+  I18N.add({ 'ใช้ชื่อจากระบบ': ['Use the system name', 'စနစ်အမည်ကို သုံးရန်'], 'ชื่อพนักงานขาย': ['Salesperson name', 'အရောင်းဝန်ထမ်း အမည်'] });
+  I18N.pattern(/^ชื่อที่แสดงบนใบสรุป — เว้นว่าง = ใช้ชื่อเจ้าของใบเสนอราคา(?: \((.+)\))? · รายงานค่าคอมยังนับตามเจ้าของใบเสนอราคา$/, (m, L) => L === 'en'
+    ? 'The name shown on the summary. Blank = the quotation owner' + (m[1] ? ' (' + m[1] + ')' : '') + ' · the commission report still counts by the quotation owner'
+    : 'အကျဉ်းချုပ်ပေါ်တွင် ပြမည့်အမည် — အလွတ် = ဈေးနှုန်းတင်ပြချက် ပိုင်ရှင်' + (m[1] ? ' (' + m[1] + ')' : '') + ' · ကော်မရှင် အစီရင်ခံစာသည် ပိုင်ရှင်အလိုက် ဆက်တွက်သည်');
   // Function forecast (calendar): the breakfast row, the title and the legend
   I18N.add({ 'อาหารเช้า = ห้องพักกรุ๊ปที่พักคืนก่อนหน้า × 2 ท่าน (พิมพ์แก้ได้)': ['Breakfast = group rooms that stayed the night before × 2 guests (can be typed over)', 'နံနက်စာ = ယခင်ညက တည်းခိုသော အဖွဲ့အခန်း × ၂ ဦး (ပြင်ရေးနိုင်)'] });
   I18N.pattern(/^อาหารเช้า ([\d,]+) คน$/, (m, L) => L === 'en' ? 'Breakfast ' + m[1] + ' guests' : 'နံနက်စာ ' + m[1] + ' ဦး');
