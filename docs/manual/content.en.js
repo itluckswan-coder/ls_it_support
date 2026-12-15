@@ -29,7 +29,7 @@ window.MANUAL.en = {
     "title": "Sales System User Manual",
     "subtitle": "Luck Swan Resort — quotations, meeting rooms, guest rooms, catering, function sheets, staff, work roster, leave and assignments",
     "url": "https://luckswan-sales.it-luckswan.workers.dev",
-    "version": "1.13",
+    "version": "1.14",
     "updated": "Dec 15, 2026",
     "intro": "The sales system is a web app that works on computers, iPads and phones. Everyone sees the same data in real time. The menus you see depend on the role and permissions the administrator gives you. This manual covers every chapter, from signing in to each department’s work, with real screenshots for every step."
   },
@@ -332,7 +332,7 @@ window.MANUAL.en = {
         "Discounts over 10% need the sales manager’s approval.",
         "At the bottom, set Price valid until · Deposit (for example 30% within 7 days of confirmation) · meeting room held until a date.",
         "Tap “Edit customer details and terms” to change the customer name, contact person, phone and email.",
-        "Split a quotation (the customer wants some items on a separate quotation): press “Split quotation” next to Duplicate › tick items, or a whole section (e.g. Guest Rooms) › name the new event › press “Split N items into a new quotation”. The new quotation has the same customer, dates, guests, status and approvals as the original, so it needs no new approval. The items leave the original, and if the original already has a function sheet, the new quotation joins that sheet by itself.",
+        "Split a quotation (the customer wants some items on a separate quotation): press “Split quotation” next to Duplicate › tick items, or a whole section (e.g. Guest Rooms) › name the new event › press “Split N items into a new quotation”. The new quotation has the same customer, dates, guests, status and approvals as the original, so it needs no new approval. The items leave the original, and if the original already has a function sheet, the new quotation joins that sheet by itself. · On a quotation with one item the button is faded; pressing it says at least 2 items are needed. Add an item first, then press Split again.",
         "When the draft is ready: in the “Status” box tap “Request approval” — the status becomes “Awaiting approval” (orange label and box) › tap “Print quotation” and print it for an administrator to sign in the “Approved by” space · to keep editing, tap “Take back to edit” · the change history is at the end of the box.",
         "Administrators: quotations awaiting approval show on the Home page (Follow up today) › open one and tap “Approve quotation” — it becomes “Awaiting booking confirmation” automatically (the meeting room is held 10 days if no date was set). The approval box turns yellow, “Waiting for the customer to confirm”, and the owner is notified.",
         "Not approved: the administrator taps “Send back” and can add a reason — the quotation goes back to Draft, and the salesperson sees the reason in the status box and on the Home page; fix it, then tap “Request approval” again.",
@@ -382,7 +382,8 @@ window.MANUAL.en = {
         "If a meeting room overlaps another event, the quotation can be approved but stays Awaiting approval with a red box — the administrator taps “Approve overlapping booking” first, then “Move to awaiting confirmation”.",
         "How the total is broken down: price before SC/VAT = net total ÷ 1.177 → service charge is 10% of that price → total before VAT → 7% VAT. For example, 1,200 = 1,019.54 + 101.95 + 78.51.",
         "Tables can also be changed in the line’s quantity box, but the guests are changed in the “Pick dishes · Tables” window",
-        "Split quotation: an amount discount is shared in proportion to each quotation’s total · text edited on the original’s paper (Edit details) does not go to the new one · at least one item must stay on the original"
+        "Split quotation: an amount discount is shared in proportion to each quotation’s total · text edited on the original’s paper (Edit details) does not go to the new one · at least one item must stay on the original",
+        "Who sees “Split quotation” and “+ Join another quotation”: anyone with “สร้างและส่งใบเสนอราคา” (create and send quotations): sales, sales managers and any role with it ticked, and administrators always. If a salesperson does not see them, the administrator ticks this permission in Users."
       ]
     },
     {
@@ -938,7 +939,8 @@ window.MANUAL.en = {
         "When you change someone’s role, their permissions change to match the new role (you can fine-tune them afterwards).",
         "Quotations already sent do not change when permissions change.",
         "Ticking “Create and send quotations” for a user or role opens the sales menus (meeting rooms, guest rooms, catering, quotations) like sales staff.",
-        "Photograph the signature clearly, on white, without shadows — if the system cannot find the signature in the photo it asks you to take it again."
+        "Photograph the signature clearly, on white, without shadows — if the system cannot find the signature in the photo it asks you to take it again.",
+        "Administrators always have every permission: they see and use every sales button (e.g. Split quotation, Join another quotation, Update quotation) even when no permission is ticked on their user."
       ]
     },
     {
@@ -1211,6 +1213,11 @@ window.MANUAL.en = {
     }
   ],
   "changelog": [
+    {
+      "v": "1.14",
+      "date": "Dec 15, 2026",
+      "text": "On a one-item quotation the “Split quotation” button is faded and says at least 2 items are needed · administrators see the split, join and other sales buttons even without the permission ticked"
+    },
     {
       "v": "1.13",
       "date": "Dec 15, 2026",
