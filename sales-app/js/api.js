@@ -28,7 +28,11 @@
     rank(u) { return (u && RANK[u.role]) || 1; },
     // called when a function sheet was saved; prev = the version before this edit
     apply(b, prev, user) {
-      const changed = !prev || JSON.stringify(this.content(prev)) !== JSON.stringify(this.content(b));
+      // quotations split off ones already on the sheet (แยกใบเสนอราคา) change no line on it: not an edit to approve
+      const had = prev ? [prev.quoteId].concat(prev.quoteIds || []) : [];
+      const splitOnly = !!prev && (b.quoteIds || []).filter(x => !had.includes(x)).every(x => { const q = Store.quote(x); return q && had.includes(q.splitFrom); });
+      const cmp = x => { const c = this.content(x); if (splitOnly) delete c.quoteIds; return JSON.stringify(c); };
+      const changed = !prev || cmp(prev) !== cmp(b);
       if (!changed) { if (prev && prev.approval) b.approval = prev.approval; return; }
       // an edited sheet needs the admin's sign-off again, unless an admin made the edit (their edit is their approval)
       if (user && user.role === 'admin') b.signoff = { by: user.id, byName: user.name, at: U.nowTH() }; else delete b.signoff;

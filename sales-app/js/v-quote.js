@@ -75,6 +75,7 @@ ${qs.map(q => `<tr class="click" data-act="openQuote" data-id="${H(q.id)}"><td c
   <div class="row wrap">
     <div class="seg white"><button class="${mode === 'table' ? 'on' : ''}" data-act="qMode" data-v="table">ตาราง</button><button class="${mode === 'timeline' ? 'on' : ''}" data-act="qMode" data-v="timeline">ไทม์ไลน์</button></div>
     <button class="btn ghost" data-act="qDup">ทำสำเนา</button>
+    ${q.status !== 'cancelled' && (q.items || []).length > 1 && App.canQuote() ? '<button class="btn ghost" data-act="qSplit">แยกใบเสนอราคา</button>' : ''}
     <a class="btn red" href="#/doc/${qid(q.id)}">ดูตัวอย่างและส่ง ${ICON.arrow}</a>
   </div>
 </div>`;
@@ -271,6 +272,26 @@ ${qs.map(q => `<tr class="click" data-act="openQuote" data-id="${H(q.id)}"><td c
     App.touch(q); App.render(); App.toast('เพิ่ม ' + it.name + ' วันที่ ' + day + ' เวลา ' + start);
   }
 
+  App.splitQuote = function (q, ids, title) {
+    const all = q.items.slice(), moved = all.filter(i => ids.has(i.id)), kept = all.filter(i => !ids.has(i.id));
+    const n = JSON.parse(JSON.stringify(q)), now = U.nowTH();
+    n.id = Store.nextId('QT'); n.title = title; n.items = JSON.parse(JSON.stringify(moved)); n.splitFrom = q.id;
+    n.history = [{ at: now, t: 'แยกจาก ' + q.id + ' (' + moved.length + ' รายการ) · สถานะอนุมัติตามใบเดิม' }]; n.views = 0; n.createdAt = n.updatedAt = now;
+    delete n.docEdit; // the paper's typed-over texts belong to the old quotation
+    // a discount in baht is shared by the two quotations in proportion to their totals (a % discount stays as it is)
+    if (q.discount && q.discount.type === 'amt' && Number(q.discount.value)) {
+      const sub = x => U.calc(Object.assign({}, q, { items: x, discount: null }), Store.db.settings).sub, a = sub(moved), b = sub(kept), v = Number(q.discount.value) || 0;
+      const part = a + b ? Math.round(v * a / (a + b) * 100) / 100 : 0;
+      n.discount = Object.assign({}, q.discount, { value: part }); q.discount = Object.assign({}, q.discount, { value: Math.round((v - part) * 100) / 100 });
+    }
+    q.items = kept;
+    Store.db.quotes.push(n);
+    // the new quotation joins the function sheet of the old one; its lines are on the sheet already, so nothing is added there
+    const b = App.beoOfQ(q.id);
+    if (b) b.quoteIds = (b.quoteIds || []).concat(n.id);
+    App.touch(q, 'แยก ' + moved.length + ' รายการไปใบเสนอราคา ' + n.id);
+    return n;
+  };
   Object.assign(App.ACT, {
     qMode(el) { const q = cur(); App.go('#/quote/' + qid(q.id) + (el.dataset.v === 'timeline' ? '/timeline' : '')); },
     tlF(el) { App.state.ui.tl.f = el.dataset.v; App.render(); },
@@ -344,6 +365,42 @@ ${qs.map(q => `<tr class="click" data-act="openQuote" data-id="${H(q.id)}"><td c
         App.touch(q, 'เปลี่ยนสถานะเป็น ' + D.STATUS[v]); App.render(); App.toast('อัปเดตสถานะแล้ว');
       };
       if (v === 'cancelled') App.confirm('ยกเลิกใบเสนอราคา ' + q.id + '?', run, 'ยกเลิกใบเสนอ'); else run();
+    },
+    /* แยกใบเสนอราคา (owner, 15 Dec 2026): ticked lines move to a new quotation of the same customer and event, with the
+       same approvals and status as this one; on a function sheet the new quotation is joined to it at once */
+    qSplit() {
+      const q = cur(); if (!q || !App.canQuote() || (q.items || []).length < 2) return;
+      const SEC = { meet: 'ห้องประชุม', food: 'อาหารและเครื่องดื่ม', room: 'ห้องพัก', other: 'บริการอื่นๆ' };
+      const secs = [...new Set(q.items.map(i => i.sec || 'other'))];
+      const b = App.beoOfQ(q.id);
+      App.modal(`<h2>แยกใบเสนอราคา</h2><p class="muted" style="margin-top:-8px">${H(q.id)} · ${H(q.client)} · ${H(q.title)}</p>
+        <p class="small">ติ๊กรายการที่จะย้ายไปใบเสนอราคาใหม่ ใบใหม่ใช้ลูกค้า วันงาน และจำนวนคนเดียวกัน พร้อมสถานะอนุมัติตามใบนี้${b ? ` และจะรวมอยู่ในใบฟังก์ชัน ${H(b.id)} เดิม` : ''}</p>
+        <div class="qs-list">${secs.map(k => `<div class="qs-sec"><label class="qs-row qs-all"><input type="checkbox" data-sec="${k}"> <b>${H(SEC[k] || k)}</b> <span class="xs muted">(ทั้งหมวด)</span></label>
+          ${q.items.filter(i => (i.sec || 'other') === k).map(i => `<label class="qs-row"><input type="checkbox" data-id="${H(i.id)}" data-s="${k}"> <span>${H(i.name)}${i.desc ? `<span class="xs muted"> · ${H(i.desc)}</span>` : ''}</span><span class="num small">${i.free ? 'แถม' : U.n(U.lineTotal(i))}</span></label>`).join('')}</div>`).join('')}</div>
+        <label class="f" for="qsTitle" style="margin-top:12px">ชื่องานของใบใหม่</label><input class="input" id="qsTitle" value="${H(q.title + ' (' + (SEC[q.items[q.items.length - 1].sec] || 'แยก') + ')')}">
+        <div class="note" id="qsWarn" style="margin-top:10px;display:none"></div>
+        <div class="acts"><button class="btn ghost" data-act="closeModal">ยกเลิก</button><button class="btn red" id="qsGo" disabled>แยกเป็นใบใหม่</button></div>`, bg => {
+        const boxes = () => [...bg.querySelectorAll('input[data-id]')], go = bg.querySelector('#qsGo'), warn = bg.querySelector('#qsWarn');
+        const sync = () => {
+          const on = boxes().filter(x => x.checked).length, all = boxes().length;
+          bg.querySelectorAll('input[data-sec]').forEach(s => { const l = boxes().filter(x => x.dataset.s === s.dataset.sec); s.checked = l.every(x => x.checked); s.indeterminate = !s.checked && l.some(x => x.checked); });
+          go.disabled = !on || on === all; go.textContent = on ? 'แยก ' + on + ' รายการเป็นใบใหม่' : 'แยกเป็นใบใหม่';
+          warn.style.display = on === all ? '' : 'none'; warn.textContent = 'ต้องเหลือรายการไว้ในใบเดิมอย่างน้อย 1 รายการ';
+          // the title follows the section(s) picked
+          const ss = [...new Set(boxes().filter(x => x.checked).map(x => x.dataset.s))], t = bg.querySelector('#qsTitle');
+          if (!t.dataset.typed && ss.length) t.value = q.title + ' (' + ss.map(k => SEC[k] || k).join(' + ') + ')';
+        };
+        bg.querySelector('#qsTitle').oninput = e => { e.target.dataset.typed = '1'; };
+        bg.querySelectorAll('input[data-sec]').forEach(s => s.onchange = () => { boxes().filter(x => x.dataset.s === s.dataset.sec).forEach(x => { x.checked = s.checked; }); sync(); });
+        boxes().forEach(x => x.onchange = sync); sync();
+        go.onclick = () => {
+          const ids = new Set(boxes().filter(x => x.checked).map(x => x.dataset.id)); if (!ids.size || ids.size === q.items.length) return;
+          const title = bg.querySelector('#qsTitle').value.trim() || q.title;
+          const n = App.splitQuote(q, ids, title); App.closeModal();
+          App.toast('แยกเป็น ' + n.id + ' แล้ว' + (App.beoOfQ(n.id) ? ' · รวมอยู่ในใบฟังก์ชัน ' + App.beoOfQ(n.id).id : ''));
+          App.go('#/quote/' + qid(n.id));
+        };
+      });
     },
     qDup() {
       const q = cur(), n = JSON.parse(JSON.stringify(q));
