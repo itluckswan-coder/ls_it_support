@@ -1232,3 +1232,4 @@ input.input[type=date],input.input[type=time]{min-width:0;max-width:100%;-webkit
 .fc-file .fc-t td.past{background:#a9a9a9;color:#111}.fc-file .fc-t td.out{background:#5f5f5f}
 .fc-file .fc-foot{color:#777}
 @media print{.fc-wrap{padding:0;overflow:visible;background:none}.fc-paper{width:auto;padding:0;page:ssland}}
+.q-split-off{opacity:.45}

@@ -75,7 +75,9 @@ ${qs.map(q => `<tr class="click" data-act="openQuote" data-id="${H(q.id)}"><td c
   <div class="row wrap">
     <div class="seg white"><button class="${mode === 'table' ? 'on' : ''}" data-act="qMode" data-v="table">ตาราง</button><button class="${mode === 'timeline' ? 'on' : ''}" data-act="qMode" data-v="timeline">ไทม์ไลน์</button></div>
     <button class="btn ghost" data-act="qDup">ทำสำเนา</button>
-    ${q.status !== 'cancelled' && (q.items || []).length > 1 && App.canQuote() ? '<button class="btn ghost" data-act="qSplit">แยกใบเสนอราคา</button>' : ''}
+    ${q.status !== 'cancelled' && App.canQuote() ? ((q.items || []).length > 1 ? '<button class="btn ghost" data-act="qSplit">แยกใบเสนอราคา</button>'
+      // one line: nothing to split; shown faded and says why when pressed (owner, 15 Dec 2026)
+      : '<button class="btn ghost q-split-off" data-act="qSplit" aria-disabled="true" title="ต้องมีอย่างน้อย 2 รายการจึงจะแยกใบเสนอราคาได้">แยกใบเสนอราคา</button>') : ''}
     <a class="btn red" href="#/doc/${qid(q.id)}">ดูตัวอย่างและส่ง ${ICON.arrow}</a>
   </div>
 </div>`;
@@ -369,7 +371,8 @@ ${qs.map(q => `<tr class="click" data-act="openQuote" data-id="${H(q.id)}"><td c
     /* แยกใบเสนอราคา (owner, 15 Dec 2026): ticked lines move to a new quotation of the same customer and event, with the
        same approvals and status as this one; on a function sheet the new quotation is joined to it at once */
     qSplit() {
-      const q = cur(); if (!q || !App.canQuote() || (q.items || []).length < 2) return;
+      const q = cur(); if (!q || !App.canQuote()) return;
+      if ((q.items || []).length < 2) { App.toast('ต้องมีอย่างน้อย 2 รายการจึงจะแยกใบเสนอราคาได้ — เพิ่มรายการก่อน แล้วกดแยกอีกครั้ง'); return; }
       const SEC = { meet: 'ห้องประชุม', food: 'อาหารและเครื่องดื่ม', room: 'ห้องพัก', other: 'บริการอื่นๆ' };
       const secs = [...new Set(q.items.map(i => i.sec || 'other'))];
       const b = App.beoOfQ(q.id);

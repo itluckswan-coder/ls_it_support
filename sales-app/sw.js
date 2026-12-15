@@ -1,5 +1,5 @@
 /* Luck Swan Sales — offline cache */
-const CACHE = 'ls-sales-v179';
+const CACHE = 'ls-sales-v180';
 const ASSETS = [
   'css/app.css',
   'fonts.css',
