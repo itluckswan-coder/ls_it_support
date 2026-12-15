@@ -55,7 +55,7 @@
     const rows = Array.isArray(s.rows) ? s.rows : auto;
     const sum = rows.filter(counted).reduce((a, r) => a + total(r), 0), ov = num(s.ov);
     const owner = Store.db.users.find(u => u.id === q.owner);
-    return { s, rows, custom: Array.isArray(s.rows), sum, ov, received: sum + ov, no: (App.fnNo && App.fnNo(b)) || b.id, sales: owner ? owner.name : '-', inv: s.inv || [], invSum: (s.inv || []).reduce((a, x) => a + num(x.amt), 0) };
+    return { s, rows, custom: Array.isArray(s.rows), sum, ov, received: sum + ov, no: (App.fnNo && App.fnNo(b)) || b.id, sales: String(s.salesName || '').trim() || (owner ? owner.name : '-'), salesAuto: owner ? owner.name : '', inv: s.inv || [], invSum: (s.inv || []).reduce((a, x) => a + num(x.amt), 0) };
   }
 
   /* ---------- the paper form (A4 portrait) ---------- */
@@ -199,7 +199,10 @@
         </tbody></table></div></section>`; };
       return head + `<div class="note" style="margin-bottom:14px">ตัวเลขดึงจากใบเสนอราคา ${H(q.id)} โดยใช้ราคาที่รวมส่วนลด ค่าบริการ 10% และ VAT 7% แล้ว (ยอดรวมจากระบบ ฿${money(c.net)}) — แก้ตัวเลข/เพิ่มแถวได้ ${d.custom ? '· <button class="link" data-act="ssReset">ใช้ตัวเลขจากระบบ</button>' : ''}</div>
         <div class="ss-grid"><div>${['food', 'snack', 'room', 'other'].map(secEd).join('')}</div>
-        <div><section class="card pad" style="margin-bottom:14px"><h2>OV</h2>
+        <div><section class="card pad" style="margin-bottom:14px"><h2>พนักงานขาย</h2>
+          <div class="row" style="gap:6px"><input class="input" id="ssSales" value="${H(d.s.salesName || '')}" placeholder="${H(d.salesAuto || 'ชื่อพนักงานขาย')}" data-change="ssSet" data-k="salesName" aria-label="พนักงานขาย">${d.s.salesName ? '<button class="btn ghost sm" data-act="ssSalesRv" title="ใช้ชื่อจากระบบ">↺</button>' : ''}</div>
+          <div class="xs muted" style="margin-top:6px">ชื่อที่แสดงบนใบสรุป — เว้นว่าง = ใช้ชื่อเจ้าของใบเสนอราคา${d.salesAuto ? ' (' + H(d.salesAuto) + ')' : ''} · รายงานค่าคอมยังนับตามเจ้าของใบเสนอราคา</div></section>
+        <section class="card pad" style="margin-bottom:14px"><h2>OV</h2>
           <div class="grid g2"><div><label class="f" for="ssOv">จำนวนเงิน (บาท)</label><input class="input" id="ssOv" inputmode="decimal" value="${H(d.s.ov || '')}" data-change="ssSet" data-k="ov"></div>
           <div><label class="f" for="ssOvPct">%</label><input class="input" id="ssOvPct" inputmode="decimal" value="${H(d.s.ovPct || '')}" data-change="ssSet" data-k="ovPct"></div></div>
           <div class="xs muted" style="margin-top:6px">ตอนนี้ OV รวมเข้าในยอดรับเงิน</div></section>
@@ -219,8 +222,9 @@
     b.ss = Object.assign({}, b.ss); fn(b.ss, () => (b.ss.rows = Array.isArray(b.ss.rows) ? b.ss.rows.map(r => Object.assign({}, r)) : autoRows(q)));
     Store.save(); App.render();
   }
-  const clean = (k, v) => k === 'label' ? String(v).slice(0, 120) : String(v).replace(/[^\d.,-]/g, '').slice(0, 14);
+  const clean = (k, v) => k === 'label' ? String(v).slice(0, 120) : k === 'salesName' ? String(v).replace(/\s+/g, ' ').trim().slice(0, 80) : String(v).replace(/[^\d.,-]/g, '').slice(0, 14);
   Object.assign(App.ACT, {
+    ssSalesRv() { setSs(s => { delete s.salesName; }); },
     ssTab(el) { App.state.ui.ss.tab = el.dataset.v; App.render(); },
     ssBr(el) { App.state.ui.ss.br = el.dataset.v; App.render(); },
     ssPrint() { const ui = App.state.ui.ss || (App.state.ui.ss = {}); if (ui.tab !== 'preview') { ui.tab = 'preview'; App.render(); } setTimeout(() => window.print(), 50); },
