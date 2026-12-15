@@ -29,8 +29,8 @@ window.MANUAL.en = {
     "title": "Sales System User Manual",
     "subtitle": "Luck Swan Resort — quotations, meeting rooms, guest rooms, catering, function sheets, staff, work roster, leave and assignments",
     "url": "https://luckswan-sales.it-luckswan.workers.dev",
-    "version": "1.12",
-    "updated": "Dec 12, 2026",
+    "version": "1.13",
+    "updated": "Dec 15, 2026",
     "intro": "The sales system is a web app that works on computers, iPads and phones. Everyone sees the same data in real time. The menus you see depend on the role and permissions the administrator gives you. This manual covers every chapter, from signing in to each department’s work, with real screenshots for every step."
   },
   "groups": [
@@ -332,6 +332,7 @@ window.MANUAL.en = {
         "Discounts over 10% need the sales manager’s approval.",
         "At the bottom, set Price valid until · Deposit (for example 30% within 7 days of confirmation) · meeting room held until a date.",
         "Tap “Edit customer details and terms” to change the customer name, contact person, phone and email.",
+        "Split a quotation (the customer wants some items on a separate quotation): press “Split quotation” next to Duplicate › tick items, or a whole section (e.g. Guest Rooms) › name the new event › press “Split N items into a new quotation”. The new quotation has the same customer, dates, guests, status and approvals as the original, so it needs no new approval. The items leave the original, and if the original already has a function sheet, the new quotation joins that sheet by itself.",
         "When the draft is ready: in the “Status” box tap “Request approval” — the status becomes “Awaiting approval” (orange label and box) › tap “Print quotation” and print it for an administrator to sign in the “Approved by” space · to keep editing, tap “Take back to edit” · the change history is at the end of the box.",
         "Administrators: quotations awaiting approval show on the Home page (Follow up today) › open one and tap “Approve quotation” — it becomes “Awaiting booking confirmation” automatically (the meeting room is held 10 days if no date was set). The approval box turns yellow, “Waiting for the customer to confirm”, and the owner is notified.",
         "Not approved: the administrator taps “Send back” and can add a reason — the quotation goes back to Draft, and the salesperson sees the reason in the status box and on the Home page; fix it, then tap “Request approval” again.",
@@ -368,6 +369,10 @@ window.MANUAL.en = {
         {
           "img": "quote-dish-doc",
           "cap": "The dishes picked, the tables and the extra guests on the quotation"
+        },
+        {
+          "img": "quote-split",
+          "cap": "Split quotation: tick the items or whole sections to move to a new quotation"
         }
       ],
       "tips": [
@@ -376,7 +381,8 @@ window.MANUAL.en = {
         "Old status names: “Tentative” is now “Awaiting booking confirmation” and “Confirmed” is now “Event approved” — older quotations show the new names by themselves.",
         "If a meeting room overlaps another event, the quotation can be approved but stays Awaiting approval with a red box — the administrator taps “Approve overlapping booking” first, then “Move to awaiting confirmation”.",
         "How the total is broken down: price before SC/VAT = net total ÷ 1.177 → service charge is 10% of that price → total before VAT → 7% VAT. For example, 1,200 = 1,019.54 + 101.95 + 78.51.",
-        "Tables can also be changed in the line’s quantity box, but the guests are changed in the “Pick dishes · Tables” window"
+        "Tables can also be changed in the line’s quantity box, but the guests are changed in the “Pick dishes · Tables” window",
+        "Split quotation: an amount discount is shared in proportion to each quotation’s total · text edited on the original’s paper (Edit details) does not go to the new one · at least one item must stay on the original"
       ]
     },
     {
@@ -434,7 +440,7 @@ window.MANUAL.en = {
         "Tap “Edit details” (sales): the text on the quotation turns into dashed boxes you can type in, such as the customer name, address, Tax ID, item names, details, quantities, terms and the signatory’s name — the ↺ button = Use the system value. Then tap “Save changes” (it applies to that quotation only).",
         "Meeting room section on the quotation: shows the room photo and price. In edit mode you can type your own room details (tap “+ Insert the room’s details from the system” to bring in the existing text), and tap the photo to upload a new one, ✕ to remove the photo, or ↺ to use the room’s photo.",
         "Room photos on the document: each room type chosen (e.g. Superior) has its photos under the room details — in edit mode tap the 📷 “Add room photo” box (several at once), ✕ to remove, ↺ to use the system photos (this quotation only).",
-        "The “Quoted by” space at the end: shows a signature automatically (uploaded in the Users menu) — the owner’s if the name is not changed, or that of the user whose name is typed there (titles, a nickname in brackets and spaces are ignored); a name not in the system shows no signature. · Change it for this quotation only: “Edit details” tab › under the signature tap “Change signature / + Add signature” (choose a photo; the background is removed) · “✕ Remove signature” · “↺ Use the quotation owner’s signature” › “Save edits” — the signature in the Users menu does not change.",
+        "The “Quoted by” space at the end: shows a signature automatically (uploaded in the Users menu) — the owner’s if the name is not changed, or that of the user whose name is typed there (titles, a nickname in brackets and spaces are ignored); a name not in the system shows no signature. · Change it for this quotation only: “Edit details” tab › under the signature tap “Change signature / + Add signature” (choose a photo; the background is removed) · “✕ Remove signature” · “↺ Use the quotation owner’s signature” › “Save edits” — the signature in the Users menu does not change. · The date under this box is the date the quotation was last changed. Press “Edit details” and type a new date (press ↺ to go back to the system date).",
         "Tap “Print / PDF” to print or save as PDF — a quotation just over one A4 page (for example only the signatures spill onto page 2) is shrunk to fit one page (down to 80%), a long one prints on several pages as usual, and the 3 signature spaces always stay on the same page.",
         "Tap “Save” (the red button next to Print / PDF) and choose PDF (A4 paper, portrait) · PNG picture (sharp) · JPG picture (small file, for LINE) — the whole quotation is made into a file on the device, named quotation-<number>.pdf; a long one goes onto more pages without cutting through a picture or a line",
         "Before an administrator approves: email, LINE and link cannot be sent (a red box says so) — Print / PDF still works, so an administrator can sign in the “Approved by” space at the bottom of the quotation.",
@@ -462,6 +468,10 @@ window.MANUAL.en = {
         {
           "img": "quote-save",
           "cap": "Saving the quotation as a PDF · PNG · JPG file"
+        },
+        {
+          "img": "quote-sig",
+          "cap": "The date under “Quoted by”, editable in edit mode"
         }
       ],
       "tips": [
@@ -483,6 +493,7 @@ window.MANUAL.en = {
       "steps": [
         "The list on the left has the tabs Not approved yet · Upcoming · Event ended · All — “Event ended” holds the sheets whose event’s last day has passed, the latest first (under All they carry a grey “Event ended” tag) · the tag shows the sheet’s current state: “Pending approval” (orange · an edited sheet shows “Edited · Pending approval”) · “Sent back” (red) · “Approved” (green) · under the event name are the function room and the number of guests",
         "Tap “+ Create from quote” and choose a quotation; rooms, food and guests come in automatically — only quotations at “Event approved” are listed (or tap “Function sheet” in the quotation’s status box).",
+        "Several quotations on one function sheet: under the event name is the bar “Quotations on this function sheet” › press “+ Join another quotation” › pick one (only quotations of the same customer and venue with the event approved are listed). Its rooms, food and schedule come into the function sheet, days are placed by each quotation’s dates, guests are the highest of the quotations, and the sales summary adds them all up · press ✕ on a quotation number to take it out (only the lines it brought are removed).",
         "The header shows the event date, confirmed guests (+5% spare), venue, contact person and salesperson.",
         "Change the venue: tap the “Venue ✏️” box › a pop-up lets you choose the room (with its capacity) and the room layout Theatre · Classroom · U-shape · Banquet · Cocktail › “Save” — a red box warns if the guests exceed the capacity · the header shows “(changed from the quotation)”, and the list card, function details and floor plan follow · tap “Use the quotation” to go back to the original room.",
         "The “Attendees and type of event” box: tap a branch heading to open it, then tap to choose as many as you need, e.g. Secondary school students · Teachers / lecturers / Team building · Training class. The branch heading shows what you chose · ✏️ Edit / add / delete choices inside the branch (Administrator, Sales Manager, Sales Staff); other roles can only view.",
@@ -507,13 +518,18 @@ window.MANUAL.en = {
         {
           "img": "beo-list",
           "cap": "Function sheets: the tabs Not approved yet · Upcoming · Event ended · All, and each sheet’s state"
+        },
+        {
+          "img": "beo-join",
+          "cap": "Quotation bar on the function sheet: the main quotation, joined ones, and “+ Join another quotation”"
         }
       ],
       "tips": [
         "A quotation that has not reached “Event approved” cannot become a function sheet · existing function sheets can still be edited.",
         "Changing the venue on a function sheet does not change the quotation’s prices · if sales staff change it, the sheet needs the administrator’s approval of the edit · places already typed in the schedule do not follow; edit them in the schedule.",
         "Heads of department should tap “Acknowledge” every time there is a new sheet or a change.",
-        "Choosing attendees and type of event does not need a new edit approval · the choices are shared by all sheets · what you pick shows in the “Type of event” box of Function details."
+        "Choosing attendees and type of event does not need a new edit approval · the choices are shared by all sheets · what you pick shows in the “Type of event” box of Function details.",
+        "Up to 10 quotations · joining or taking one out counts as a change, so the administrator approves it before the departments get it (a quotation made with “Split quotation” joins by itself and needs no new approval) · deleting a joined quotation takes it off the function sheet"
       ]
     },
     {
@@ -627,9 +643,12 @@ window.MANUAL.en = {
       "intro": "The Calendar menu shows all events by date, color-coded by status.",
       "steps": [
         "Tap ‹ › to change the month, or “Today” to return to the current month.",
-        "Switch between the Month · Week · Pipeline views.",
+        "Switch between the Month · Week · Pipeline views. · Function forecast",
         "Filters on the left: status (Draft · Awaiting booking confirmation · Event approved) with counts and totals, and room/area — colours: draft grey · awaiting booking confirmation yellow · event approved green.",
-        "Tap an event name in the calendar to open its function sheet (or the quotation if there is no function sheet yet)."
+        "Tap an event name in the calendar to open its function sheet (or the quotation if there is no function sheet yet).",
+        "Function forecast: the whole month in the Function forecast form. Each day lists its events, e.g. “ประชุม @เรือนหงส์ 08.30-16.30น. 45 ท่าน 1B1L + ห้องพัก 23 ห้อง” and the customer (B = coffee break · L = lunch · D = dinner / party). Events approved are green; tentative ones are orange and end with “(จองชั่วคราว)” · filter by room on the left.",
+        "The bottom row of each day, “Breakfast N guests”, is the group rooms that stayed the night before × 2. Sales and managers press “Edit breakfast numbers” to type their own (blank = the system’s number; a typed one has ✎) › press “Done”.",
+        "Press “Save PNG” or “Save PDF” (A4 landscape) to send to the departments. Saved files use the original form’s colours (cyan header, a colour per weekday, blue breakfast row); the screen uses plain colours to be easy on the eyes."
       ],
       "shots": [
         {
@@ -643,9 +662,15 @@ window.MANUAL.en = {
         {
           "img": "cal-pipe",
           "cap": "Pipeline view"
+        },
+        {
+          "img": "cal-fc",
+          "cap": "Function forecast: each day’s events and breakfast count for the month"
         }
       ],
-      "tips": []
+      "tips": [
+        "Function forecast shows tentative and event-approved bookings (not drafts) · quotations joined on one function sheet count as one event"
+      ]
     },
     {
       "id": "shifts",
@@ -980,7 +1005,8 @@ window.MANUAL.en = {
         "Check the calendar before taking a new event, to see free rooms · design the floor plan from the function sheet (the tables / rows panel works it out from the guests).",
         "Catering › Lunch › Lunch Menu / Set Table › “+ Add to quote” › on the quotation tap “🍽 Pick dishes · Tables” · to send a file to the customer: Send / Print › “Save” › PDF",
         "Function details › “For operations” › “Save” as JPG/PDF and send it to the operations team on LINE.",
-        "At month end: Sales summary › “Meeting income report” › choose your name to see the month’s total and commission."
+        "At month end: Sales summary › “Meeting income report” › choose your name to see the month’s total and commission.",
+        "Customer wants a separate quotation: open it › “Split quotation” › tick the items › a new, already approved quotation · several quotations for one event: function sheet › “+ Join another quotation” · Calendar › Function forecast › save a PDF for the departments"
       ],
       "shots": [
         "wiz1",
@@ -1041,7 +1067,8 @@ window.MANUAL.en = {
         "Staff › Shifts › choose the event › assign staff to shifts › request shift extensions when needed.",
         "Keep your department’s staff list up to date (add/edit/import).",
         "Staff › Work roster › your department › fill in shifts for the period (26–25) › sign the “Head” box.",
-        "Tasks assigned to your department › open them › tap “Confirm” when everything is ready."
+        "Tasks assigned to your department › open them › tap “Confirm” when everything is ready.",
+        "Calendar › Function forecast: the month’s events and breakfast counts, to get supplies and staff ready"
       ],
       "shots": [
         "beo",
@@ -1184,6 +1211,11 @@ window.MANUAL.en = {
     }
   ],
   "changelog": [
+    {
+      "v": "1.13",
+      "date": "Dec 15, 2026",
+      "text": "The date under “Quoted by” can be edited · “Split quotation” button (the new quotation keeps the original’s approvals) · several quotations on one function sheet · Function forecast calendar view with breakfast counts, saved as PNG / PDF · fixed the food category edit button"
+    },
     {
       "v": "1.12",
       "date": "Dec 12, 2026",

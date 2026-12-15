@@ -1267,6 +1267,17 @@
   I.pattern(/^ออกเลขอัตโนมัติ \((.+)\)$/, (m, L) => L2(L, `Issue a number automatically (${m[1]})`, `နံပါတ် အလိုအလျောက်ထုတ် (${m[1]})`));
   I.add({ 'ยังไม่มี Function No. —': ['No function number yet —', 'Function No. မရှိသေး —'] });
 
+  // split quotation window: the intro line, the button with its count, the toast
+  I18N.pattern(/^ติ๊กรายการที่จะย้ายไปใบเสนอราคาใหม่ ใบใหม่ใช้ลูกค้า วันงาน และจำนวนคนเดียวกัน พร้อมสถานะอนุมัติตามใบนี้(?: และจะรวมอยู่ในใบฟังก์ชัน (\S+) เดิม)?$/, (m, L) => L === 'en'
+    ? 'Tick the items to move to a new quotation. It has the same customer, dates and guests, and the approvals of this one' + (m[1] ? ', and joins function sheet ' + m[1] : '') + '.'
+    : 'စျေးနှုန်းစာအသစ်သို့ ရွှေ့မည့် ပစ္စည်းများကို အမှန်ခြစ်ပါ။ အသစ်သည် ဖောက်သည်၊ ရက်စွဲ၊ ဧည့်သည်ဦးရေ တူညီပြီး ဤစာ၏ အတည်ပြုချက်များ ရသည်' + (m[1] ? '၊ ပွဲအစီအစဉ်စာရွက် ' + m[1] + ' တွင် ပါဝင်မည်' : '') + '။');
+  I18N.pattern(/^แยก (\d+) รายการเป็นใบใหม่$/, (m, L) => L === 'en' ? 'Split ' + m[1] + (m[1] === '1' ? ' item' : ' items') + ' into a new quotation' : 'ပစ္စည်း ' + m[1] + ' ခုကို စျေးနှုန်းစာအသစ်အဖြစ် ခွဲရန်');
+  I18N.pattern(/^แยกเป็น (\S+) แล้ว(?: · รวมอยู่ในใบฟังก์ชัน (\S+))?$/, (m, L) => L === 'en' ? 'Split into ' + m[1] + (m[2] ? ' · joined function sheet ' + m[2] : '') : m[1] + ' အဖြစ် ခွဲပြီး' + (m[2] ? ' · ပွဲအစီအစဉ်စာရွက် ' + m[2] + ' တွင် ပါဝင်' : ''));
+  // Function forecast (calendar): the breakfast row, the title and the legend
+  I18N.add({ 'อาหารเช้า = ห้องพักกรุ๊ปที่พักคืนก่อนหน้า × 2 ท่าน (พิมพ์แก้ได้)': ['Breakfast = group rooms that stayed the night before × 2 guests (can be typed over)', 'နံနက်စာ = ယခင်ညက တည်းခိုသော အဖွဲ့အခန်း × ၂ ဦး (ပြင်ရေးနိုင်)'] });
+  I18N.pattern(/^อาหารเช้า ([\d,]+) คน$/, (m, L) => L === 'en' ? 'Breakfast ' + m[1] + ' guests' : 'နံနက်စာ ' + m[1] + ' ဦး');
+  I18N.pattern(/^อาหารเช้า$/, (m, L) => L === 'en' ? 'Breakfast' : 'နံနက်စာ');
+  I18N.pattern(/^Function forecast \+ จำนวนอาหารเช้า @(.+)$/, (m, L, t) => 'Function forecast + ' + (L === 'en' ? 'breakfast count' : 'နံနက်စာ အရေအတွက်') + ' @' + t(m[1]));
   I18N.pattern(/^ตำแหน่งในแผนก(.+)$/, (m, L, t) => L === 'en' ? 'Positions in ' + t(m[1]) : t(m[1]) + ' ရာထူးများ');
   I18N.pattern(/^(\d+) ตำแหน่ง$/, (m, L) => L === 'en' ? m[1] + (m[1] === '1' ? ' position' : ' positions') : 'ရာထူး ' + m[1] + ' ခု');
   I18N.pattern(/^เพิ่มตำแหน่ง (.+) แล้ว$/, (m, L) => L === 'en' ? 'Added position ' + m[1] : 'ရာထူး ' + m[1] + ' ထည့်ပြီး');
