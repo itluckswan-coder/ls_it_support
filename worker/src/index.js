@@ -369,9 +369,11 @@ async function applyRules(env, user, kind, id, data, prev) {
     if (!can(user, 'edit_prices') && !can(user, 'staff')) {
       if (kind !== 'settings' || !salesSide) fail(403, 'คุณไม่มีสิทธิ์แก้ไขข้อมูลนี้');
       // a sales user without settings rights: only their beoTags is taken, the rest stays as saved
-      const tags = data.beoTags;
+      // … and the breakfast numbers typed on the Function forecast (settings.bkf)
+      const tags = data.beoTags, bkf = data.bkf;
       for (const k of Object.keys(data)) delete data[k];
       Object.assign(data, prev || {}); if (tags) data.beoTags = tags; else delete data.beoTags;
+      if (bkf && typeof bkf === 'object' && JSON.stringify(bkf).length < 60000) data.bkf = bkf; else if (!bkf) delete data.bkf;
     }
     if (kind === 'settings' && !salesSide) { if (prev && prev.beoTags) data.beoTags = prev.beoTags; else delete data.beoTags; }
     // role names and added roles (settings.roles) are the admin's to change

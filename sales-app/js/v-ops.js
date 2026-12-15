@@ -557,6 +557,91 @@
   const beoOf = q => App.can('view_beo') && !App.navHidden().includes('beo') ? App.beoOfQ(q.id) : null;
   const calHref = q => { const b = beoOf(q); return b ? '#/beo/' + encodeURIComponent(b.id) : '#/quote/' + encodeURIComponent(q.id); };
   App.ACT.calOpen = el => { const q = Store.quote(el.dataset.id); if (!q) return; if (!beoOf(q)) App.toast('งานนี้ยังไม่มีใบฟังก์ชัน — เปิดใบเสนอราคาแทน'); App.go(calHref(q)); };
+  /* ---------- Function forecast (owner, 15 Dec 2026): the month as the resort's own forecast sheet — each day lists its
+     functions (room, times, guests, breaks / lunches) and the breakfasts the next morning; saved as PNG / PDF ---------- */
+  const FC_DAYS = [['SUNDAY', '#f6b8b8'], ['MONDAY', '#f7e08a'], ['Tuesday', '#f49ad6'], ['WEDNESDAY', '#b8e0ae'], ['THURSDAY', '#f7c48c'], ['FRIDAY', '#b8d3f4'], ['SATURDAY', '#d8c5ee']];
+  const PARTY = ['gala', 'cocktail', 'wedding'];
+  const hm = t => String(t || '').replace(':', '.');
+  // one entry per event: a function sheet that joins several quotations counts once, as the joined quotation
+  function fcEvents() {
+    const out = [], seen = new Set();
+    for (const q of App.siteQuotes()) {
+      if (!['tentative', 'confirmed'].includes(q.status) || !q.start) continue;
+      const b = App.beoOfQ(q.id);
+      if (b && App.beoQids(b).length > 1) { if (seen.has(b.id)) continue; seen.add(b.id); const m = App.beoQuote(b); if (m) out.push({ q: m, b }); continue; }
+      out.push({ q, b });
+    }
+    return out.map(x => Object.assign(x, { end: x.q.end && x.q.end >= x.q.start ? x.q.end : x.q.start }));
+  }
+  const fcOn = (i, day) => !(i.sched || []).length || i.sched.some(s => Number(s.day) === day);
+  // the line for one event on one date, e.g. "ประชุม @กินรี 08.00-17.00น. 80 ท่าน 2B1L"
+  function fcLine(q, b, d) {
+    const day = U.diffDays(q.start, d) + 1, items = q.items || [];
+    const meet = items.filter(i => i.sec === 'meet' && D.MEETING_ROOMS.some(r => r.id === i.ref) && fcOn(i, day));
+    const food = items.filter(i => i.sec === 'food' && !i.free && fcOn(i, day));
+    const sched = arr => arr.flatMap(i => (i.sched || []).filter(s => Number(s.day) === day && s.start));
+    const times = sched(meet).length ? sched(meet) : sched(food);
+    const t0 = times.map(s => s.start).sort()[0], t1 = times.map(s => s.end || s.start).sort().slice(-1)[0];
+    const cat = i => (D.FOOD.find(f => f.id === i.ref) || {}).cat;
+    let B = 0, L = 0, Dn = 0;
+    for (const i of food) {
+      const n = (i.sched || []).filter(s => Number(s.day) === day).length || 1, st = ((i.sched || []).find(s => Number(s.day) === day) || {}).start || '';
+      if (cat(i) === 'coffee') B += n; else if (PARTY.includes(cat(i)) || st >= '17:00') Dn += n; else if (cat(i) === 'lunch' || (st >= '10:30' && st < '15:00')) L += n;
+    }
+    const code = (B ? B + 'B' : '') + (L ? L + 'L' : '') + (Dn ? Dn + 'D' : '');
+    const party = meet.some(i => ['banquet', 'cocktail'].includes(i.layout)) || food.some(i => PARTY.includes(cat(i)));
+    const venue = App.beoVenue(b, q), rooms = [...new Set((meet.length ? meet.map(i => i.ref) : venue.roomId && (food.length) ? [venue.roomId] : []))].map(id => ((D.MEETING_ROOMS.find(r => r.id === id) || {}).th || '').replace(/^ห้อง/, '')).filter(Boolean);
+    const tables = food.filter(i => i.tbl).reduce((a, i) => a + (Number(i.q1) || 0), 0);
+    const stays = items.filter(i => i.sec === 'room' && i.ref !== 'late' && (i.ci || q.start) === d).reduce((a, i) => a + (Number(i.q1) || 0), 0);
+    if (!meet.length && !food.length && !stays) return '';
+    const pax = Number(q.pax) || 0;
+    const kind = meet.length || food.length ? (party ? 'งานเลี้ยง' : meet.length ? 'ประชุม' : 'จัดเลี้ยง') : 'ห้องพักกรุ๊ป';
+    const parts = [kind + (rooms.length ? ' @' + rooms.join(', ') : '')];
+    if (t0) parts.push(hm(t0) + (t1 && t1 !== t0 ? '-' + hm(t1) : '') + 'น.');
+    if (meet.length || food.length) parts.push(pax + ' ท่าน' + (code ? ' ' + code : ''));
+    if (tables) parts.push('ลงโต๊ะ ' + tables + ' โต๊ะ');
+    let txt = parts.join(' ');
+    if (stays) txt += (meet.length || food.length ? ' + ' : ' ') + 'ห้องพัก ' + stays + ' ห้อง';
+    return txt;
+  }
+  // breakfasts on a morning: the group rooms that stayed the night before, 2 guests a room (typed numbers win)
+  function fcBkfAuto(evs, d) {
+    let n = 0;
+    for (const { q } of evs) for (const i of q.items || []) {
+      if (i.sec !== 'room' || i.ref === 'late') continue;
+      const ci = i.ci || q.start, nights = Math.max(1, Number(i.q2) || 1);
+      if (d > ci && d <= U.addDays(ci, nights)) n += (Number(i.q1) || 0) * 2;
+    }
+    return n;
+  }
+  const fcBkfSet = () => (((Store.db.settings || {}).bkf || {})[App.site() || 'resort']) || {};
+  const fcCanEdit = () => App.salesRole() || App.can('edit_prices') || App.can('staff');
+  function fcView(ui) {
+    const [y, m] = ui.ym.split('-').map(Number), t = U.today(), evs = fcEvents(), set = fcBkfSet(), edit = ui.fcEdit && fcCanEdit();
+    const first = new Date(y, m - 1, 1), start = U.addDays(U.iso(first), -first.getDay()), last = U.addDays(U.iso(new Date(y, m, 1)), -1);
+    const weeks = []; for (let w = start; w <= last; w = U.addDays(w, 7)) weeks.push(w);
+    const prop = App.prop(App.site() || 'resort');
+    const site = App.site() === 'boutique' ? 'บูติก' : App.site() === 'maneein' ? 'มณีอินทร์' : 'รีสอร์ท';
+    const head = () => `<tr class="fc-dh">${FC_DAYS.map(([n, c]) => `<th style="background:${c}">${n}</th>`).join('')}</tr>`;
+    const body = weeks.map(w => {
+      const ds = [0, 1, 2, 3, 4, 5, 6].map(i => U.addDays(w, i));
+      const cls = d => d.slice(0, 7) !== ui.ym ? 'out' : d < t ? 'past' : '';
+      return head() + `<tr class="fc-num">${ds.map(d => `<td class="${cls(d)}">${d.slice(0, 7) === ui.ym ? U.d(d).getDate() : ''}</td>`).join('')}</tr>
+        <tr class="fc-ev">${ds.map(d => { if (d.slice(0, 7) !== ui.ym) return '<td class="out"></td>';
+          const lines = evs.filter(x => d >= x.q.start && d <= x.end).map(x => ({ x, txt: fcLine(x.q, x.b, d) })).filter(l => l.txt);
+          return `<td class="${cls(d)}">${lines.map(({ x, txt }) => `<a class="fc-l ${x.q.status}" href="${x.b ? '#/beo/' + encodeURIComponent(x.b.id) : '#/quote/' + encodeURIComponent(x.q.id)}" title="${H(x.q.client + ' · ' + x.q.title)}">${H(txt)}${x.q.status === 'tentative' ? ' <i>(จองชั่วคราว)</i>' : ''}<span class="fc-c">${H(x.q.client)}</span></a>`).join('')}</td>`; }).join('')}</tr>
+        <tr class="fc-bk">${ds.map(d => { if (d.slice(0, 7) !== ui.ym) return '<td class="out"></td>';
+          const typed = set[d], auto = fcBkfAuto(evs, d), n = typed != null && typed !== '' ? Number(typed) : auto;
+          return `<td class="${cls(d)}">${edit ? `อาหารเช้า <input class="fc-in" inputmode="numeric" value="${typed != null ? H(String(typed)) : ''}" placeholder="${auto}" data-change="fcBkf" data-d="${d}" aria-label="อาหารเช้า ${d}"> คน` : `อาหารเช้า ${U.n(n)} คน${typed != null && typed !== '' ? '<span class="fc-typed no-print" title="พิมพ์เอง (ระบบคำนวณได้ ' + auto + ')">✎</span>' : ''}`}</td>`; }).join('')}</tr>`;
+    }).join('');
+    return `<div class="fc-bar no-print">
+        <span class="small muted">งานที่ยืนยันแล้ว <b class="fc-key confirmed">สีน้ำเงิน</b> · จองชั่วคราว <b class="fc-key tentative">สีส้ม</b> · อาหารเช้า = ห้องพักกรุ๊ปที่พักคืนก่อนหน้า × 2 ท่าน (พิมพ์แก้ได้)</span>
+        <div class="row wrap" style="gap:8px">${fcCanEdit() ? `<button class="btn ghost sm" data-act="fcEdit">${edit ? 'เสร็จ' : 'แก้ตัวเลขอาหารเช้า'}</button>` : ''}<button class="btn ghost sm" data-act="fcSave" data-k="png">บันทึก PNG</button><button class="btn red sm" data-act="fcSave" data-k="pdf">บันทึก PDF</button></div></div>
+      <div class="fc-wrap"><div class="fc-paper" id="fcPaper">
+        <table class="fc-t"><thead><tr><th colspan="7" class="fc-title">Function forecast + จำนวนอาหารเช้า @${H(site)}<br>เดือน ${U.ML[m - 1]} ${U.be(y)}</th></tr>
+        <tr><th colspan="7" class="fc-upd">updated : ${U.fmtD(t, { long: true })}</th></tr></thead><tbody>${body}</tbody></table>
+        <div class="fc-foot">${H(prop.name)}</div></div></div>`;
+  }
   App.V.cal = {
     title: 'ปฏิทิน',
     render() {
@@ -583,6 +668,8 @@
       } else if (ui.view === 'week') {
         const ws = U.addDays(ui.sel, -U.d(ui.sel).getDay());
         main = `<div style="padding:8px 0">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = U.addDays(ws, i), ev = evOn(d); return `<div class="row" style="padding:12px 20px;border-bottom:1px solid var(--line);align-items:flex-start;${d === ui.sel ? 'background:var(--red-tint)' : ''}"><div style="width:90px;flex:none"><b>${U.DS[i]} ${U.d(d).getDate()}</b><div class="xs muted">${U.MS[U.d(d).getMonth()]}</div></div><div style="flex:1;display:grid;gap:6px">${ev.map(q => `<button class="pick" data-act="calOpen" data-id="${H(q.id)}" style="padding:8px 12px"><span><b style="font-weight:500">${H(q.client)}</b> · ${H(q.title)}<br><span class="small muted">${H(((D.MEETING_ROOMS.find(r => r.id === q.room) || {}).name) || '')} · ${q.pax} ท่าน</span></span>${App.statusBadge(q)}</button>`).join('') || '<span class="small muted">—</span>'}</div></div>`; }).join('')}</div>`;
+      } else if (ui.view === 'fc') {
+        main = fcView(ui);
       } else {
         main = `<div class="grid g3" style="padding:16px;align-items:start">${['draft', 'tentative', 'confirmed'].map(s => { const l = qs.filter(q => q.status === s && q.end >= t).sort((a, b) => a.start.localeCompare(b.start)); return `<div><div class="between" style="margin-bottom:10px"><b>${D.STATUS[s]}</b><span class="small muted">${l.length} · ${U.short(l.reduce((a, q) => a + App.calc(q).net, 0))}</span></div>${l.map(q => `<button class="pick" style="display:block;border-left:4px solid ${ST_COLOR[s][2]}" data-act="calOpen" data-id="${H(q.id)}"><b style="font-weight:500">${H(q.client)}</b><div class="small muted">${H(q.title)} · ${U.fmtRange(q.start, q.end, { year: false })}</div><div class="small b num">฿${U.n(Math.round(App.calc(q).net))}</div></button>`).join('') || '<div class="small muted">—</div>'}</div>`; }).join('')}</div>`;
       }
@@ -598,7 +685,7 @@
   <section class="card" style="overflow:hidden;min-width:0">
     <div class="between" style="padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap">
       <div class="row"><button class="icon-btn" data-act="calNav" data-v="-1" aria-label="เดือนก่อนหน้า">${ICON.left}</button><h2 style="font-size:20px;min-width:170px;text-align:center">${U.ML[m - 1]} ${U.be(y)}</h2><button class="icon-btn" data-act="calNav" data-v="1" aria-label="เดือนถัดไป">${ICON.right}</button><button class="link" data-act="calToday">วันนี้</button></div>
-      <div class="seg">${[['week', 'สัปดาห์'], ['month', 'เดือน'], ['pipe', 'ไปป์ไลน์']].map(([k, l]) => `<button class="${ui.view === k ? 'on' : ''}" data-act="calView" data-v="${k}">${l}</button>`).join('')}</div>
+      <div class="seg">${[['week', 'สัปดาห์'], ['month', 'เดือน'], ['fc', 'Function forecast'], ['pipe', 'ไปป์ไลน์']].map(([k, l]) => `<button class="${ui.view === k ? 'on' : ''}" data-act="calView" data-v="${k}">${l}</button>`).join('')}</div>
     </div>
     ${main}
   </section></div>`;
@@ -608,6 +695,13 @@
     calNav(el) { const ui = App.state.ui.cal; const [y, m] = ui.ym.split('-').map(Number); const d = new Date(y, m - 1 + Number(el.dataset.v), 1); ui.ym = U.iso(d).slice(0, 7); ui.sel = ui.ym + '-01'; App.render(); },
     calToday() { const ui = App.state.ui.cal; ui.sel = U.today(); ui.ym = ui.sel.slice(0, 7); App.render(); },
     calView(el) { App.state.ui.cal.view = el.dataset.v; App.render(); },
+    fcEdit() { const ui = App.state.ui.cal; ui.fcEdit = !ui.fcEdit; App.render(); },
+    async fcSave(el) {
+      const p = document.getElementById('fcPaper'); if (!p || !App.savePaper) return;
+      App.toast('กำลังสร้างไฟล์…');
+      try { await App.savePaper(el.dataset.k, p, 'function-forecast-' + App.state.ui.cal.ym + '-' + (App.site() || 'resort'), { width: 1120, orient: 'landscape', cuts: 'tr.fc-bk' }); }
+      catch (e) { App.toast('บันทึกไฟล์ไม่สำเร็จ: ' + e.message); }
+    },
     calArea(el) { App.state.ui.cal.area = el.dataset.v; App.render(); },
     calSel(el, e) { if (e.target.closest('.e')) return; const ui = App.state.ui.cal; ui.sel = el.dataset.v; if (ui.sel.slice(0, 7) !== ui.ym) ui.ym = ui.sel.slice(0, 7); App.render(); }
   });
@@ -1751,6 +1845,13 @@ ${canEdit ? '' : '<div class="note" style="margin-top:14px">คุณดูร�
     roleOpen(el) { const r = App.roles().find(x => x.id === el.dataset.v); if (r) roleForm(r); }
   });
   function addUser(f) { const u = makeUser(f); Store.db.users.push(u); return u; }
+  // breakfasts typed over the calculated number (settings.bkf[site][date]; blank = calculated again)
+  App.CHG.fcBkf = el => {
+    const st = Store.db.settings || (Store.db.settings = {}), site = App.site() || 'resort', v = String(el.value).replace(/[^\d]/g, '');
+    const all = Object.assign({}, st.bkf), m = Object.assign({}, all[site]);
+    if (v === '') delete m[el.dataset.d]; else m[el.dataset.d] = Number(v);
+    all[site] = m; st.bkf = all; Store.save(); App.render();
+  };
   Object.assign(App.CHG, {
     btRen(el) {
       const k = el.dataset.k, v = String(el.value).trim().replace(/\s+/g, ' ').slice(0, 60), list = btList(k), x = list.find(o => o.id === el.dataset.v), ui = App.state.ui.beo;
