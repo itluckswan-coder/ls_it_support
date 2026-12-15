@@ -49,7 +49,8 @@
     // the sales side: the built-in admin, sales manager and sales roles, and anyone given "สร้างและส่งใบเสนอราคา"
     salesRole(me) { me = me === undefined ? App.me() : me; return !!me && ((['admin', 'manager', 'sales'].includes(me.role) && !(App.roleOf && App.roleOf(me).custom)) || !!(me.perms && me.perms.create_quote)); },
     SALES_NAV: ['meet', 'room', 'food', 'quote', 'beo', 'cal'],
-    can(p) { const m = App.me(); return !!(m && m.perms && m.perms[p]); },
+    // the admin role has every permission, whatever is ticked on the user (as the worker's can())
+    can(p) { const m = App.me(); return !!(m && (m.role === 'admin' || (m.perms && m.perms[p]))); },
     firstName(u) { return (u && u.name || '').split(' ')[0]; },
     restoreSession() {
       let id = null;
