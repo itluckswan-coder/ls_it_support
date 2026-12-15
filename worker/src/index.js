@@ -229,14 +229,23 @@ async function applyRules(env, user, kind, id, data, prev) {
     const sub = (data.items || []).reduce((a, it) => a + lineTotal(it), 0);
     const d = data.discount || {};
     const pct = d.type === 'amt' ? (sub ? (Number(d.value) || 0) / sub * 100 : 0) : Number(d.value) || 0;
-    if (pct > 10.0001 && !can(user, 'discount_over') && !(prev && prev.approval === 'approved' && JSON.stringify(prev.discount) === JSON.stringify(data.discount))) data.approval = 'pending';
+    // แยกใบเสนอราคา (owner, 15 Dec 2026): a new quotation split from another of the same customer and hotel keeps that
+    // one's approvals and status, as if it were the same quotation
+    let base = prev;
+    if (!prev && data.splitFrom) {
+      const r = await env.DB.prepare("SELECT data FROM docs WHERE kind = 'quote' AND id = ? AND deleted = 0").bind(String(data.splitFrom)).first();
+      const src = r ? JSON.parse(r.data) : null, key = x => String(x || '').replace(/\s+/g, '').toLowerCase();
+      if (src && (src.site || 'resort') === (data.site || 'resort') && key(src.client) === key(data.client)) base = src; else delete data.splitFrom;
+    }
+    const srcPct = base && !prev ? (q => { const s2 = (q.items || []).reduce((a, it) => a + lineTotal(it), 0), d2 = q.discount || {}; return d2.type === 'amt' ? (s2 ? (Number(d2.value) || 0) / s2 * 100 : 0) : Number(d2.value) || 0; })(base) : null;
+    if (pct > 10.0001 && !can(user, 'discount_over') && !(base && base.approval === 'approved' && (JSON.stringify(base.discount) === JSON.stringify(data.discount) || (srcPct != null && pct <= srcPct + 0.01)))) data.approval = 'pending';
     // approval to book a meeting room over another booking's times, and the quotation approval (อนุมัติใบเสนอราคา): only admins give or withdraw them
     // … and the event approval (อนุมัติจัดงาน, after the customer confirmed; owner, 13 Nov 2026)
-    if (user.role !== 'admin') for (const k of ['overlapOk', 'bookOk', 'eventOk']) { if (prev && prev[k]) data[k] = prev[k]; else delete data[k]; }
+    if (user.role !== 'admin') for (const k of ['overlapOk', 'bookOk', 'eventOk']) { if (base && base[k]) data[k] = base[k]; else delete data[k]; }
     // จองชั่วคราว / ยืนยันแล้ว only once the admin approved the quotation; only admins send one back (ตีกลับ)
-    if (user.role !== 'admin' && ['tentative', 'confirmed'].includes(data.status) && !data.bookOk && !(prev && prev.status === data.status)) fail(409, 'ต้องให้ผู้ดูแลระบบอนุมัติใบเสนอราคาก่อน');
+    if (user.role !== 'admin' && ['tentative', 'confirmed'].includes(data.status) && !data.bookOk && !(base && base.status === data.status)) fail(409, 'ต้องให้ผู้ดูแลระบบอนุมัติใบเสนอราคาก่อน');
     // อนุมัติจัดงาน (status confirmed) is the admin's step only
-    if (user.role !== 'admin' && data.status === 'confirmed' && !(prev && prev.status === 'confirmed')) fail(409, 'ต้องให้ผู้ดูแลระบบอนุมัติจัดงาน');
+    if (user.role !== 'admin' && data.status === 'confirmed' && !(base && base.status === 'confirmed')) fail(409, 'ต้องให้ผู้ดูแลระบบอนุมัติจัดงาน');
     if (user.role !== 'admin') { if (prev && prev.okBack && data.status !== 'pending') data.okBack = prev.okBack; else if (!prev || !prev.okBack) delete data.okBack; }
   }
   if (kind === 'beo') {
@@ -249,6 +258,7 @@ async function applyRules(env, user, kind, id, data, prev) {
     }
     // other quotations joined to the sheet (owner, 15 Dec 2026): same customer and hotel as the main one, confirmed and
     // approved, on no other function sheet; checked only when newly added
+    let splitOnly = false; // only quotations split off ones already on the sheet were added: its lines did not change
     if (data.quoteIds != null) {
       if (!Array.isArray(data.quoteIds) || data.quoteIds.length > 10 || data.quoteIds.some(x => typeof x !== 'string')) fail(400, 'รายการใบเสนอราคาที่รวมไม่ถูกต้อง');
       const had = new Set([prev && prev.quoteId].concat((prev && prev.quoteIds) || []));
@@ -258,16 +268,19 @@ async function applyRules(env, user, kind, id, data, prev) {
         const key = x => String(x || '').replace(/\s+/g, '').toLowerCase();
         const main = await env.DB.prepare("SELECT json_extract(data, '$.site') AS site, json_extract(data, '$.client') AS client FROM docs WHERE kind = 'quote' AND id = ? AND deleted = 0").bind(String(data.quoteId || '')).first();
         for (const qid of fresh) {
-          const r = await env.DB.prepare("SELECT json_extract(data, '$.bookOk.by') AS ok, json_extract(data, '$.status') AS st, json_extract(data, '$.site') AS site, json_extract(data, '$.client') AS client FROM docs WHERE kind = 'quote' AND id = ? AND deleted = 0").bind(qid).first();
+          const r = await env.DB.prepare("SELECT json_extract(data, '$.bookOk.by') AS ok, json_extract(data, '$.status') AS st, json_extract(data, '$.site') AS site, json_extract(data, '$.client') AS client, json_extract(data, '$.splitFrom') AS sf FROM docs WHERE kind = 'quote' AND id = ? AND deleted = 0").bind(qid).first();
           if (!main || !r || !r.ok || r.st !== 'confirmed') fail(403, 'รวมได้เฉพาะใบเสนอราคาที่ลูกค้ายืนยันการจองและผู้ดูแลระบบอนุมัติแล้ว (' + qid + ')');
           if ((r.site || 'resort') !== (main.site || 'resort') || key(r.client) !== key(main.client)) fail(403, 'รวมได้เฉพาะใบเสนอราคาของลูกค้าและโรงแรมเดียวกัน (' + qid + ')');
           const other = await env.DB.prepare("SELECT id FROM docs WHERE kind = 'beo' AND deleted = 0 AND id != ? AND (json_extract(data, '$.quoteId') = ? OR EXISTS (SELECT 1 FROM json_each(docs.data, '$.quoteIds') WHERE value = ?))").bind(String(id), qid, qid).first();
           if (other) fail(409, qid + ' อยู่ในใบฟังก์ชัน ' + other.id + ' แล้ว');
+          fresh.split = (fresh.split || 0) + (r.sf && had.has(r.sf) ? 1 : 0);
         }
+        splitOnly = !!prev && fresh.split === fresh.length;
       }
     }
     const rank = RANK[user.role] || 1;
-    const changed = !prev || JSON.stringify(beoContent(prev)) !== JSON.stringify(beoContent(data));
+    const cmp = x => { const c = beoContent(x); if (splitOnly) delete c.quoteIds; return JSON.stringify(c); };
+    const changed = !prev || cmp(prev) !== cmp(data);
     const prevAppr = prev ? (prev.approval || { state: 'approved' }) : null;
     if (changed) {
       if (rank >= RANK.manager) data.approval = { state: 'approved', by: user.id, byName: user.name, at: now(), auto: true };
