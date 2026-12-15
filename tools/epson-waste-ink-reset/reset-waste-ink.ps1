@@ -4,15 +4,17 @@
   Wraps the open-source epson_print_conf (https://github.com/Ircama/epson_print_conf)
   pinned to one commit, talking to the printer over the USB cable (IEEE 1284.4 / D4).
 
-  Usage: double-click Reset-WasteInk.bat, or
-    powershell -ExecutionPolicy Bypass -File reset-waste-ink.ps1 [-Model ET-2812] [-Device "<path>"]
+  Usage: double-click OneClick-Reset.bat (automatic) or Reset-WasteInk.bat (menu), or
+    powershell -ExecutionPolicy Bypass -File reset-waste-ink.ps1 [-Auto] [-Model ET-2812] [-Device "<path>"]
 #>
 param(
     # L3210 / L3250 are the same family as ET-2810 / ET-2812 / ET-2814
     # (epson_print_conf's ET-2812 profile is built from the L3250 entry of devices.xml).
     [string]$Model = "ET-2812",
     # Optional: pin one USB device (copy it from menu 1). Empty = let the tool choose.
-    [string]$Device = ""
+    [string]$Device = "",
+    # One click: install, check, back up, reset (temporary reset as fallback), report.
+    [switch]$Auto
 )
 
 $ErrorActionPreference = "Stop"
@@ -36,7 +38,15 @@ function Write-Title($text) { Write-Host ""; Write-Host "=== $text ===" -Foregro
 function Pause-Key { Write-Host ""; Read-Host "กด Enter เพื่อกลับเมนู" | Out-Null }
 
 function Find-Python {
-    foreach ($cand in @(@("py", "-3"), @("python"))) {
+    $cands = @(@("py", "-3"), @("python"))
+    # Fresh per-user installs (winget / python.org) that PATH of this window does not know yet.
+    foreach ($pat in @("$env:LOCALAPPDATA\Programs\Python\Launcher\py.exe",
+                       "$env:LOCALAPPDATA\Programs\Python\Python3*\python.exe",
+                       "$env:ProgramFiles\Python3*\python.exe")) {
+        Get-ChildItem -Path $pat -ErrorAction SilentlyContinue | Sort-Object FullName -Descending |
+            ForEach-Object { $cands += ,@($_.FullName) }
+    }
+    foreach ($cand in $cands) {
         $exe = Get-Command $cand[0] -ErrorAction SilentlyContinue
         if (-not $exe) { continue }
         $extraArgs = @(); if ($cand.Count -gt 1) { $extraArgs = @($cand[1..($cand.Count - 1)]) }
@@ -55,6 +65,13 @@ function Ensure-Runtime {
 
     Write-Title "ติดตั้งครั้งแรก (ทำครั้งเดียว ต้องต่ออินเทอร์เน็ต)"
     $py = @(Find-Python | Where-Object { $_ })
+    if ($py.Count -eq 0 -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+        Write-Host "ไม่พบ Python กำลังติดตั้งให้อัตโนมัติ (ถ้ามีหน้าต่างถามสิทธิ์ ให้กด Yes)..."
+        $prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+        & winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements | Out-Host
+        $ErrorActionPreference = $prev
+        $py = @(Find-Python | Where-Object { $_ })
+    }
     if ($py.Count -eq 0) {
         Write-Host "ไม่พบ Python 3.9 ขึ้นไปในเครื่องนี้" -ForegroundColor Red
         Write-Host "ติดตั้งได้ด้วยคำสั่ง:  winget install Python.Python.3.12"
@@ -90,7 +107,7 @@ function Ensure-Runtime {
     Write-Host "ติดตั้งเสร็จ" -ForegroundColor Green
 }
 
-function Invoke-Tool([string]$label, [string[]]$extra, [switch]$NoModel) {
+function Invoke-Tool([string]$label, [string[]]$extra, [switch]$NoModel, [switch]$Quiet) {
     New-Item -ItemType Directory -Force -Path $Logs | Out-Null
     $log = Join-Path $Logs ("{0}-{1}.log" -f (Get-Date -Format "yyyyMMdd-HHmmss"), $label)
     $argv = @($Tool)
@@ -100,9 +117,11 @@ function Invoke-Tool([string]$label, [string[]]$extra, [switch]$NoModel) {
     $argv += $extra
     "# $(Get-Date -Format s)  model=$Model  args: $($argv[1..($argv.Count-1)] -join ' ')" | Out-File -FilePath $log -Encoding utf8
     $prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
-    & $VenvPy @argv 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append | Out-Host
+    $out = @(& $VenvPy @argv 2>&1 | ForEach-Object { "$_" })
     $ErrorActionPreference = $prev
-    Write-Host ""
+    $out | Out-File -FilePath $log -Append -Encoding utf8
+    $script:LastOutput = $out -join "`n"
+    if (-not $Quiet) { $out | Out-Host }
     Write-Host "บันทึก log ไว้ที่: $log" -ForegroundColor DarkGray
 }
 
@@ -165,9 +184,63 @@ function Menu {
     }
 }
 
+function Write-Big([string]$text, [string]$color) {
+    Write-Host ""
+    Write-Host ("=" * 60) -ForegroundColor $color
+    Write-Host "  $text" -ForegroundColor $color
+    Write-Host ("=" * 60) -ForegroundColor $color
+}
+
+function Auto-Reset {
+    Write-Host "Epson L3210 / L3250  -  Reset Waste Ink Counter (One Click)" -ForegroundColor Yellow
+    Write-Host "อย่าปิดเครื่องพิมพ์หรือดึงสาย USB จนกว่าจะขึ้นผลลัพธ์"
+
+    Write-Title "1/4 ค้นหาเครื่องพิมพ์ทาง USB"
+    Invoke-Tool "list-usb" @("--list-usb") -NoModel -Quiet
+    if ($script:LastOutput -notmatch "04b8") {
+        Write-Big "ไม่เจอเครื่องพิมพ์ Epson ทาง USB" Red
+        Write-Host "เช็กว่าเปิดเครื่องพิมพ์แล้ว ต่อสาย USB ตรงเข้าคอม (ไม่ผ่าน hub) แล้วลองใหม่"
+        return
+    }
+    Write-Host "เจอเครื่องพิมพ์" -ForegroundColor Green
+
+    Write-Title "2/4 อ่านสถานะก่อนรีเซ็ต"
+    Invoke-Tool "status-before" @("-i") -Quiet
+    $m = [regex]::Match($script:LastOutput, "main_waste[^0-9]*([0-9.]+)")
+    if ($m.Success) { Write-Host "ระดับ waste ink ตอนนี้: $($m.Groups[1].Value)%" }
+
+    Write-Title "3/4 สำรองค่าเดิม"
+    Invoke-Tool "backup" @("-R", $ResetCells) -Quiet
+
+    Write-Title "4/4 รีเซ็ต"
+    Invoke-Tool "reset" @("--reset_waste_ink")
+    if ($script:LastOutput -match "Reset waste ink levels done") {
+        Write-Big "รีเซ็ตสำเร็จ  ->  ปิดเครื่องพิมพ์ รอ 10 วินาที แล้วเปิดใหม่" Green
+    } else {
+        Write-Host "รีเซ็ตถาวรไม่ผ่าน ลองแบบชั่วคราวแทน..." -ForegroundColor Yellow
+        Invoke-Tool "temp-reset" @("--temp_reset_waste_ink")
+        if ($script:LastOutput -match "Temporary reset waste ink levels done") {
+            Write-Big "รีเซ็ตชั่วคราวสำเร็จ  ->  ปิดเครื่องพิมพ์ รอ 10 วินาที แล้วเปิดใหม่" Green
+            Write-Host "หมายเหตุ: เป็นการรีเซ็ตชั่วคราว ใช้ไปสักพักเครื่องอาจเตือนอีก ให้กดอีกครั้ง"
+        } else {
+            Write-Big "รีเซ็ตไม่สำเร็จ" Red
+            Write-Host "ส่งไฟล์ในโฟลเดอร์ logs ให้ IT ดู: $Logs"
+            return
+        }
+    }
+    Write-Host ""
+    Write-Host "อย่าลืม: เปลี่ยนหรือล้างฟองน้ำซับหมึกเสีย ไม่อย่างนั้นหมึกอาจล้นออกใต้เครื่อง" -ForegroundColor Yellow
+}
+
 try {
     Ensure-Runtime
-    Menu
+    if ($Auto) {
+        Auto-Reset
+        Write-Host ""
+        Read-Host "กด Enter เพื่อปิดหน้าต่าง" | Out-Null
+    } else {
+        Menu
+    }
 } catch {
     Write-Host ""
     Write-Host "เกิดข้อผิดพลาด: $($_.Exception.Message)" -ForegroundColor Red
