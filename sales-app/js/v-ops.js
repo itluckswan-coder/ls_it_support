@@ -636,7 +636,7 @@
     }).join('');
     return `<div class="fc-bar no-print">
         <span class="small muted">งานที่ยืนยันแล้ว <b class="fc-key confirmed">สีเขียว</b> · จองชั่วคราว <b class="fc-key tentative">สีส้ม</b> (ไฟล์ที่บันทึกใช้สีแบบฟอร์ม Function forecast) · อาหารเช้า = ห้องพักกรุ๊ปที่พักคืนก่อนหน้า × 2 ท่าน (พิมพ์แก้ได้)</span>
-        <div class="row wrap" style="gap:8px">${fcCanEdit() ? `<button class="btn ghost sm" data-act="fcEdit">${edit ? 'เสร็จ' : 'แก้ตัวเลขอาหารเช้า'}</button>` : ''}<button class="btn ghost sm" data-act="fcSave" data-k="png">บันทึก PNG</button><button class="btn red sm" data-act="fcSave" data-k="pdf">บันทึก PDF</button></div></div>
+        <div class="row wrap" style="gap:8px">${fcCanEdit() ? `<button class="btn ghost sm" data-act="fcBkEdit">${edit ? 'เสร็จ' : 'แก้ตัวเลขอาหารเช้า'}</button>` : ''}<button class="btn ghost sm" data-act="fcSave" data-k="png">บันทึก PNG</button><button class="btn red sm" data-act="fcSave" data-k="pdf">บันทึก PDF</button></div></div>
       <div class="fc-wrap"><div class="fc-paper" id="fcPaper">
         <table class="fc-t"><thead><tr><th colspan="7" class="fc-title">Function forecast + จำนวนอาหารเช้า @${H(site)}<br>เดือน ${U.ML[m - 1]} ${U.be(y)}</th></tr>
         <tr><th colspan="7" class="fc-upd">updated : ${U.fmtD(t, { long: true })}</th></tr></thead><tbody>${body}</tbody></table>
@@ -695,7 +695,7 @@
     calNav(el) { const ui = App.state.ui.cal; const [y, m] = ui.ym.split('-').map(Number); const d = new Date(y, m - 1 + Number(el.dataset.v), 1); ui.ym = U.iso(d).slice(0, 7); ui.sel = ui.ym + '-01'; App.render(); },
     calToday() { const ui = App.state.ui.cal; ui.sel = U.today(); ui.ym = ui.sel.slice(0, 7); App.render(); },
     calView(el) { App.state.ui.cal.view = el.dataset.v; App.render(); },
-    fcEdit() { const ui = App.state.ui.cal; ui.fcEdit = !ui.fcEdit; App.render(); },
+    fcBkEdit() { const ui = App.state.ui.cal; ui.fcEdit = !ui.fcEdit; App.render(); },
     async fcSave(el) {
       const p = document.getElementById('fcPaper'); if (!p || !App.savePaper) return;
       App.toast('กำลังสร้างไฟล์…');
