@@ -1,0 +1,20 @@
+# LUX FO — shift-close checker for Front Office (Cloudflare Worker: API + web app)
+name = "luckswan-fo"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# the web app in ../fo-app is served from the same address; /api/* goes to the worker
+[assets]
+directory = "../fo-app"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "luckswan-fo"
+database_id = "00000000-0000-0000-0000-000000000000" # set automatically by the deploy workflow
+migrations_dir = "migrations"
+
+[vars]
+# model used to read photos (slips, tax invoices, registration cards, EDC settlement)
+AI_MODEL = "claude-sonnet-5-5"

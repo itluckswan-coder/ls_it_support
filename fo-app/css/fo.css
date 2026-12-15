@@ -1,0 +1,76 @@
+/* LUX FO — sign-in, top bar, pages (dashboard, users) in the LÜX look: warm canvas, ink, one orange accent */
+body.auth > *:not(#login):not(script):not(dialog){display:none!important}
+body:not(.auth) #login{display:none}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}
+.lg-card{width:min(100%,420px);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:32px 28px;box-shadow:var(--sh)}
+.lg-mark{font:700 22px "Bai Jamjuree",sans-serif;letter-spacing:3px;margin:0 0 18px}.lg-mark b{color:var(--orange)}.lg-mark span{color:var(--mute);font-weight:600;letter-spacing:1px}
+.lg-card h1{font-size:28px;font-weight:600;margin:0 0 6px}
+.lg-card form{display:grid;gap:14px;margin-top:20px}
+.lg-card button{width:100%;margin-top:4px}
+.lg-err{color:var(--warn);font-size:14px;margin:0;min-height:1em}
+.chk{display:flex!important;align-items:center;gap:10px;font-size:14px;color:var(--ink)}.chk input{min-height:0;width:18px;height:18px;accent-color:var(--orange)}
+
+/* top bar */
+header.topbar{position:sticky;top:0;z-index:20}
+.tb{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:nowrap}
+.tb-brand{font:700 20px "Bai Jamjuree",sans-serif;letter-spacing:3px;color:#fff!important;text-decoration:none;flex:none}.tb-brand b{color:var(--orange2)}.tb-brand span{color:#D9D2CB;font-weight:600;letter-spacing:1px;font-size:15px}
+.tb-nav{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tb-nav a,.tb-nav .grp>button{flex:none;color:#E9E3DC!important;text-decoration:none;font:500 15px "IBM Plex Sans Thai",sans-serif;padding:8px 12px;border-radius:999px;background:transparent;border:0;box-shadow:none;min-height:0;cursor:pointer;white-space:nowrap}
+.tb-nav a:hover,.tb-nav .grp>button:hover{background:rgba(255,255,255,.1)!important}
+.tb-nav a.on,.tb-nav .grp>button.on{background:var(--orange)!important;color:#1F1A17!important}
+.grp{position:static;flex:none}
+.grp .pop{display:none;position:fixed;top:56px;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:var(--sh);z-index:30}
+.grp.open .pop{display:grid}
+.grp .pop a{color:var(--ink)!important;padding:10px 12px;border-radius:8px}.grp .pop a:hover{background:var(--otint)!important}
+#ctx{color:#D9D2CB;font-size:13px;flex:none;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ctx:empty{display:none}
+.avatar{flex:none;width:38px;height:38px;min-height:0;border-radius:50%;padding:0;background:var(--orange)!important;color:#1F1A17!important;font:700 14px "Bai Jamjuree",sans-serif;box-shadow:none!important;border:0}
+.umenu{position:fixed;top:58px;right:max(12px,calc((100vw - 1180px)/2));z-index:40;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:10px;display:grid;gap:6px;min-width:240px}
+.um-h{display:grid;gap:2px;padding:6px 8px 10px;border-bottom:1px solid var(--line)}.um-h span{font-size:13px;color:var(--mute)}
+.umenu button{width:100%;text-align:left;box-shadow:none}
+@media(max-width:720px){#ctx{display:none}.tb{gap:8px}.tb-brand span{display:none}}
+
+/* pages that replace the checker */
+.page{display:none;padding-block:36px 72px}
+body[data-view=dash] #dash,body[data-view=users] #users{display:block}
+body.pg #gate,body.pg #app,body.pg #review,body.pg #manual{display:none!important}
+.pg-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.pg-h h1{font-size:clamp(26px,3.4vw,36px);font-weight:600;margin:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
+.tabs a{text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:15px}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filters select{min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.2vw,24px);margin-top:16px}
+.box h2{font-size:20px;margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tile strong{display:block;font:600 28px "Bai Jamjuree",sans-serif;line-height:1.2}
+.tile span{font-size:13px;color:var(--mute)}
+.tile.bad strong{color:var(--warn)}.tile.good strong{color:var(--pass)}
+.dt{width:100%;border-collapse:collapse;font-size:15px}
+.dt th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dt td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.dt td.n,.dt th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dt tr:last-child td{border-bottom:0}
+.dt tfoot td{font-weight:600;border-top:1px solid var(--ink)}
+/* bars: one series, one hue, label left, value right */
+.bars{display:grid;gap:10px}
+.bar-r{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar-t{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bar-t i{display:block;height:100%;background:var(--orange);border-radius:0 4px 4px 0;min-width:2px}
+.bar-r b{font-weight:600;font-variant-numeric:tabular-nums}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.st.pass{background:var(--passBg);color:var(--pass)}.st.warn{background:var(--warnBg);color:var(--warn)}.st.na{background:var(--naBg);color:var(--na)}.st.off{background:var(--soft);color:var(--mute)}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.empty-msg{color:var(--mute);font-size:15px;margin:6px 0}
+
+/* users */
+.u-actions{display:flex;gap:8px;justify-content:flex-end}
+.u-actions button{min-height:36px;padding:6px 12px;font-size:14px}
+dialog.dlg{border:0;border-radius:18px;padding:0;width:min(94vw,520px);background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+dialog.dlg::backdrop{background:rgba(31,26,23,.45)}
+dialog.dlg form{padding:24px;display:grid;gap:14px}
+dialog.dlg h2{margin:0;font-size:22px}
+.sites{display:flex;gap:14px;flex-wrap:wrap}
+.mini-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1F1A17;color:#fff;padding:10px 18px;border-radius:999px;z-index:50;font-size:15px}

@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LÜX FO · ตรวจปิดเวร</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="css/fo.css">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+/* VOICE: quiet, exact, hotel back-office ledger in the Lux manner
+   IDEA: the shift-close envelope: papers in, one verdict out
+   PICTURE: the verdict panel with live counts, then the check ledger
+   COLOUR+TYPE: white, near-black ink, hairline greys; Nunito Sans + Noto Sans Thai, small spaced capitals for labels
+   LAYOUT: one calm column up to 1080px; inputs left, verdict right above 900px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#1a1a1a,#ececec);--mute:light-dark(#7b848b,#9aa3aa);--line:light-dark(#e6e8ea,#2a2d31);--soft:light-dark(#f7f7f9,#191b1e);--pass:light-dark(#2f9e5b,#5cc788);--info:light-dark(#1f86b5,#57b6e3);--warn:light-dark(#c9413c,#ef6f6a);--na:light-dark(#b7791f,#e3a94a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Nunito Sans","Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+.cap{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--mute)}
+button,.btn{font:inherit;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:12px 20px;min-height:44px;cursor:pointer;border-radius:0}
+button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-block:22px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:15px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;font-weight:300;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--mute);max-width:62ch;margin:0}
+.hero{padding-block:clamp(28px,4vw,52px) 8px}
+</style>
+<section id="login" class="login" aria-label="เข้าสู่ระบบ"></section>
+<header class="topbar"><div class="wrap tb">
+  <a class="tb-brand" href="#" data-home>L<b>Ü</b>X <span>FO</span></a>
+  <nav class="tb-nav" id="nav" aria-label="เมนูหลัก">
+    <a href="#" data-v="close" data-p="close" data-home>ปิดเวร</a>
+    <a href="#review" data-v="review" data-p="review">หัวหน้า FO</a>
+    <div class="grp" data-p="dash"><button type="button" aria-haspopup="true" aria-expanded="false" data-v="dash">Dashboard <span aria-hidden="true">▾</span></button>
+      <div class="pop" role="menu"><a href="#dash" role="menuitem">ตามสาขาและกะ</a><a href="#dash-fin" role="menuitem">การเงิน</a><a href="#dash-check" role="menuitem">หมวดตรวจ</a><a href="#dash-staff" role="menuitem">พนักงาน</a></div></div>
+    <a href="#users" data-v="users" data-p="users">ผู้ใช้งาน</a>
+    <a href="#manual" data-v="manual">คู่มือ</a>
+  </nav>
+  <span class="cap" id="ctx"></span>
+  <button class="avatar" id="userBtn" aria-label="บัญชีผู้ใช้">?</button>
+</div></header>
+
+<style>
+#gate{padding-block:clamp(32px,6vw,72px) 64px}
+#gate h1{margin-bottom:10px}
+.step{margin-top:34px}.step .cap{display:block;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);padding:18px 20px;min-height:84px;display:grid;align-content:center;gap:4px;transition:border-color .15s,background .15s}
+.opt b{font-size:18px;font-weight:600}.opt span{font-size:13px;color:var(--mute)}
+.opt:hover{border-color:var(--mute)}.opt:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.opt[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}.opt[aria-pressed=true] span{color:inherit;opacity:.75}
+.opt .sug{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--info)}
+.opt[aria-pressed=true] .sug{color:inherit}
+#go{margin-top:34px;min-width:220px}
+body.gated #app{display:none}body:not(.gated) #gate{display:none}
+.switch{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;margin-left:10px;color:var(--ink)}
+</style>
+<style>
+.hdr{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mlink{font-weight:600;color:#3d2a00;background:rgba(255,255,255,.55);padding:6px 14px;border-radius:999px;text-decoration:none;font-size:15px}
+.mlink:hover{background:rgba(255,255,255,.85)}
+#manual{display:none;padding-block:28px 72px}
+body.man #manual{display:block}body.man #gate,body.man #app{display:none!important}
+.mtabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 24px}
+.mtabs a{padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:600;background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.mtabs a[aria-current=page]{background:var(--blue);color:#fff}
+.man-doc{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:clamp(20px,3vw,40px);max-width:900px}
+.man-doc h2{font-family:"Prompt",sans-serif;font-size:22px;margin:28px 0 10px}.man-doc h2:first-child{margin-top:0}
+.man-doc h3{font-family:"Prompt",sans-serif;font-size:18px;margin:18px 0 6px}
+.man-doc p,.man-doc li{font-size:16.5px}.man-doc ol,.man-doc ul{padding-left:22px}.man-doc li{margin:4px 0}
+.man-doc table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:15px}
+.man-doc th{text-align:left;background:var(--soft);padding:8px 10px;border-bottom:1px solid var(--line)}
+.man-doc td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.man-doc .scroll{overflow-x:auto}
+.back{all:unset;cursor:pointer;color:var(--blue);font-weight:600}
+@media print{header,.mtabs,.back{display:none}.man-doc{box-shadow:none}}
+</style>
+<section id="manual" class="wrap" aria-label="คู่มือการใช้งาน">
+<button class="back" id="backBtn">← กลับไปหน้าปิดเวร</button>
+<h1 style="margin-top:14px">คู่มือการใช้งาน</h1>
+<nav class="mtabs"><a href="#manual" id="tabQuick">ฉบับย่อ</a><a href="#manual-full" id="tabFull">ฉบับละเอียด</a></nav>
+<article class="man-doc" id="manQuick">
+<h2>6 ขั้นตอน</h2>
+<ol>
+<li><b>เลือกสาขาและกะ</b> แล้วกด เริ่มปิดเวร</li>
+<li><b>กรอก</b> ชื่อคนปิด คนรับ และเงินสดที่นับได้ (กะดึกกรอกจำนวนกุญแจด้วย)</li>
+<li><b>ส่งไฟล์ PDF</b> ให้ครบตามป้าย ป้ายจะเปลี่ยนเป็นสีเขียว ✓</li>
+<li><b>ส่งรูป</b> สลิป / ใบกำกับภาษี / ใบลงทะเบียนการเข้าพัก (ร.ร.3) ให้ตรงช่อง แล้วกด <b>อ่านรูปด้วย AI</b></li>
+<li><b>แก้จุดสีแดง</b> จนกล่องผลตรวจเป็นสีเขียว "ปิดเวรได้"</li>
+<li><b>กด บันทึกปิดเวร</b> (ยังมีจุดแดงที่ของจริงถูก: ใส่เหตุผลแล้วกด บันทึกปิดแบบมีหมายเหตุ) แล้วกด <b>คัดลอกสรุปส่ง LINE</b></li>
+</ol>
+<h2>ไฟล์ PDF แต่ละกะ</h2>
+<div class="scroll"><table><tr><th>กะ</th><th>ไฟล์</th></tr>
+<tr><td>เช้า</td><td>Cashier Drop · Hotel Posting Journal · Expected Arrival</td></tr>
+<tr><td>บ่าย</td><td>Cashier Drop · Hotel Posting Journal · Maid Makeup Room Report</td></tr>
+<tr><td>ดึก</td><td>Cashier Drop · Hotel Posting Journal · Daily Income · Guest In House · City Ledger · Expected Departure · Room Transfer (ถ้ามี)</td></tr></table></div>
+<h2>สีผลตรวจ</h2>
+<div class="scroll"><table><tr><th>สี</th><th>ทำอะไร</th></tr>
+<tr><td><b class="l-warn">แดง · ต้องแก้</b></td><td>แก้ให้ตรงแล้วส่งใหม่ ถ้าของจริงถูกต้อง แจ้งหัวหน้า FO</td></tr>
+<tr><td><b class="l-na">ส้ม · ตรวจไม่ได้</b></td><td>ส่งไฟล์ที่ขาด หรือถ่ายรูปใหม่</td></tr>
+<tr><td><b class="l-info">ฟ้า · ข้อมูล</b></td><td>อ่านเพื่อทราบ ไม่ต้องแก้</td></tr>
+<tr><td><b class="l-pass">เขียว · ผ่าน</b></td><td>ไม่ต้องทำอะไร</td></tr></table></div>
+<h2>กฎ 3 ข้อ</h2>
+<ul><li><b>PDF ต้อง export จาก SORASO</b> ห้ามถ่ายรูปหน้าจอ</li><li><b>รูปชัด เห็นทั้งใบ</b> 1 เอกสารต่อ 1 รูป ไม่ครอปตัวเลข</li><li><b>อย่าให้เลขบัตรประชาชนของแขกติดในรูปอื่น</b></li></ul>
+<p>กด <b>เปลี่ยน</b> มุมขวาบน = ล้างไฟล์ทั้งหมด เลือกสาขาหรือกะใหม่</p>
+</article>
+<article class="man-doc" id="manFull" hidden>
+<h2>1. เริ่มต้น: เลือกสาขาและกะ</h2>
+<p>เปิดแอปแล้วจะเจอหน้าเลือกก่อนเสมอ ต้องเลือกครบทั้ง 2 อย่างจึงจะเข้าหน้าใช้งานได้</p>
+<ol><li><b>เลือกสาขา</b>: สาขาที่ 1 · รีสอร์ท (Luck Swan Resort), สาขาที่ 2 · บูติก (Luck Swan Boutique Hotel), สาขาที่ 3 · มณีอินน์ (Manee Inn) ตอนนี้เปิดใช้เฉพาะบูติก อีก 2 สาขากดไม่ได้จนกว่าจะตั้งค่าเสร็จ</li>
+<li><b>เลือกกะที่กำลังปิด</b>: กะเช้า 06.00–15.00 · กะบ่าย 14.00–23.00 · กะดึก 22.00–07.00 กะที่ตรงกับเวลาตอนนี้มีป้าย "ช่วงเวลานี้" แต่ต้องกดเลือกเองทุกครั้ง</li>
+<li>กด <b>เริ่มปิดเวร</b></li></ol>
+<p>มุมขวาบนแสดงสาขาและกะที่เลือก ถ้าเลือกผิด กด <b>เปลี่ยน</b> ได้ แต่ไฟล์และรูปที่ใส่ไว้จะถูกล้างทั้งหมด</p>
+<h2>2. ไฟล์ที่ต้องส่งแต่ละกะ</h2>
+<div class="scroll"><table><tr><th>ไฟล์ PDF</th><th>เช้า</th><th>บ่าย</th><th>ดึก</th></tr>
+<tr><td>Cashier Drop</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Hotel Posting Journal</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Expected Arrival</td><td>✓</td><td></td><td></td></tr>
+<tr><td>Maid Makeup Room Report</td><td></td><td>✓</td><td></td></tr>
+<tr><td>Daily Income</td><td></td><td></td><td>✓</td></tr>
+<tr><td>Guest In House</td><td></td><td></td><td>✓</td></tr>
+<tr><td>City Ledger</td><td></td><td></td><td>✓</td></tr>
+<tr><td>Expected Departure</td><td></td><td></td><td>✓</td></tr>
+<tr><td>Room Transfer</td><td></td><td></td><td>ถ้าวันนั้นมีการย้ายห้อง</td></tr></table></div>
+<p>รูปถ่าย (สลิป ใบกำกับภาษี ใบลงทะเบียนการเข้าพัก) ส่งได้ทุกกะตามที่มีเอกสารจริง ไฟล์ PDF ต้อง export จาก SORASO โดยตรง</p>
+<h2>3. กรอกข้อมูลรอบเวร</h2>
+<div class="scroll"><table><tr><th>ช่อง</th><th>กรอกอะไร</th><th>หมายเหตุ</th></tr>
+<tr><td>วันที่ของโรงแรม</td><td>วันที่ตาม Night Audit</td><td>เว้นว่างได้ แอปดึงจากไฟล์ PDF</td></tr>
+<tr><td>คนปิดเวร / คนรับเวร</td><td>ชื่อพนักงาน</td><td>ถ้ามีคนเดียวในกะ ติ๊ก "มีคนเดียวในกะ"</td></tr>
+<tr><td>เงินสดที่นับได้</td><td>ยอดเงินสดที่นับจริง</td><td>เทียบกับ Total Cash Count ใน Cashier Drop</td></tr>
+<tr><td>กุญแจที่นับได้</td><td>จำนวนดอกที่เคาน์เตอร์</td><td>ใช้ตอนกะดึก แอปเทียบกับ 120 − ห้องที่มีแขกใน Guest In House</td></tr>
+<tr><td>City Ledger ที่ไม่ใช่ OTA (กะดึก)</td><td>รับได้ = แจ้งเป็นข้อมูล · ไม่รับ = ขึ้นเป็นต้องแก้ แอปจำค่าที่เลือกไว้ต่อสาขา</td><td>ใช้ตามนโยบายที่หัวหน้า FO กำหนด</td></tr>
+</table></div>
+<h2>4. ส่งไฟล์ PDF และรูปถ่าย</h2>
+<ul><li>แตะกรอบเส้นประแล้วเลือกได้หลายไฟล์พร้อมกัน แอปแยกประเภทให้เอง ไฟล์ที่ได้แล้วเป็นป้ายสีเขียว ✓</li>
+<li>ส่งไฟล์เดิมซ้ำได้ ไม่นับซ้ำ ไฟล์ผิดกะหรือผิดสาขา แอปจะแจ้งใต้กรอบ</li></ul>
+<div class="scroll"><table><tr><th>ช่องรูป</th><th>ต้องเห็นในรูป</th></tr>
+<tr><td>3 · สลิป (Bank transfer &amp; QR Code)</td><td>ยอด วันเวลา ชื่อผู้โอน บัญชีผู้รับ รหัสอ้างอิง</td></tr>
+<tr><td>4 · ใบกำกับภาษี</td><td>เลขที่ รายการ ยอดก่อน VAT, VAT และยอดรวม (ถ่ายเฉพาะต้นฉบับ)</td></tr>
+<tr><td>5 · ใบลงทะเบียนการเข้าพัก (ร.ร.3)</td><td>เลขห้อง วันเวลาเข้าพัก วิธีชำระเงิน ลายเซ็นแขก</td></tr>
+<tr><td>6 · ใบ Settlement เครื่อง EDC</td><td>ชื่อร้าน วันเวลา ยอดแต่ละประเภท GRAND TOTAL และคำว่า SETTLEMENT SUCCESSFUL</td></tr></table></div>
+<p>ใส่รูปครบแล้วกด <b>อ่านรูปด้วย AI</b> รอจนทุกรูปขึ้นว่า "อ่านแล้ว" รูปที่ผิดกด <b>ลบ</b> แล้วส่งใหม่</p>
+<h2>5. อ่านผลตรวจและส่งสรุป</h2>
+<p>ปิดเวรได้เมื่อกล่องผลตรวจเป็นสีเขียว "ปิดเวรได้" จุดที่ไม่ตรงจะแสดง 4 ที่: แจ้งเตือนด้านล่างจอ, กรอบแดงที่รูป, ตารางรายงานจุดที่ไม่ตรง และรายละเอียดชุด A–E</p>
+<ul><li><b>คัดลอกสรุปส่ง LINE</b>: ได้ข้อความสาขา กะ วันที่ คนปิด คนรับ และทุกจุดที่ไม่ตรง</li>
+<li><b>ดาวน์โหลดรายงาน</b>: ได้ไฟล์ที่เปิดหรือพิมพ์ได้</li>
+<li>ถ้าแอปบอกว่าต้องแก้ แต่ของจริงถูกต้อง ให้ส่งสรุปพร้อมเหตุผลให้หัวหน้า FO ตัดสิน</li></ul>
+<h2>6. แอปตรวจอะไรบ้าง</h2>
+<div class="scroll"><table><tr><th>ชุด</th><th>ตรวจอะไร</th></tr>
+<tr><td>A · เงินสด</td><td>เงินสด (300 + 4400) = Net Cash Drop = ยอดนับธนบัตร = ยอดที่กรอก, Over/Short = 0</td></tr>
+<tr><td>B · รายงานระบบ</td><td>ยอด In House = Room Charge, Posting = DIFF by Deposit Ledger, City Ledger ยอดตรงและอยู่ใน Expected Departure</td></tr>
+<tr><td>C · เอกสารจริง</td><td>สลิปโอนเข้าบัญชีโรงแรมและจับคู่ได้, ใบกำกับภาษีคำนวณ VAT 7% ถูก, ร.ร.3 ตรงกับ In House และกรอกครบ</td></tr>
+<tr><td>D · ห้องพักและแม่บ้าน</td><td>Arrival รอจัดห้อง, ห้องมีผู้ตรวจ, ย้ายห้องแล้วราคาเท่าเดิมและมีผู้อนุมัติ</td></tr>
+<tr><td>E · กุญแจ</td><td>120 ห้อง − ห้องที่มีแขกใน Guest In House = จำนวนที่นับได้ ถ้าช่างยืมหรือเป็นมาสเตอร์ ให้ปิดแบบมีหมายเหตุ</td></tr></table></div>
+<h2>7. ปัญหาที่พบบ่อย</h2>
+<div class="scroll"><table><tr><th>อาการ</th><th>วิธีแก้</th></tr>
+<tr><td>"ไม่รู้จักประเภทรายงาน"</td><td>ใช้ไฟล์ที่ export จาก SORASO โดยตรง</td></tr>
+<tr><td>"ไม่ใช้ในกะนี้"</td><td>ตรวจว่าเลือกกะถูก ดูตารางหัวข้อ 2</td></tr>
+<tr><td>"ไฟล์ไม่ใช่ของสาขาที่เลือก"</td><td>ส่งไฟล์ของสาขาตัวเอง หรือกดเปลี่ยนสาขา</td></tr>
+<tr><td>ปุ่มอ่านรูปด้วย AI กดไม่ได้</td><td>ยังไม่ได้ตั้งค่า AI อ่านรูป แจ้งผู้ดูแลระบบ (IT)</td></tr>
+<tr><td>รูป "อ่านไม่ชัด"</td><td>ลบแล้วถ่ายใหม่</td></tr>
+<tr><td>กุญแจขาด</td><td>เริ่มตามจากห้องที่แอปแสดง ถ้าช่างยืมหรือเป็นมาสเตอร์ ใส่เหตุผลแล้วกดบันทึกปิดแบบมีหมายเหตุ</td></tr></table></div>
+<h2>8. บันทึกปิดเวร หน้าหัวหน้า และ Dashboard</h2>
+<ul><li><b>บันทึกปิดเวร</b>: ผลตรวจผ่านหมด กด บันทึกปิดเวร ถ้ายังมีจุดที่ต้องแก้หรือตรวจไม่ได้ แต่ของจริงถูก ใส่เหตุผลแล้วกด บันทึกปิดแบบมีหมายเหตุ หัวหน้า FO ต้องตรวจภายในวันถัดไป</li>
+<li><b>เรื่องค้างจากกะก่อน</b>: ตอนเริ่มปิดเวร แอปแสดงรอบเวรของสาขาที่ยังมีหมายเหตุค้าง ให้ถามกะก่อนหน้าก่อน</li>
+<li><b>ตรวจข้ามกะ</b>: กะดึกเห็นยอดเงินสดของกะเช้าและบ่ายที่บันทึกไว้ (รวม 3 กะเทียบ Daily Income) กะบ่ายเทียบรายงานแม่บ้านกับ Expected Departure ที่กะดึกส่งไว้</li>
+<li><b>หน้าหัวหน้า FO</b> (ปุ่มด้านบน): รายการปิดแบบมีหมายเหตุ เลยกำหนดขึ้นสีแดง กดผล "ของจริงถูก · ระบบตรวจผิด" หรือ "ของจริงผิด · แก้แล้ว"</li>
+<li><b>Dashboard</b> (ผู้บริหาร บัญชี หัวหน้า FO): 4 หมวด ตามสาขาและกะ · การเงิน · หมวดตรวจ · พนักงาน เลือกช่วง 7 / 14 / 30 วัน และสาขาได้</li>
+<li><b>ผู้ใช้งาน</b> (ผู้ดูแลระบบ): เพิ่มพนักงาน ตั้งบทบาทและสาขา รีเซ็ตรหัสผ่าน ปิดบัญชีคนลาออก</li>
+<li><b>ทำค้างไว้ได้</b>: ปิดหน้าแอปแล้วเปิดใหม่ในสาขาและกะเดิมภายใน 18 ชั่วโมง ไฟล์ PDF และตัวเลขกลับมาเอง (รูปถ่ายต้องใส่ใหม่)</li></ul>
+<p>ทุกเมนูใช้ตามบทบาทของบัญชีที่เข้าสู่ระบบ: พนักงาน FO ปิดเวร · หัวหน้า FO ปิดเวร ตรวจหมายเหตุ ดู Dashboard · ผู้บริหาร/GM ตรวจหมายเหตุ ดู Dashboard · บัญชี ดู Dashboard · ผู้ดูแลระบบ ทำได้ทุกอย่างและจัดการผู้ใช้</p>
+</article>
+</section>
+<style>
+.closebox{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;display:grid;gap:10px}
+.closebox textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft);color:var(--ink);width:100%}
+#carry:empty{display:none}
+.carry{background:var(--naBg);border-radius:var(--r);padding:16px 20px;margin-top:20px}
+.carry b{font-family:"Prompt",sans-serif}.carry ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+#review,#summary{display:none;padding-block:28px 72px}
+body.rev #review,body.sum #summary{display:block}body.rev #gate,body.rev #app,body.sum #gate,body.sum #app{display:none!important}
+.panel{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:clamp(16px,2.4vw,28px);margin-top:18px}
+.panel h2{font-family:"Prompt",sans-serif;font-size:20px;margin:0 0 10px}
+.nitem{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:6px}
+.nitem:first-of-type{border-top:0}
+.nitem .meta{font-size:14px;color:var(--mute)}.nitem .over{color:var(--warn);font-weight:600}
+.nitem .acts{display:flex;gap:8px;flex-wrap:wrap}.nitem .acts button{min-height:40px;padding:8px 14px;font-size:14px}
+.nitem ul{margin:0;padding-left:20px;font-size:14px}
+.grid7{width:100%;border-collapse:collapse;font-size:14px}
+.grid7 th,.grid7 td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;white-space:nowrap}
+.grid7 th:first-child,.grid7 td:first-child{text-align:left}
+.c-pass{background:var(--passBg);color:var(--pass);font-weight:600}.c-note{background:var(--naBg);color:var(--na);font-weight:600}.c-miss{background:var(--warnBg);color:var(--warn);font-weight:600}.c-wait{color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--soft);border-radius:12px;padding:14px}.kpi strong{display:block;font-family:"Prompt",sans-serif;font-size:28px}.kpi span{font-size:13px;color:var(--mute)}
+.dbmsg{background:var(--infoBg);color:var(--info);border-radius:12px;padding:12px 16px;font-size:15px}
+</style>
+<section id="review" class="wrap" aria-label="หัวหน้า FO">
+<h1 style="margin-top:14px">หน้าหัวหน้า FO</h1>
+<p class="lead">ตรวจรอบเวรที่ปิดแบบมีหมายเหตุ และบันทึกผลว่าของจริงถูกหรือผิด ต้องปิดเรื่องภายในวันถัดไป</p>
+<div id="revBody"></div>
+</section>
+<section id="summary" class="wrap" aria-label="สรุป GM">
+<button class="back" data-back>← กลับไปหน้าปิดเวร</button>
+<h1 style="margin-top:14px">สรุปรายวันและรายสัปดาห์</h1>
+<p class="lead">7 วันล่าสุด ทุกสาขาทุกกะ เรื่องที่พลาดซ้ำ และอัตราที่ระบบตรวจผิด</p>
+<div id="sumBody"></div>
+</section>
+<section id="dash" class="wrap page" aria-label="Dashboard ผู้บริหาร"></section>
+<section id="users" class="wrap page" aria-label="ผู้ใช้งาน"></section>
+<section id="gate" class="wrap" aria-label="เลือกสาขาและกะ">
+  <h1>เลือกสาขาและกะก่อนเริ่ม</h1>
+  <p class="lead">เลือกสาขาและกะที่กำลังปิด แล้วกดเริ่ม แอปจะตรวจเฉพาะไฟล์ของสาขาและกะนี้</p>
+  <div class="step"><span class="cap">1 · สาขา</span><div class="opts" id="branchOpts"></div></div>
+  <div class="step"><span class="cap">2 · กะที่กำลังปิด</span><div class="opts" id="shiftOpts"></div></div>
+  <button id="go" disabled>เริ่มปิดเวร</button>
+</section>
+
+<div id="app">
+<section class="hero wrap">
+<h1>ตรวจปิดเวรในหน้าเดียว</h1>
+<p class="lead">อัปโหลดรายงาน PDF จากระบบโรงแรมกับรูปถ่ายเอกสาร แล้วกรอกยอดเงินสดและจำนวนกุญแจที่นับได้ ระบบจะตรวจตามสูตรชุด A–E ให้ทันที</p>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,3vw,40px);padding-block:24px 8px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);padding:clamp(18px,2.4vw,28px)}
+.card+.card{margin-top:20px}
+.card h2{margin:0 0 16px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+@media(max-width:520px){.form{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:10px 2px;min-height:44px;border-radius:0}
+input:focus,select:focus{border-bottom-color:var(--ink);outline:0}
+input::placeholder{color:var(--mute);opacity:.55}
+.it{grid-template-columns:84px 58px minmax(0,1fr)}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink)}.chk input{min-height:0;width:20px;height:20px}
+.drop{border:1px dashed var(--mute);padding:22px;text-align:center;cursor:pointer;background:var(--soft);transition:background .2s}
+.drop.on{background:light-dark(#eef6fb,#16242c);border-color:var(--info)}
+.drop b{display:block;font-weight:600}.drop span{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-size:12.5px;border:1px solid var(--line);padding:6px 10px;color:var(--mute)}
+.chip.ok{border-color:var(--ink);color:var(--ink)}.chip.ok::before{content:"✓ ";color:var(--pass);font-weight:800}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.ph{border:1px solid var(--line);font-size:12.5px}.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--soft)}
+.ph div{padding:8px 10px;display:grid;gap:2px}.ph em{font-style:normal;color:var(--mute)}
+.ph button{font-size:11px;padding:6px 10px;min-height:32px;margin:0 10px 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+<section class="wrap" id="carry"></section>
+<section class="wrap grid">
+<div>
+  <div class="card">
+    <h2 class="cap">1 · รอบเวร</h2>
+    <form class="form" id="f" onsubmit="return false">
+      <label>วันที่ของโรงแรม (ตาม Night Audit)<input id="hotelDate" placeholder="06/12/2026" inputmode="numeric"></label>
+      <label>สาขา · กะ<input id="shiftShow" readonly tabindex="-1"><input type="hidden" id="shift"><input type="hidden" id="branch"></label>
+      <label>คนปิดเวร<input id="closer" autocomplete="off"></label>
+      <label>คนรับเวร<input id="receiver" autocomplete="off" list="staffList"><datalist id="staffList"></datalist></label>
+      <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="single"> มีคนเดียวในกะ (คนปิดกับคนรับเป็นคนเดียวกัน)</label>
+      <label>เงินสดที่นับได้ (บาท)<input id="cash" inputmode="decimal" placeholder="0.00"></label>
+      <label>กุญแจที่นับได้ที่เคาน์เตอร์ (ดอก)<input id="keys" inputmode="numeric"></label>
+      <label id="clPolWrap" style="grid-column:1/-1">City Ledger ที่ไม่ใช่ OTA (บริษัท ลูกค้าเครดิต)<select id="clPolicy"><option value="accept">รับได้ · แจ้งเป็นข้อมูล</option><option value="reject">ไม่รับ · ขึ้นเป็นต้องแก้</option></select></label>
+    </form>
+  </div>
+  <div class="card">
+    <h2 class="cap">2 · รายงาน PDF จากระบบ</h2>
+    <div class="drop" id="pdfDrop" tabindex="0" role="button"><b>วางไฟล์ PDF ที่นี่ หรือแตะเพื่อเลือก</b><span>ส่งได้หลายไฟล์พร้อมกัน ระบบแยกประเภทให้เอง · ไฟล์ที่กะนี้ต้องส่งแสดงด้านล่าง</span></div>
+    <input type="file" id="pdfIn" accept="application/pdf" multiple hidden>
+    <div class="chips" id="chips"></div>
+    <p class="note" id="pdfMsg"></p>
+  </div>
+  <div class="card">
+    <h2 class="cap">3 · สลิป (Bank transfer &amp; QR Code)</h2>
+    <div class="drop" id="dropSlip" tabindex="0" role="button"><b>รูปสลิปโอนเงินและสลิป QR</b><span>ให้เห็นยอด วันเวลา ชื่อผู้โอน บัญชีผู้รับ และรหัสอ้างอิง</span></div>
+    <input type="file" id="inSlip" accept="image/*" multiple hidden>
+    <div class="photos" id="phSlip"></div>
+  </div>
+  <div class="card">
+    <h2 class="cap">4 · ใบกำกับภาษี</h2>
+    <div class="drop" id="dropReceipt" tabindex="0" role="button"><b>รูปใบกำกับภาษี</b><span>ถ่ายเฉพาะต้นฉบับ ให้เห็นเลขที่ รายการ และยอดรวมทั้งใบ</span></div>
+    <input type="file" id="inReceipt" accept="image/*" multiple hidden>
+    <div class="photos" id="phReceipt"></div>
+  </div>
+  <div class="card">
+    <h2 class="cap">5 · ใบลงทะเบียนการเข้าพัก (ร.ร.3)</h2>
+    <div class="drop" id="dropCard" tabindex="0" role="button"><b>รูปใบลงทะเบียนการเข้าพัก (ร.ร.3)</b><span>ให้เห็นเลขห้อง วันเวลาเข้าพัก วิธีชำระเงิน และลายเซ็นแขก</span></div>
+    <input type="file" id="inCard" accept="image/*" multiple hidden>
+    <div class="photos" id="phCard"></div>
+  </div>
+  <div class="card">
+    <h2 class="cap">6 · ใบ Settlement เครื่อง EDC</h2>
+    <div class="drop" id="dropEdc" tabindex="0" role="button"><b>รูปใบ Settlement (QR / บัตรเครดิต)</b><span>ถ่ายทั้งใบให้เห็นชื่อร้าน วันเวลา ยอดแต่ละประเภท และ GRAND TOTAL ถ้ามีหลายเครื่องส่งได้หลายใบ</span></div>
+    <input type="file" id="inEdc" accept="image/*" multiple hidden>
+    <div class="photos" id="phEdc"></div>
+  </div>
+  <div class="row"><button id="aiBtn" disabled>อ่านรูปด้วย AI</button><span class="note" id="aiMsg" style="margin:0"></span></div>
+</div>
+
+<style>
+.side{position:relative}
+@media(min-width:901px){.verdict{position:sticky;top:20px}}
+.verdict{border:1px solid var(--ink);padding:clamp(20px,2.6vw,30px)}
+.vt{font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:300;margin:10px 0 18px;text-wrap:balance}
+.vt.warn{color:var(--warn)}.vt.pass{color:var(--pass)}.vt.na{color:var(--na)}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.tally div{padding:14px 0 4px;border-right:1px solid var(--line);text-align:center}.tally div:last-child{border-right:0}
+.tally strong{display:block;font-size:30px;font-weight:300;line-height:1}
+.tally span{font-size:11.5px;color:var(--mute)}
+.l-pass{color:var(--pass)}.l-info{color:var(--info)}.l-warn{color:var(--warn)}.l-na{color:var(--na)}
+.verdict .row button{flex:1}
+</style>
+<aside class="side">
+  <div class="verdict" aria-live="polite">
+    <span class="cap">ผลตรวจ</span>
+    <div class="vt na" id="vt">ยังไม่มีข้อมูล</div>
+    <div class="tally">
+      <div><strong class="l-warn" id="nWarn">0</strong><span>ต้องแก้</span></div>
+      <div><strong class="l-na" id="nNa">0</strong><span>ตรวจไม่ได้</span></div>
+      <div><strong class="l-info" id="nInfo">0</strong><span>ข้อมูล</span></div>
+      <div><strong class="l-pass" id="nPass">0</strong><span>ผ่าน</span></div>
+    </div>
+    <div class="row"><button class="ghost" id="copyBtn">คัดลอกสรุปส่ง LINE</button></div>
+    <p class="note" id="copyMsg"></p>
+    <div id="closeBox" class="closebox">
+      <label id="reasonWrap" hidden>เหตุผลที่ขอปิดแบบมีหมายเหตุ<textarea id="reason" rows="3" placeholder="เช่น ยอดในระบบถูกแล้ว ห้องนี้เป็นห้องฟรี"></textarea></label>
+      <button id="saveBtn" disabled>บันทึกปิดเวร</button>
+      <p class="note" id="saveMsg"></p>
+    </div>
+  </div>
+</aside>
+</section>
+
+<style>
+.ledger{padding-block:24px 64px}
+.set{border-top:1px solid var(--ink);margin-top:28px}
+.set h3{display:flex;justify-content:space-between;gap:12px;margin:0;padding:14px 0}
+.set h3 small{font-size:12px;color:var(--mute);letter-spacing:.06em;text-transform:none;font-weight:600}
+.it{display:grid;grid-template-columns:72px 58px minmax(0,1fr);gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.it .pill{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.it .id{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.it .t{font-weight:600}.it .d{grid-column:3;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+@media(max-width:520px){.it{grid-template-columns:58px minmax(0,1fr)}.it .id{display:none}.it .d{grid-column:2}}
+.empty{color:var(--mute);padding:14px 0;border-top:1px solid var(--line);font-size:14px}
+</style>
+<style>
+.ph.bad{border-color:var(--warn)}.ph.good{border-color:var(--pass)}
+.ph .res{font-weight:700}.ph.bad .res{color:var(--warn)}.ph.good .res{color:var(--pass)}
+.ph ul{margin:2px 0 0;padding-left:16px;color:var(--warn);font-size:12px}
+.report{padding-block:8px 0}
+.report .head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;border-top:1px solid var(--ink);padding-top:16px}
+.report h2{margin:0;font-size:clamp(22px,2.6vw,28px);font-weight:300}
+.report table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+.report th{text-align:left;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:800;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+.report td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.report td:first-child{white-space:nowrap}
+.ok-msg{color:var(--pass);margin:14px 0 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--ink);color:var(--bg);padding:16px 18px;display:none;gap:10px;z-index:9;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#toast.on{display:grid}#toast b{font-size:16px}#toast ul{margin:0;padding-left:18px;font-size:14px;opacity:.9}
+#toast .row{margin:0}#toast button{border-color:var(--bg);min-height:40px;padding:8px 14px}#toast button.ghost{color:var(--bg)}
+</style>
+<section class="wrap report" id="report"></section>
+<div id="toast" role="alert"></div>
+<section class="wrap ledger" id="ledger"></section>
+</div>
+
+<style>
+/* THEME: bright and friendly. Swan gold for the brand, a clear blue for actions, one colour per step, soft status tints */
+:root{--bg:light-dark(#f5f7fb,#0f1320);--card:light-dark(#ffffff,#171c2c);--ink:light-dark(#1d2433,#e8ecf5);--mute:light-dark(#5f6b80,#a3adc2);--line:light-dark(#e4e8f0,#2a3146);--soft:light-dark(#f8faff,#1c2235);
+--gold:#f2b230;--blue:light-dark(#2563eb,#6d9bff);--pass:light-dark(#15803d,#4ade80);--info:light-dark(#0369a1,#5cc4f5);--warn:light-dark(#dc2626,#ff7b7b);--na:light-dark(#b45309,#f6b54a);
+--passBg:light-dark(#dcfce7,#12321f);--infoBg:light-dark(#e0f2fe,#0f2b3d);--warnBg:light-dark(#fee2e2,#3a1717);--naBg:light-dark(#fef3c7,#3a2a0e);--r:16px;--sh:0 1px 2px rgba(16,24,40,.05),0 6px 20px rgba(16,24,40,.06)}
+body{font:17px/1.65 "Noto Sans Thai",system-ui,sans-serif;background:var(--bg)}
+h1,h2,h3,.brand,button,.btn,.vt,.opt b{font-family:"Prompt","Noto Sans Thai",sans-serif}
+.cap{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--mute)}
+header{background:linear-gradient(100deg,#f2b230,#f7c95d 55%,#ffe39a);border:0}
+header .brand{color:#3d2a00;letter-spacing:.04em;text-transform:none;font-size:18px;font-weight:700}
+header .cap,#ctx{color:#4a3500;font-weight:500}.switch{color:#3d2a00!important;font-weight:600}
+h1{font-weight:600;color:var(--ink);font-size:clamp(28px,4.2vw,40px)}
+.lead{font-size:17px}
+button,.btn{border-radius:12px;text-transform:none;letter-spacing:0;font-size:16px;font-weight:600;background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--blue) 30%,transparent)}
+button.ghost{background:var(--card);color:var(--blue);box-shadow:none;border-color:color-mix(in srgb,var(--blue) 40%,transparent)}
+button:disabled{opacity:.45;box-shadow:none}
+.card{background:var(--card);border:0;border-radius:var(--r);box-shadow:var(--sh)}
+.card h2{display:flex;align-items:center;gap:10px;font-size:18px;color:var(--ink);font-weight:600}
+.card h2::before{content:"";width:10px;height:28px;border-radius:6px;background:var(--c,var(--blue))}
+.grid>div>.card:nth-of-type(1){--c:#2563eb}.grid>div>.card:nth-of-type(2){--c:#7c3aed}.grid>div>.card:nth-of-type(3){--c:#0d9488}.grid>div>.card:nth-of-type(4){--c:#FE7E00}.grid>div>.card:nth-of-type(5){--c:#db2777}
+input,select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft);font-size:17px}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent)}
+input[readonly]{background:color-mix(in srgb,var(--gold) 14%,var(--card));border-color:transparent;font-weight:600}
+label{font-size:14px;font-weight:500}
+.drop{border:2px dashed color-mix(in srgb,var(--c,var(--blue)) 45%,transparent);border-radius:14px;background:color-mix(in srgb,var(--c,var(--blue)) 6%,var(--card));padding:26px 18px}
+.drop b{font-size:17px;color:var(--ink)}.drop.on{background:color-mix(in srgb,var(--c,var(--blue)) 14%,var(--card))}
+.chip{border-radius:999px;border:1px solid var(--line);background:var(--soft);padding:6px 12px;font-size:13.5px}
+.chip.ok{background:var(--passBg);color:var(--pass);border-color:transparent;font-weight:600}.chip.ok::before{color:var(--pass)}
+.ph{border-radius:12px;overflow:hidden;background:var(--card);border:2px solid var(--line)}
+.verdict{border:0;border-radius:var(--r);background:var(--card);box-shadow:var(--sh);overflow:hidden}
+.vt{font-weight:600;padding:14px 16px;border-radius:12px;margin:10px 0 16px;font-size:clamp(22px,2.8vw,28px)}
+.vt.warn{background:var(--warnBg)}.vt.pass{background:var(--passBg)}.vt.na{background:var(--naBg)}
+.tally{border:0;gap:8px}.tally div{border:0;border-radius:12px;padding:12px 4px}
+.tally div:nth-child(1){background:var(--warnBg)}.tally div:nth-child(2){background:var(--naBg)}.tally div:nth-child(3){background:var(--infoBg)}.tally div:nth-child(4){background:var(--passBg)}
+.tally strong{font-weight:600;font-family:"Prompt",sans-serif}.tally span{font-size:13px;color:var(--ink)}
+.report .head,.set{border-top:0}
+.report{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:22px clamp(16px,2.4vw,28px)!important;margin-top:24px}
+.report h2{font-weight:600;font-size:clamp(20px,2.4vw,24px)}
+.report td b{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px}
+.report td.l-warn b{background:var(--warnBg)}.report td.l-na b{background:var(--naBg)}
+.ledger{display:grid;gap:16px}
+.set{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:4px 20px 8px;margin:0}
+.set h3{font-size:17px;color:var(--ink)}.set h3 small{font-size:13.5px;font-weight:600}
+.it{border-top:1px solid var(--line)}
+.it .pill{display:inline-block;align-self:start;text-align:center;border-radius:999px;padding:3px 8px;font-size:12.5px;letter-spacing:0;text-transform:none;font-weight:600}
+.it .pill.l-pass{background:var(--passBg)}.it .pill.l-warn{background:var(--warnBg)}.it .pill.l-na{background:var(--naBg)}.it .pill.l-info{background:var(--infoBg)}
+.it .t{font-weight:600}.it .d{color:var(--mute);font-size:14.5px}
+.opt{border-radius:16px;background:var(--card);box-shadow:var(--sh);border:2px solid transparent;min-height:96px;padding:18px 20px;grid-template-columns:44px minmax(0,1fr);column-gap:14px;align-items:center}
+.opt>*:not(svg){grid-column:2}.opt svg{grid-row:1/span 3;width:44px;height:44px}
+.opt b{font-size:19px;font-weight:600}
+.opt[aria-pressed=true]{background:color-mix(in srgb,var(--oc,var(--blue)) 12%,var(--card));color:var(--ink);border-color:var(--oc,var(--blue))}
+.opt[aria-pressed=true] span{color:var(--mute);opacity:1}
+.opt .sug{display:inline-block;width:max-content;font-size:12px;letter-spacing:0;text-transform:none;background:var(--infoBg);color:var(--info);padding:1px 8px;border-radius:999px}
+#go{border-radius:14px;min-height:52px;font-size:18px}
+#toast{border-radius:16px;background:#1d2433;color:#fff;border-left:6px solid #ef4444}
+#toast button{background:#fff;color:#1d2433;border-color:#fff;box-shadow:none}#toast button.ghost{background:transparent;color:#fff}
+.it{grid-template-columns:96px 52px minmax(0,1fr)}
+@media(max-width:520px){.it{grid-template-columns:90px minmax(0,1fr)}}
+@media(max-width:600px){.report thead{display:none}.report tr{display:grid;gap:2px;padding:12px 0;border-bottom:1px solid var(--line)}.report td{border:0;padding:0}.report td:nth-child(3){font-weight:600}.report td:nth-child(4){color:var(--mute);font-size:14px}}
+</style>
+<style>
+/* LÜX: warm canvas, near-black ink, orange as the one brand accent; Bai Jamjuree for headings, IBM Plex Sans Thai for text */
+:root{--orange:#FE7E00;--orange2:#FF9700;--amber:#FBA51A;--oink:light-dark(#A84F00,#FFB25C);--otint:light-dark(#FFF1E0,#3A2410);
+--bg:light-dark(#FAF9F7,#171412);--card:light-dark(#FFFFFF,#221E1B);--ink:light-dark(#1F1A17,#F3EEE9);--mute:light-dark(#6E6862,#A79F98);--line:light-dark(#ECE8E3,#3A3430);--soft:light-dark(#FAF9F7,#1C1916);
+--gold:var(--orange);--blue:var(--orange);
+--pass:light-dark(#1E7B3C,#5CC788);--passBg:light-dark(#E7F5EC,#12301D);--warn:light-dark(#B42318,#FF8A80);--warnBg:light-dark(#FEF3F2,#3A1715);
+--info:light-dark(#2F5D80,#8CB8DA);--infoBg:light-dark(#E8EFF6,#162636);--na:var(--oink);--naBg:light-dark(#FFF4DE,#36280F);
+--sh:0 1px 2px rgba(31,26,23,.05),0 6px 20px rgba(31,26,23,.06)}
+body{font-family:"IBM Plex Sans Thai",system-ui,sans-serif;background:var(--bg)}
+h1,h2,h3,.brand,button,.btn,.vt,.opt b,.tally strong,.kpi strong{font-family:"Bai Jamjuree","IBM Plex Sans Thai",sans-serif}
+header{background:#1F1A17;border-bottom:4px solid var(--orange)}
+header .brand{color:#fff;letter-spacing:.06em}
+
+header .cap,#ctx{color:#D9D2CB}.switch{color:var(--orange2)!important}
+.mlink{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.16)}
+.mlink:hover{background:var(--orange);color:#1F1A17;border-color:var(--orange)}
+button,.btn{background:var(--orange);border-color:var(--orange);color:#1F1A17;box-shadow:0 4px 14px rgba(254,126,0,.25)}
+button:hover:not(:disabled){background:var(--orange2);border-color:var(--orange2)}
+button.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+button.ghost:hover:not(:disabled){background:var(--otint);border-color:var(--orange)}
+.back,a{color:var(--oink)}.mlink{color:#fff}
+.mtabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-visible,.opt:focus-visible{outline-color:var(--orange)}
+input[readonly]{background:var(--otint)}
+.grid>div>.card:nth-of-type(1){--c:#FE7E00}.grid>div>.card:nth-of-type(2){--c:#FF9700}.grid>div>.card:nth-of-type(3){--c:#FBA51A}.grid>div>.card:nth-of-type(4){--c:#2F5D80}.grid>div>.card:nth-of-type(5){--c:#A84F00}
+.opt:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+details.why{grid-column:1/-1;margin-top:4px;font-size:14px}details.why summary{cursor:pointer;color:var(--oink);font-weight:600}ol.why,details.why ol{margin:4px 0 0;padding-left:20px;font-size:14px;color:var(--ink)}
+.opt .sug{background:var(--otint);color:var(--oink)}
+#toast{background:#1F1A17;border-left-color:var(--orange)}#toast button{color:#1F1A17}
+select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft);font-size:17px;color:var(--ink);font-family:inherit}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="js/parse.js"></script>
+<script src="js/checks.js"></script>
+<script src="js/core.js"></script>
+<script src="js/dash.js"></script>
+<script src="js/users.js"></script>
+<script>
+window.startClose = function () {
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NAMES = { cashier: 'Cashier Drop', daily: 'Daily Income', trial: 'Trial Balance', posting: 'Hotel Posting Journal', inhouse: 'Guest In House', folio: 'Folio Balance', departure: 'Expected Departure', arrival: 'Expected Arrival', maid: 'Maid Makeup Room Report', cityledger: 'City Ledger', transfer: 'Room Transfer (ถ้ามีการย้ายห้อง)' };
+// files each shift uploads; a shift not listed uses every report
+const REQ = { Morning: ['cashier', 'posting', 'arrival'], Afternoon: ['cashier', 'posting', 'maid'], Night: ['cashier', 'posting', 'daily', 'inhouse', 'cityledger', 'departure', 'transfer'] };
+const OPTIONAL = ['transfer'];
+const SET_OF = { cashier: 'A', daily: 'B', trial: 'B', mgmt: 'B', posting: 'C', folio: 'C', inhouse: 'D', departure: 'D', arrival: 'D', maid: 'D', cityledger: 'B', transfer: 'D' };
+const need = () => REQ[$('shift').value] || Object.keys(NAMES);
+const SETS = { A: 'เงินสด', B: 'รายงานระบบเทียบกันเอง', C: 'เอกสารจริงเทียบรายงาน', D: 'ห้องพักและแม่บ้าน', E: 'กุญแจ' };
+const LV = { warn: 'ต้องแก้', na: 'ตรวจไม่ได้', info: 'ข้อมูล', pass: 'ผ่าน' };
+const S = { reports: {}, photos: [], form: {} };
+const X = { otherDrops: [], storedDep: null, db: FO.db, loadedFor: '' };
+let sample = null, dl = null, last = [];
+
+// ---- start screen: branch + shift first ----
+const BRANCHES = FO.BRANCHES.map(b => Object.assign({}, b, { off: b.off || !FO.sites.includes(b.id) }));
+const SHIFTS = [{ id: 'Morning', name: 'กะเช้า', note: '06.00–15.00 · ส่ง 3 ไฟล์' }, { id: 'Afternoon', name: 'กะบ่าย', note: '14.00–23.00 · ส่ง 3 ไฟล์' }, { id: 'Night', name: 'กะดึก', note: '22.00–07.00 · ส่ง 6 ไฟล์ + Room Transfer ถ้ามี' }];
+const G = { branch: null, shift: null };
+const suggested = (() => { const h = new Date().getHours(); return h >= 5 && h < 13 ? 'Night' : h >= 13 && h < 21 ? 'Morning' : 'Afternoon'; })();
+let mem = {}; try { mem = JSON.parse(localStorage.getItem('fo-names') || '{}'); } catch (e) {}
+$('closer').value = FO.me.name; $('staffList').innerHTML = FO.users.filter(u => u.id !== FO.me.id && ['fo', 'fo_head'].includes(u.role)).map(u => `<option value="${esc(u.name)}">`).join('');
+G.branch = BRANCHES.some(b => b.id === mem.branch && !b.off) ? mem.branch : (BRANCHES.find(b => !b.off) || {}).id || null;
+function gate() {
+  $('branchOpts').innerHTML = BRANCHES.map((b, i) => `<button class="opt" style="--oc:var(--orange)" data-b="${b.id}" aria-pressed="${G.branch === b.id}"${b.off ? ' disabled' : ''}><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#FFF1E0"/><path d="M13 31V17l9-6 9 6v14z" fill="#FE7E00"/><path d="M19 31v-7h6v7" fill="#FFF4DE"/><text x="22" y="21" text-anchor="middle" font-size="7" font-weight="700" fill="#1F1A17">${i + 1}</text></svg><b>${esc(b.name)}</b><span>${esc(b.note)}${b.off ? (FO.BRANCHES.find(x => x.id === b.id).off ? ' · ยังไม่เปิดใช้' : ' · ไม่มีสิทธิ์') : ''}</span></button>`).join('');
+  const ICON = {
+    Morning: '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#FFF4DE"/><circle cx="22" cy="22" r="8" fill="#FBA51A"/><g stroke="#FBA51A" stroke-width="2.5" stroke-linecap="round"><path d="M22 7v4M22 33v4M7 22h4M33 22h4M11.5 11.5l2.8 2.8M29.7 29.7l2.8 2.8M11.5 32.5l2.8-2.8M29.7 14.3l2.8-2.8"/></g></svg>',
+    Afternoon: '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#FFF1E0"/><path d="M10 27a12 12 0 0 1 24 0z" fill="#FF9700"/><path d="M8 31h28" stroke="#FE7E00" stroke-width="2.5" stroke-linecap="round"/></svg>',
+    Night: '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#E8EFF6"/><path d="M27 12a11 11 0 1 0 5 17 9 9 0 0 1-5-17z" fill="#2F5D80"/><circle cx="31" cy="14" r="1.6" fill="#2F5D80"/></svg>' };
+  const OC = { Morning: '#FBA51A', Afternoon: '#FE7E00', Night: '#2F5D80' };
+  $('shiftOpts').innerHTML = SHIFTS.map(s => `<button class="opt" style="--oc:${OC[s.id]}" data-s="${s.id}" aria-pressed="${G.shift === s.id}">${ICON[s.id]}${s.id === suggested ? '<span class="sug">ช่วงเวลานี้</span>' : ''}<b>${esc(s.name)}</b><span>${esc(s.note)}</span></button>`).join('');
+  $('go').disabled = !(G.branch && G.shift);
+}
+$('gate').addEventListener('click', e => { const b = e.target.closest('[data-b]'), s = e.target.closest('[data-s]'); if (b && !b.disabled) G.branch = b.dataset.b; if (s) G.shift = s.dataset.s; if (b || s) gate(); });
+$('go').addEventListener('click', () => {
+  const br = BRANCHES.find(b => b.id === G.branch), sh = SHIFTS.find(s => s.id === G.shift);
+  $('branch').value = br.id; $('shift').value = sh.id; $('shiftShow').value = `${br.name} · ${sh.name}`;
+  try { $('clPolicy').value = localStorage.getItem('fo-clpolicy-' + br.id) || 'accept'; } catch (e) {} $('clPolWrap').hidden = sh.id !== 'Night';
+  $('ctx').innerHTML = `${esc(br.name)} · ${esc(sh.name)}<button class="switch" id="change">เปลี่ยน</button>`;
+  document.body.classList.remove('gated'); window.scrollTo(0, 0); readForm(); X.loadedFor = ''; X.otherDrops = []; X.storedDep = null; $('saveMsg').textContent = ''; delete $('saveMsg').dataset.done; loadDraft(); update(); loadCarry();
+});
+$('ctx').addEventListener('click', e => {
+  if (e.target.id !== 'change') return;
+  try { localStorage.removeItem(draftKey()); } catch (e) {}
+  S.reports = {}; for (const p of S.photos) URL.revokeObjectURL(p.url); S.photos = []; $('carry').textContent = ''; $('reason').value = '';
+  for (const id of ['hotelDate', 'receiver', 'cash', 'keys']) $(id).value = ''; $('closer').value = FO.me.name; $('single').checked = false; $('pdfMsg').textContent = '';
+  $('ctx').textContent = ''; G.shift = null; gate(); document.body.classList.add('gated');
+});
+document.body.classList.add('gated'); gate();
+
+function readForm() {
+  const f = {}; for (const id of ['hotelDate', 'shift', 'branch', 'closer', 'receiver', 'cash', 'keys']) f[id] = $(id).value.trim();
+  f.otherDrops = X.otherDrops; f.storedDep = X.storedDep; f.clPolicy = $('clPolicy').value;
+  try { localStorage.setItem('fo-clpolicy-' + f.branch, f.clPolicy); } catch (e) {}
+  f.single = $('single').checked; f.cash = f.cash.replace(/,/g, ''); S.form = f;
+  try { localStorage.setItem('fo-names', JSON.stringify({ closer: f.closer, branch: f.branch })); } catch (e) {}
+}
+
+// ---- PDF reading ----
+async function pdfLines(buf) {
+  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true }).promise;
+  const out = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const tc = await (await doc.getPage(p)).getTextContent(); const rows = [];
+    for (const it of tc.items) { if (!it.str) continue; const x = it.transform[4], y = it.transform[5];
+      let r = rows.find(r => Math.abs(r.y - y) < 2.5); if (!r) { r = { y, items: [] }; rows.push(r); } r.items.push({ x, w: it.width, s: it.str }); }
+    rows.sort((a, b) => b.y - a.y);
+    for (const r of rows) { r.items.sort((a, b) => a.x - b.x); let s = '', end = null;
+      for (const it of r.items) { if (end !== null) { const g = it.x - end; s += g > 4 ? '  ' : g > 1 ? ' ' : ''; } s += it.s; end = it.x + it.w; } out.push(s); }
+  }
+  return out;
+}
+async function addPdfs(files) {
+  const msg = []; $('pdfMsg').textContent = 'กำลังอ่านไฟล์…';
+  for (const f of files) {
+    try {
+      const lines = await pdfLines(await f.arrayBuffer()); const rep = parseReport(lines);
+      if (!rep) { msg.push(`${f.name}: ไม่รู้จักประเภทรายงาน`); continue; }
+      if (!need().includes(rep.type)) { msg.push(`${f.name}: ${NAMES[rep.type] || rep.type} ไม่ใช้ในกะนี้`); continue; }
+      rep.file = f.name; rep.head = lines.slice(0, 8).join(' '); const list = S.reports[rep.type] = S.reports[rep.type] || [];
+      const key = r => rep.type === 'cashier' ? r.audit || r.shift + r.date : 'one';
+      const i = list.findIndex(r => key(r) === key(rep)); if (i >= 0) list[i] = rep; else list.push(rep);
+      if (!$('hotelDate').value && rep.date && ['trial', 'daily', 'inhouse', 'cashier'].includes(rep.type)) $('hotelDate').value = rep.date;
+    } catch (e) { msg.push(`${f.name}: อ่านไม่ได้`); }
+  }
+  $('pdfMsg').textContent = msg.join(' · '); update(true);
+}
+function chips() {
+  $('chips').innerHTML = need().map(k => [k, NAMES[k]]).map(([k, n]) => { const l = S.reports[k] || [];
+    const extra = k === 'cashier' && l.length ? ' ' + l.map(r => ({ Morning: 'เช้า', Afternoon: 'บ่าย', Night: 'ดึก' }[r.shift] || '') + ' ' + (r.date || '').slice(0, 5)).join(', ') : l[0]?.date ? ' ' + l[0].date.slice(0, 5) : '';
+    return `<span class="chip ${l.length ? 'ok' : ''}">${esc(n + extra)}</span>`; }).join('');
+}
+
+// ---- photos ----
+const KIND = { settlement: 'ใบ Settlement EDC', cashier_drop: 'ใบส่งเงินเข้าเซฟ', transfer_slip: 'สลิปโอน / QR', card_slip: 'สลิปบัตร', receipt: 'ใบเสร็จ / ใบกำกับภาษี', registration_card: 'ร.ร.3', other: 'ไม่ใช่เอกสารที่ตรวจ' };
+async function shrink(file) {
+  const bmp = await createImageBitmap(file); const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+}
+async function addImages(files, want) {
+  for (const f of files) { try { const blob = await shrink(f); S.photos.push({ id: Math.random().toString(36).slice(2), name: f.name, want, blob, url: URL.createObjectURL(blob), state: 'รออ่าน' }); } catch (e) {} }
+  update();
+}
+function photos() {
+  for (const [box, want] of [['phSlip', 'slip'], ['phReceipt', 'receipt'], ['phCard', 'registration_card'], ['phEdc', 'settlement']])
+    $(box).innerHTML = S.photos.filter(p => p.want === want).map(p => {
+      const mine = p.data ? last.filter(r => r.pid === p.id) : [], w = mine.filter(r => r.level === 'warn' || r.level === 'na');
+      const cls = !p.data ? '' : w.length ? 'bad' : 'good';
+      const res = !p.data ? '' : w.length ? `<span class="res">✗ ไม่ตรง ${w.length} จุด</span><ul>${w.map(r => `<li>${esc(r.title.replace(/^[^:]*:\s*/, ''))}</li>`).join('')}</ul>` : `<span class="res">✓ ตรงทุกจุด</span>`;
+      return `<div class="ph ${cls}"><img src="${esc(p.url)}" alt=""><div><strong>${esc(p.name)}</strong><em>${esc(p.state)}</em>${res}</div><button class="ghost" data-del="${esc(p.id)}">ลบ</button></div>`; }).join('');
+  $('aiBtn').disabled = !sample || !S.photos.some(p => !p.data);
+}
+const WANT = { slip: 'สลิปโอนเงินหรือสลิป QR (kind = transfer_slip)', receipt: 'ใบเสร็จรับเงิน / ใบกำกับภาษี (kind = receipt)', registration_card: 'บัตรทะเบียนผู้พัก ร.ร.3 (kind = registration_card)', settlement: 'ใบสรุปยอด Settlement จากเครื่อง EDC / เครื่องรูดบัตร (kind = settlement)' };
+const PROMPT = `คุณอ่านเอกสารของ Front Office โรงแรม Luck Swan จากรูปถ่าย 1 รูป ตอบเป็น JSON อย่างเดียว ไม่มีข้อความอื่น
+สลิปอาจมาจากธนาคารหรือแอปใดก็ได้ (KBank, SCB, กรุงไทย, กรุงเทพ, ttb, กรุงศรี, ออมสิน, TrueMoney, PromptPay) ภาษาไทยหรืออังกฤษ ให้หาค่าตามความหมาย ไม่ใช่ตามตำแหน่ง: amount = ยอดที่โอน (ไม่ใช่ค่าธรรมเนียม) receiver_name = ชื่อบัญชีปลายทาง/ผู้รับ receiver_account = เลขบัญชีผู้รับตามที่เห็น (ส่วนที่ปิดเป็น X ให้คงไว้) reference = รหัสอ้างอิง/เลขที่รายการ
+ปีในเอกสาร: "69" หรือ 2569 = ค.ศ. 2026 ให้ตอบวันที่เป็น dd/mm/yyyy แบบ ค.ศ. เวลาเป็น HH:MM แบบ 24 ชั่วโมง ตัวเลขเงินเป็น number
+ถ้าอ่านค่าไหนไม่ชัด ให้ใส่ null ห้ามเดา ห้ามคัดลอกเลขบัตรประชาชน เลขพาสปอร์ต หรือเลขบัตรเครดิตเต็มลงในคำตอบ
+รูปแบบ:
+{"kind":"cashier_drop|transfer_slip|card_slip|receipt|registration_card|settlement|other","readable":true,
+"cashier_drop":{"audit_no":"AUT...","shift":"Morning|Afternoon|Night","report_date":"dd/mm/yyyy","net_cash_drop":0,"total_cash_count":0,"over_short":0,"cash_count":[{"note":1000,"qty":1}],"signed":{"cashier":true,"witness_drop":true,"finance":false,"witness_count":false},"banknotes_in_photo":{"all_visible":true,"notes":[{"note":1000,"qty":1}]}},
+"slip":{"amount":0,"date":"dd/mm/yyyy","time":"HH:MM","payer_name":"","receiver_name":"","receiver_account":"","reference":"","card_last4":null},
+"receipt":{"number":"","date":"dd/mm/yyyy","room":"","customer_name":"","payment_method":"","lines":[{"qty":1,"unit_price":0,"amount":0}],"before_vat":0,"vat":0,"total":0},
+"settlement":{"merchant":"","host":"","batch":"","date":"dd/mm/yyyy","time":"HH:MM","groups":[{"name":"KPLUS","sales_count":0,"sales_amount":0,"void_count":0,"void_amount":0,"total":0}],"grand_count":0,"grand_total":0,"successful":true},
+"registration_card":{"room":"","arrival_date":"dd/mm/yyyy","arrival_time":"HH:MM","room_type":"","room_rate":0,"has_guest_name":true,"has_id_or_passport":true,"has_nationality":true,"payment_method_ticked":true,"guest_signed":true}}
+ใส่เฉพาะส่วนที่ตรงกับ kind
+- cashier_drop: signed = มีลายมือชื่อในกล่องนั้นจริง ตัวเลขที่เขียนไว้ไม่นับเป็นลายเซ็น; banknotes_in_photo = ธนบัตรจริงที่วางอยู่ในรูป ถ้าซ้อนกัน อยู่ในถุง หรือมองไม่ครบทุกใบ ให้ all_visible=false
+- settlement: merchant = ชื่อร้านบรรทัดบน; groups = ทุกหัวข้อระหว่างเส้นคั่น เช่น KPLUS, PROMPTPAY, VISA, MASTERCARD (ไม่รวม GRAND TOTAL); grand_total = TOTAL ใต้ GRAND TOTAL; ปีบนใบ Settlement เป็น ค.ศ. 2 หลัก เช่น 01/12/26 = 01/12/2026; successful = มีคำว่า SETTLEMENT SUCCESSFUL
+- registration_card: has_ ทุกช่อง = มีการกรอกหรือไม่ (ไม่ต้องส่งค่าจริง)`;
+async function readPhotos() {
+  $('aiBtn').disabled = true;
+  for (const p of S.photos.filter(p => !p.data)) {
+    p.state = 'กำลังอ่าน…'; photos();
+    try {
+      const v = await sample.json(PROMPT + `\nรูปนี้ควรเป็น: ${WANT[p.want]} ถ้าไม่ใช่ ให้ตอบ kind = "other"`, { images: [p.blob], modelTier: 'default' });
+      if (!v || !v.kind) throw new Error('empty');
+      if (v.kind === 'other' || (p.want === 'slip' ? !/slip/.test(v.kind) : v.kind !== p.want)) { p.data = { kind: 'other', unreadable: true, wrong: true }; p.state = 'ไม่ใช่เอกสารของช่องนี้'; update(); continue; }
+      p.data = v; p.state = v.readable === false ? 'อ่านไม่ชัด ถ่ายใหม่' : 'อ่านแล้ว';
+      if (v.readable === false) p.data = { kind: v.kind, unreadable: true };
+    } catch (e) {
+      p.state = e && e.code === 'rate_limited' ? 'ระบบไม่ว่าง ลองใหม่อีกครั้ง' : e && e.code === 'not_granted' ? 'ยังไม่ได้อนุญาตให้ AI อ่าน' : 'อ่านไม่ได้';
+      if (e && (e.code === 'rate_limited' || e.code === 'not_granted')) break;
+    }
+    update();
+  }
+  update(true);
+}
+
+// ---- results ----
+let prevWarn = new Set();
+const WANT_TH = { slip: 'สลิป', receipt: 'ใบกำกับภาษี', registration_card: 'ใบลงทะเบียนการเข้าพัก (ร.ร.3)', settlement: 'ใบ Settlement EDC' };
+const docOf = r => { const p = r.pid && S.photos.find(x => x.id === r.pid); return p ? `${WANT_TH[p.want] || 'รูป'} · ${p.name}` : SETS[r.set]; };
+function render(notify) {
+  readForm();
+  const res = runChecks({ reports: S.reports, photos: S.photos.filter(p => p.data && !p.data.unreadable), form: S.form });
+  const req = need();
+  for (let k = res.length - 1; k >= 0; k--) if (res[k].level === 'na' && res[k].id === 'E1' && !req.includes('inhouse')) res.splice(k, 1);
+  for (const t of req) if (!OPTIONAL.includes(t) && !(S.reports[t] || []).length) res.push({ set: SET_OF[t] || 'B', id: 'F', level: 'na', title: `ยังไม่ได้ส่ง ${NAMES[t]}`, detail: 'ไฟล์ที่กะนี้ต้องส่ง' });
+  const br = BRANCHES.find(b => b.id === S.form.branch);
+  if (br && br.match) for (const [t, l] of Object.entries(S.reports)) for (const r of l) if (r.head && !br.match.test(r.head)) res.push({ set: 'B', id: 'B0', level: 'warn', title: `ไฟล์ ${NAMES[t] || t} ไม่ใช่ของ${br.name}`, detail: `${r.file} · ส่งไฟล์ของสาขาที่เลือก` });
+  for (const p of S.photos.filter(p => p.data?.unreadable)) res.push({ pid: p.id, set: 'C', id: 'IMG', level: 'na', title: p.data.wrong ? `รูป ${p.name} ไม่ใช่เอกสารของช่องนี้` : `รูป ${p.name} อ่านไม่ชัด`, detail: p.data.wrong ? 'ลบแล้วอัปโหลดในช่องที่ถูกต้อง' : 'ถ่ายใหม่ให้เห็นทั้งใบ ไม่เบลอ ไม่มีเงา' });
+  last = res;
+  const n = l => res.filter(r => r.level === l).length;
+  $('nWarn').textContent = n('warn'); $('nNa').textContent = n('na'); $('nInfo').textContent = n('info'); $('nPass').textContent = n('pass');
+  const vt = $('vt');
+  if (!res.length || !Object.keys(S.reports).length) { vt.className = 'vt na'; vt.textContent = 'ยังไม่มีข้อมูล'; }
+  else if (n('warn')) { vt.className = 'vt warn'; vt.textContent = `ยังปิดเวรไม่ได้ · ต้องแก้ ${n('warn')} ข้อ`; }
+  else if (n('na')) { vt.className = 'vt na'; vt.textContent = `ข้อมูลยังไม่ครบ ${n('na')} ข้อ`; }
+  else { vt.className = 'vt pass'; vt.textContent = 'ปิดเวรได้'; }
+  const order = { warn: 0, na: 1, info: 2, pass: 3 };
+  $('ledger').innerHTML = Object.entries(SETS).filter(([k]) => k === 'C' || res.some(r => r.set === k) || req.some(t => SET_OF[t] === k)).map(([k, name]) => {
+    const it = res.filter(r => r.set === k).sort((a, b) => order[a.level] - order[b.level]);
+    const bad = it.filter(r => r.level === 'warn').length;
+    return `<div class="set" id="set-${k}"><h3 class="cap"><span>${k} · ${esc(name)}</span><small>${it.length ? (bad ? `ต้องแก้ ${bad}` : 'ไม่มีข้อที่ต้องแก้') : ''}</small></h3>${it.length ? it.map(r => `<div class="it"><span class="pill l-${r.level}">${LV[r.level]}</span><span class="id">${esc(r.id)}</span><span class="t">${esc(r.title)}</span><span class="d">${esc(r.detail)}</span>${cz(r)}</div>`).join('') : '<div class="empty">ยังไม่มีไฟล์สำหรับชุดนี้</div>'}</div>`;
+  }).join('');
+  const bad = res.filter(r => r.level === 'warn' || r.level === 'na').sort((a, b) => order[a.level] - order[b.level]);
+  $('report').innerHTML = !Object.keys(S.reports).length && !S.photos.length ? '' : `<div class="head"><div><span class="cap">รายงาน</span><h2>จุดที่ไม่ตรง ${bad.filter(r => r.level === 'warn').length} จุด · ตรวจไม่ได้ ${bad.filter(r => r.level === 'na').length} จุด</h2></div><div class="row" style="margin:0">${dl ? '<button id="dlBtn">ดาวน์โหลดรายงาน</button>' : ''}</div></div>` +
+    (bad.length ? `<table class="stack"><thead><tr><th>ผล</th><th>เอกสาร</th><th>ส่วนที่ไม่ตรง</th><th>รายละเอียด</th><th>สาเหตุที่เป็นไปได้</th></tr></thead><tbody>${bad.map(r => `<tr><td class="l-${r.level}"><b>${LV[r.level]}</b></td><td>${esc(docOf(r))}</td><td>${esc(r.title)}</td><td>${esc(r.detail)}</td><td>${r.causes ? `<ol class="why">${r.causes.map(c => `<li>${esc(c)}</li>`).join('')}</ol>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="ok-msg">ทุกจุดที่ตรวจตรงกัน</p>');
+  const keys = new Set(res.filter(r => r.level === 'warn').map(r => r.id + '|' + r.title + '|' + r.detail));
+  const fresh = res.filter(r => r.level === 'warn' && !prevWarn.has(r.id + '|' + r.title + '|' + r.detail));
+  prevWarn = keys;
+  if (notify && fresh.length) toast(fresh);
+}
+function toast(items) {
+  const t = $('toast');
+  t.innerHTML = `<b>พบ ${items.length} จุดที่ไม่ตรง</b><ul>${items.slice(0, 3).map(r => `<li>${esc(docOf(r))}: ${esc(r.title)}</li>`).join('')}${items.length > 3 ? `<li>และอีก ${items.length - 3} จุด</li>` : ''}</ul><div class="row"><button id="toGo">ดูรายงาน</button><button class="ghost" id="toClose">ปิด</button></div>`;
+  t.classList.add('on');
+}
+$('toast').addEventListener('click', e => { if (e.target.id === 'toGo') $('report').scrollIntoView({ behavior: 'smooth' }); if (e.target.id === 'toGo' || e.target.id === 'toClose') $('toast').classList.remove('on'); });
+if (/[?&]e2e=1\b/.test(location.search)) { window.__S = S; window.__u = n => update(n); } // test hook for automated checks
+function update(notify) { chips(); render(notify); photos(); saveState(); saveDraft(); loadShared(); }
+
+function cz(r) { return r.causes && r.level === 'warn' ? `<details class="why"><summary>สาเหตุที่เป็นไปได้ ${r.causes.length} ข้อ</summary><ol>${r.causes.map(c => `<li>${esc(c)}</li>`).join('')}</ol></details>` : ''; }
+function summary() {
+  const f = S.form, sh = { Morning: 'เช้า', Afternoon: 'บ่าย', Night: 'ดึก' }[f.shift];
+  const lines = [`ปิดเวร ${(BRANCHES.find(b => b.id === f.branch) || {}).name || ''} กะ${sh} ${f.hotelDate || ''}`, `ปิดโดย ${f.closer || '-'} · รับโดย ${f.receiver || '-'}`, $('vt').textContent];
+  for (const l of ['warn', 'na']) for (const r of last.filter(r => r.level === l)) { lines.push(`${l === 'warn' ? '❌' : '❓'} ${docOf(r)} · ${r.title}: ${r.detail}`); if (r.causes) lines.push(`   อาจเป็นเพราะ: ${r.causes.slice(0, 3).join(' / ')}`); }
+  lines.push(`ผ่าน ${last.filter(r => r.level === 'pass').length} ข้อ · ข้อมูล ${last.filter(r => r.level === 'info').length} ข้อ`);
+  return lines.join('\n');
+}
+
+// ---- events ----
+function dropzone(zone, input, fn, accept) {
+  zone.addEventListener('click', () => input.click());
+  zone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+  input.addEventListener('change', () => { fn([...input.files]); input.value = ''; });
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('on'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('on'));
+  zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('on'); fn([...e.dataTransfer.files].filter(accept)); });
+}
+dropzone($('pdfDrop'), $('pdfIn'), addPdfs, f => /pdf/.test(f.type) || /\.pdf$/i.test(f.name));
+const isImg = f => /^image\//.test(f.type);
+dropzone($('dropSlip'), $('inSlip'), fs => addImages(fs, 'slip'), isImg);
+dropzone($('dropReceipt'), $('inReceipt'), fs => addImages(fs, 'receipt'), isImg);
+dropzone($('dropCard'), $('inCard'), fs => addImages(fs, 'registration_card'), isImg);
+dropzone($('dropEdc'), $('inEdc'), fs => addImages(fs, 'settlement'), isImg);
+$('f').addEventListener('input', () => { render(); saveState(); saveDraft(); loadShared(); });
+document.querySelector('#app').addEventListener('click', e => { const id = e.target.dataset.del; if (!id) return; const i = S.photos.findIndex(p => p.id === id); if (i >= 0) { URL.revokeObjectURL(S.photos[i].url); S.photos.splice(i, 1); update(); } });
+$('aiBtn').addEventListener('click', readPhotos);
+$('report').addEventListener('click', async e => {
+  if (e.target.id !== 'dlBtn' || !dl) return;
+  const f = S.form, br = (BRANCHES.find(b => b.id === f.branch) || {}).name || '', sh = { Morning: 'เช้า', Afternoon: 'บ่าย', Night: 'ดึก' }[f.shift] || '';
+  const now = new Date(), stamp = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const rows = l => last.filter(r => r.level === l).map(r => `<tr><td>${LV[r.level]}</td><td>${esc(docOf(r))}</td><td>${esc(r.id)}</td><td>${esc(r.title)}</td><td>${esc(r.detail)}</td><td>${(r.causes || []).map((c, i) => `${i + 1}. ${esc(c)}`).join('<br>')}</td></tr>`).join('');
+  const html = `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>รายงานปิดเวร</title><style>body{font:14px/1.5 sans-serif;margin:24px;color:#1a1a1a}h1{font-weight:400}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{font-size:12px;color:#777}</style></head><body><h1>รายงานปิดเวร ${esc(br)} กะ${esc(sh)} ${esc(f.hotelDate)}</h1><p>ปิดโดย ${esc(f.closer || '-')} · รับโดย ${esc(f.receiver || '-')} · ออกรายงาน ${stamp}</p><p><b>${esc($('vt').textContent)}</b></p><table><tr><th>ผล</th><th>เอกสาร</th><th>ข้อ</th><th>หัวข้อ</th><th>รายละเอียด</th><th>สาเหตุที่เป็นไปได้</th></tr>${rows('warn')}${rows('na')}${rows('info')}${rows('pass')}</table></body></html>`;
+  try { await dl.save({ filename: `รายงานปิดเวร_${br}_กะ${sh}_${(f.hotelDate || '').replace(/\//g, '-')}.html`, data: html }); } catch (err) {}
+});
+$('copyBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(summary()); $('copyMsg').textContent = 'คัดลอกแล้ว วางใน LINE ได้เลย'; } catch (e) { $('copyMsg').textContent = summary(); } });
+
+sample = FO.can('close') && FO.ai ? FO.sample : null; dl = FO.dl;
+render();
+$('aiMsg').textContent = sample ? '' : FO.can('close') ? 'ยังไม่ได้ตั้งค่า AI อ่านรูป (แจ้งผู้ดูแลระบบ) ส่วนไฟล์ PDF ตรวจได้ตามปกติ' : '';
+photos();
+
+// ---- storage: shift records, notes, cross-shift data (server API, by role) ----
+const SH_TH = { Morning: 'เช้า', Afternoon: 'บ่าย', Night: 'ดึก' };
+const dayKey = d => { const m = /^(\d\d)\/(\d\d)\/(\d{4})$/.exec(d || ''); return m ? m[3] + m[2] + m[1] : ''; };
+const dayFromKey = k => `${k.slice(6, 8)}/${k.slice(4, 6)}/${k.slice(0, 4)}`;
+const addDays = (k, n) => { const d = new Date(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8) + n); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+const todayKey = () => { const d = new Date(); if (d.getHours() < 5) d.setDate(d.getDate() - 1); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+const brName = id => (BRANCHES.find(b => b.id === id) || {}).name || id;
+const NO_DB = 'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง';
+async function dbq(fn) { if (!X.db) return null; try { return await fn(X.db); } catch (e) { return { error: e && e.code || 'error' }; } }
+async function loadShared() {
+  const f = S.form; const k = dayKey(f.hotelDate); const key = `${f.branch}|${k}|${f.shift}`;
+  if (!X.db || !f.branch || !k || X.loadedFor === key) return; X.loadedFor = key;
+  const snap = await dbq(db => db.collection('shifts').where('branch', '==', f.branch).where('day', 'in', [k, addDays(k, -1)]).get());
+  if (!snap || snap.error) return;
+  const docs = snap.docs.map(d => d.data());
+  X.otherDrops = docs.filter(d => d.day === k && d.shift !== f.shift && d.cashNet != null).map(d => ({ shift: d.shift, date: dayFromKey(d.day), net: d.cashNet }));
+  const dep = docs.find(d => d.depDate && d.depRooms && d.depDate === f.hotelDate);
+  X.storedDep = dep ? { date: dep.depDate, rooms: dep.depRooms } : null;
+  render();
+}
+async function loadCarry() {
+  const box = $('carry'); box.textContent = '';
+  const br = S.form.branch; if (!X.db || !br) return;
+  const snap = await dbq(db => db.collection('shifts').where('branch', '==', br).where('noteOpen', '==', true).limit(20).get());
+  if (!snap || snap.error || snap.empty) return;
+  const items = snap.docs.map(d => d.data());
+  box.innerHTML = `<div class="carry"><b>เรื่องค้างจากกะก่อน ${items.length} รอบเวร</b> ถามกะก่อนหน้าก่อนปิดเวรนี้<ul>${items.map(d => `<li>${esc(dayFromKey(d.day))} กะ${esc(SH_TH[d.shift] || d.shift)} · ${esc(d.closer || '-')}: ${esc(d.note && d.note.reason || '')}</li>`).join('')}</ul></div>`;
+}
+function saveState() {
+  const n = last.filter(r => r.level === 'warn').length + last.filter(r => r.level === 'na').length;
+  const ok = X.db && S.form.hotelDate && dayKey(S.form.hotelDate) && S.form.closer && Object.keys(S.reports).length;
+  $('reasonWrap').hidden = !n; $('saveBtn').disabled = !ok;
+  $('saveBtn').textContent = n ? 'บันทึกปิดแบบมีหมายเหตุ' : 'บันทึกปิดเวร';
+  if (!X.db) $('saveMsg').textContent = NO_DB;
+  else if (!ok && !$('saveMsg').dataset.done) $('saveMsg').textContent = 'กรอกวันที่ของโรงแรม ชื่อคนปิด และส่งไฟล์ก่อนบันทึก';
+}
+async function saveShift() {
+  const f = S.form, k = dayKey(f.hotelDate); const bad = last.filter(r => r.level === 'warn' || r.level === 'na');
+  const reason = $('reason').value.trim();
+  if (bad.length && !reason) { $('saveMsg').textContent = 'ใส่เหตุผลก่อนบันทึกปิดแบบมีหมายเหตุ'; return; }
+  const drop = (S.reports.cashier || []).find(d => d.shift === f.shift && d.date === f.hotelDate);
+  const dp = S.reports.departure && S.reports.departure[0];
+  const now = new Date().toISOString();
+  const doc = { branch: f.branch, day: k, shift: f.shift, closer: f.closer, receiver: f.receiver || '', single: !!f.single, closedAt: now,
+    status: bad.length ? 'note' : 'pass', counts: { warn: last.filter(r => r.level === 'warn').length, na: last.filter(r => r.level === 'na').length, info: last.filter(r => r.level === 'info').length, pass: last.filter(r => r.level === 'pass').length },
+    issues: bad.slice(0, 40).map(r => ({ id: r.id, set: r.set, level: r.level, title: r.title, detail: r.detail.slice(0, 300) })),
+    closerId: FO.me.id, fin: finSummary(), sets: Object.fromEntries(Object.keys(SETS).map(k => [k, { warn: last.filter(r => r.set === k && r.level === 'warn').length, pass: last.filter(r => r.set === k && r.level === 'pass').length }])),
+    cashNet: drop ? drop.net : null, keys: { counted: f.keys, total: '120' },
+    depDate: dp ? dp.date : null, depRooms: dp ? dp.rooms : null,
+    noteOpen: !!bad.length, note: bad.length ? { reason: reason.slice(0, 1000), due: addDays(k, 1), status: 'open', reviewer: '', result: '', closedAt: '' } : null };
+  $('saveBtn').disabled = true; $('saveMsg').textContent = 'กำลังบันทึก…';
+  let r = null; try { await FO.api('/api/shifts/' + `${f.branch}_${k}_${f.shift}`, { method: 'PUT', body: doc }); } catch (e) { r = { error: e.message }; }
+  if (r && r.error) { $('saveMsg').textContent = 'บันทึกไม่สำเร็จ: ' + r.error; $('saveBtn').disabled = false; return; }
+  $('saveMsg').dataset.done = '1';
+  $('saveMsg').textContent = bad.length ? `บันทึกแล้ว · ปิดแบบมีหมายเหตุ หัวหน้า FO ต้องตรวจภายใน ${dayFromKey(addDays(k, 1))}` : 'บันทึกแล้ว · ปิดเวรเรียบร้อย';
+  try { localStorage.removeItem(draftKey()); } catch (e) {}
+}
+// review page
+async function renderReview() {
+  const box = $('revBody');
+  if (!X.db) { box.innerHTML = `<p class="dbmsg">${esc(NO_DB)}</p>`; return; }
+  box.innerHTML = '<p class="note">กำลังโหลด…</p>';
+  const snap = await dbq(db => db.collection('shifts').where('noteOpen', '==', true).limit(100).get());
+  if (!snap || snap.error) { box.innerHTML = '<p class="dbmsg">โหลดข้อมูลไม่ได้ ลองเปิดใหม่อีกครั้ง</p>'; return; }
+  const tk = todayKey();
+  const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.day.localeCompare(b.day));
+  box.innerHTML = `<div class="panel"><h2>รอตรวจ ${list.length} รอบเวร</h2>${list.length ? '' : '<p class="note">ไม่มีเรื่องค้าง</p>'}
+    <p class="note">ตรวจในชื่อ ${esc(FO.me.name)}</p>
+    ${list.map(d => `<div class="nitem"><b>${esc(brName(d.branch))} · ${esc(dayFromKey(d.day))} กะ${esc(SH_TH[d.shift] || d.shift)}</b>
+      <span class="meta">ปิดโดย ${esc(d.closer || '-')} · ต้องตรวจภายใน ${esc(dayFromKey(d.note.due))}${d.note.due < tk ? ' · <span class="over">เลยกำหนด</span>' : ''}</span>
+      <span>เหตุผล: ${esc(d.note.reason)}</span>
+      <ul>${(d.issues || []).slice(0, 8).map(i => `<li>${esc(i.title)}: ${esc(i.detail)}</li>`).join('')}</ul>
+      ${FO.can('review') ? '' : '<!--'}<div class="acts"><button data-res="system_wrong" data-id="${esc(d.id)}">ของจริงถูก · ระบบตรวจผิด</button><button class="ghost" data-res="real_issue" data-id="${esc(d.id)}">ของจริงผิด · แก้แล้ว</button></div>${FO.can('review') ? '' : '-->'}</div>`).join('')}</div>`;
+}
+$('revBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-res]'); if (!b) return;
+  b.disabled = true;
+  let r = null; try { await FO.review(b.dataset.id, b.dataset.res); } catch (x) { r = { error: x.message }; }
+  if (r && r.error) { alertMsg(b, 'บันทึกไม่สำเร็จ'); b.disabled = false; return; }
+  renderReview();
+});
+function alertMsg(el, t) { const p = document.createElement('p'); p.className = 'note l-warn'; p.textContent = t; el.parentElement.after(p); setTimeout(() => p.remove(), 4000); }
+// GM summary
+async function renderSummary() {
+  const box = $('sumBody');
+  if (!X.db) { box.innerHTML = `<p class="dbmsg">${esc(NO_DB)}</p>`; return; }
+  box.innerHTML = '<p class="note">กำลังโหลด…</p>';
+  const tk = todayKey(), from = addDays(tk, -6);
+  const snap = await dbq(db => db.collection('shifts').where('day', '>=', from).limit(200).get());
+  if (!snap || snap.error) { box.innerHTML = '<p class="dbmsg">โหลดข้อมูลไม่ได้ ลองเปิดใหม่อีกครั้ง</p>'; return; }
+  const docs = snap.docs.map(d => d.data()); const by = {}; for (const d of docs) by[`${d.branch}_${d.day}_${d.shift}`] = d;
+  const days = Array.from({ length: 7 }, (_, i) => addDays(tk, -i));
+  const now = new Date(); const due = (day, sh) => { const end = new Date(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6, 8), sh === 'Morning' ? 15 : sh === 'Afternoon' ? 23 : 31); return now > end; };
+  const first = docs.reduce((m, d) => d.day < m ? d.day : m, tk);
+  let miss = 0, closed = 0, notes = 0;
+  const ACT = BRANCHES.filter(b => !b.off);
+  const rows = days.map(day => `<tr><td>${esc(dayFromKey(day))}</td>${ACT.map(b => ['Morning', 'Afternoon', 'Night'].map(sh => { const d = by[`${b.id}_${day}_${sh}`];
+      if (d) { closed++; if (d.status === 'note') notes++; return d.status === 'pass' ? '<td class="c-pass">ปิดแล้ว</td>' : `<td class="c-note">${d.noteOpen ? 'หมายเหตุ' : 'ตรวจแล้ว'}</td>`; }
+      if (day < first) return '<td class="c-wait">–</td>';
+      if (due(day, sh)) { miss++; return '<td class="c-miss">ไม่ได้ปิด</td>'; } return '<td class="c-wait">รอ</td>'; }).join('')).join('')}</tr>`).join('');
+  const cl = docs.filter(d => d.note && d.note.status === 'closed'), wrong = cl.filter(d => d.note.result === 'system_wrong').length;
+  const overdue = docs.filter(d => d.noteOpen && d.note && d.note.due < tk).length;
+  const cnt = {}; for (const d of docs) for (const i of d.issues || []) if (i.level === 'warn') { const t = i.title.replace(/^[^:]*:\s*/, ''); cnt[t] = (cnt[t] || 0) + 1; }
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const sh3 = ['เช้า', 'บ่าย', 'ดึก'];
+  box.innerHTML = `<div class="panel kpis"><div class="kpi"><strong>${closed}</strong><span>รอบเวรที่ปิดใน 7 วัน (จาก ${7 * 3 * ACT.length})</span></div><div class="kpi"><strong class="l-warn">${miss}</strong><span>รอบที่ถึงเวลาแล้วแต่ไม่ได้ปิด</span></div><div class="kpi"><strong class="l-na">${notes}</strong><span>ปิดแบบมีหมายเหตุ</span></div><div class="kpi"><strong class="l-warn">${overdue}</strong><span>หมายเหตุที่เลยกำหนดตรวจ</span></div><div class="kpi"><strong>${cl.length ? Math.round(wrong / cl.length * 100) + '%' : '–'}</strong><span>ระบบตรวจผิด (${wrong} จาก ${cl.length} ที่หัวหน้าตรวจแล้ว)</span></div></div>
+  <div class="panel"><h2>สถานะรอบเวร 7 วัน</h2><div class="scroll"><table class="grid7"><tr><th rowspan="2">วันที่</th>${ACT.map(b => `<th colspan="3">${esc(b.name)}</th>`).join('')}</tr><tr>${ACT.map(() => sh3.map(x => `<th>${x}</th>`).join('')).join('')}</tr>${rows}</table></div></div>
+  <div class="panel"><h2>เรื่องที่พลาดซ้ำ</h2>${top.length ? `<ol>${top.map(([t, n]) => `<li>${esc(t)} · ${n} ครั้ง</li>`).join('')}</ol>` : '<p class="note">ยังไม่มีข้อต้องแก้ใน 7 วัน</p>'}</div>`;
+}
+// money received in this shift by channel (from Hotel Posting Journal), plus settlement and tax invoices read from photos
+function finSummary() {
+  const rows = (S.reports.posting || []).flatMap(p => p.rows || []).filter(x => x.amt < 0 && /^(P|D)$/.test(x.status));
+  const sum = f => Math.round(rows.filter(f).reduce((a, x) => a - x.amt, 0) * 100) / 100;
+  const cash = x => ['300', '4400'].includes(x.code), cl = x => x.code === '306', bank = x => /Bank|Tran?s?fer/i.test(x.desc || ''), qr = x => /QR|Visa|Master|JCB|Amex|Union|Alipay|Card/i.test(x.desc || '') || x.code === '4401';
+  const st = S.photos.filter(p => p.data && p.data.kind === 'settlement'), rc = S.photos.filter(p => p.data && p.data.kind === 'receipt');
+  return { cash: sum(cash), transfer: sum(x => !cash(x) && !cl(x) && bank(x)), qrcard: sum(x => !cash(x) && !cl(x) && !bank(x) && qr(x)), cityLedger: sum(cl),
+    other: sum(x => !cash(x) && !cl(x) && !bank(x) && !qr(x)), total: sum(() => true), rows: rows.length,
+    settlement: st.length ? st.reduce((a, p) => a + (+(p.data.settlement || {}).grand_total || 0), 0) : null,
+    receipts: rc.length, receiptTotal: rc.reduce((a, p) => a + (+(p.data.receipt || {}).total || 0), 0), slips: S.photos.filter(p => p.data && /slip/.test(p.data.kind || '')).length, settlementCheck: (last.find(r => r.id === 'EDC4') || {}).level || null };
+}
+// draft: resume after closing the page
+const draftKey = () => `fo-draft-${S.form.branch}-${S.form.shift}`;
+function saveDraft() { try { if (!S.form.branch) return; localStorage.setItem(draftKey(), JSON.stringify({ at: Date.now(), form: S.form, reports: S.reports })); } catch (e) {} }
+function loadDraft() { try { const d = JSON.parse(localStorage.getItem(draftKey()) || 'null'); if (!d || Date.now() - d.at > 18 * 3600e3) return false;
+  for (const id of ['hotelDate', 'closer', 'receiver', 'cash', 'keys']) if (d.form[id] != null) $(id).value = d.form[id]; $('single').checked = !!d.form.single;
+  S.reports = d.reports || {}; $('pdfMsg').textContent = 'ดึงงานที่ทำค้างไว้กลับมาแล้ว (รูปถ่ายต้องใส่ใหม่)'; return true; } catch (e) { return false; } }
+$('saveBtn').addEventListener('click', saveShift);
+document.addEventListener('click', e => { if (e.target.closest('[data-back]')) { try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} location.hash = ''; route(); } });
+saveState();
+function route() {
+  let h = location.hash; if (h === '#summary') { location.replace('#dash'); return; }
+  const man = h === '#manual' || h === '#manual-full';
+  const view = man ? 'manual' : h === '#review' ? 'review' : /^#dash/.test(h) ? 'dash' : h === '#users' ? 'users' : 'close';
+  const allowed = { close: 'close', review: 'review', dash: 'dash', users: 'users' }[view];
+  if (allowed && !FO.can(allowed) && !(view === 'review' && FO.can('dash'))) { location.replace(FO.can('close') ? '#' : FO.can('dash') ? '#dash' : '#manual'); if (view !== 'close') return; }
+  document.body.classList.toggle('man', man); document.body.classList.toggle('rev', view === 'review'); document.body.classList.toggle('pg', view === 'dash' || view === 'users');
+  document.body.dataset.view = view;
+  for (const a of document.querySelectorAll('#nav [data-v]')) a.classList.toggle('on', a.dataset.v === view);
+  for (const x of document.querySelectorAll('.grp.open')) x.classList.remove('open');
+  $('manQuick').hidden = h === '#manual-full'; $('manFull').hidden = h !== '#manual-full';
+  $('tabQuick').setAttribute('aria-current', h === '#manual-full' ? 'false' : 'page'); $('tabFull').setAttribute('aria-current', h === '#manual-full' ? 'page' : 'false');
+  if (view === 'review') renderReview(); if (view === 'dash') FO.dash(h.slice(1)); if (view === 'users') FO.usersPage();
+  if (view !== 'close') window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+document.addEventListener('click', e => { if (e.target.closest('[data-home]')) { e.preventDefault(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} route(); } });
+$('backBtn').addEventListener('click', () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} location.hash = ''; route(); });
+route();
+update();
+};
+</script>
+</body>
+</html>
