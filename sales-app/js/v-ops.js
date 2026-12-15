@@ -622,7 +622,7 @@
     const weeks = []; for (let w = start; w <= last; w = U.addDays(w, 7)) weeks.push(w);
     const prop = App.prop(App.site() || 'resort');
     const site = App.site() === 'boutique' ? 'บูติก' : App.site() === 'maneein' ? 'มณีอินทร์' : 'รีสอร์ท';
-    const head = () => `<tr class="fc-dh">${FC_DAYS.map(([n, c]) => `<th style="background:${c}">${n}</th>`).join('')}</tr>`;
+    const head = () => `<tr class="fc-dh">${FC_DAYS.map(([n, c]) => `<th style="--dc:${c}">${n}</th>`).join('')}</tr>`;
     const body = weeks.map(w => {
       const ds = [0, 1, 2, 3, 4, 5, 6].map(i => U.addDays(w, i));
       const cls = d => d.slice(0, 7) !== ui.ym ? 'out' : d < t ? 'past' : '';
@@ -635,7 +635,7 @@
           return `<td class="${cls(d)}">${edit ? `อาหารเช้า <input class="fc-in" inputmode="numeric" value="${typed != null ? H(String(typed)) : ''}" placeholder="${auto}" data-change="fcBkf" data-d="${d}" aria-label="อาหารเช้า ${d}"> คน` : `อาหารเช้า ${U.n(n)} คน${typed != null && typed !== '' ? '<span class="fc-typed no-print" title="พิมพ์เอง (ระบบคำนวณได้ ' + auto + ')">✎</span>' : ''}`}</td>`; }).join('')}</tr>`;
     }).join('');
     return `<div class="fc-bar no-print">
-        <span class="small muted">งานที่ยืนยันแล้ว <b class="fc-key confirmed">สีน้ำเงิน</b> · จองชั่วคราว <b class="fc-key tentative">สีส้ม</b> · อาหารเช้า = ห้องพักกรุ๊ปที่พักคืนก่อนหน้า × 2 ท่าน (พิมพ์แก้ได้)</span>
+        <span class="small muted">งานที่ยืนยันแล้ว <b class="fc-key confirmed">สีเขียว</b> · จองชั่วคราว <b class="fc-key tentative">สีส้ม</b> (ไฟล์ที่บันทึกใช้สีแบบฟอร์ม Function forecast) · อาหารเช้า = ห้องพักกรุ๊ปที่พักคืนก่อนหน้า × 2 ท่าน (พิมพ์แก้ได้)</span>
         <div class="row wrap" style="gap:8px">${fcCanEdit() ? `<button class="btn ghost sm" data-act="fcEdit">${edit ? 'เสร็จ' : 'แก้ตัวเลขอาหารเช้า'}</button>` : ''}<button class="btn ghost sm" data-act="fcSave" data-k="png">บันทึก PNG</button><button class="btn red sm" data-act="fcSave" data-k="pdf">บันทึก PDF</button></div></div>
       <div class="fc-wrap"><div class="fc-paper" id="fcPaper">
         <table class="fc-t"><thead><tr><th colspan="7" class="fc-title">Function forecast + จำนวนอาหารเช้า @${H(site)}<br>เดือน ${U.ML[m - 1]} ${U.be(y)}</th></tr>
@@ -699,8 +699,11 @@
     async fcSave(el) {
       const p = document.getElementById('fcPaper'); if (!p || !App.savePaper) return;
       App.toast('กำลังสร้างไฟล์…');
+      // the file carries the forecast sheet's own colours; the screen keeps the calm ones
+      p.classList.add('fc-file');
       try { await App.savePaper(el.dataset.k, p, 'function-forecast-' + App.state.ui.cal.ym + '-' + (App.site() || 'resort'), { width: 1120, orient: 'landscape', cuts: 'tr.fc-bk' }); }
       catch (e) { App.toast('บันทึกไฟล์ไม่สำเร็จ: ' + e.message); }
+      finally { p.classList.remove('fc-file'); }
     },
     calArea(el) { App.state.ui.cal.area = el.dataset.v; App.render(); },
     calSel(el, e) { if (e.target.closest('.e')) return; const ui = App.state.ui.cal; ui.sel = el.dataset.v; if (ui.sel.slice(0, 7) !== ui.ym) ui.ym = ui.sel.slice(0, 7); App.render(); }
