@@ -40,6 +40,7 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     await click('[data-act=qCustOk]'); await click('.modal-bg .acts .btn:last-child');
     await p.evaluate(() => document.querySelector('section.card:has([data-act=qEventOk])').scrollIntoView({ block: 'center' })); await shot('quote-event');
     await go('#/doc/QT-2611-042'); await shot('quote-doc'); await click('[data-act=docVer][data-v="1"]'); await shot('quote-doc-full'); await click('[data-act=qdTab][data-v=edit]'); await shot('quote-doc-edit');
+    await p.evaluate(() => { document.querySelectorAll('.toast').forEach(x => x.remove()); const e = document.querySelector('[data-qd=sigDate]'); if (e) e.scrollIntoView({ block: 'center' }); }); await shot('quote-sig');
     await click('[data-act=qdCancel]'); await click('[data-act=docVer][data-v="0"]');
     await go('#/doc/QT-2611-044'); await p.evaluate(() => { const r = document.querySelector('.qd-rimgs'); if (r) r.scrollIntoView({ block: 'center' }); }); await shot('quote-doc-rooms');
     await go('#/doc/QT-2611-042'); await click('[data-act=docSave]'); await shot('quote-save'); await close();
@@ -55,6 +56,11 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     for (const [f, v] of [['title', 'สัมมนาประจำปี 2027'], ['client', 'บจก. ตัวอย่าง จำกัด']]) { try { await p.fill(`[data-f=${f}]`, v); await p.dispatchEvent(`[data-f=${f}]`, 'input'); await p.dispatchEvent(`[data-f=${f}]`, 'change'); } catch (e) { errs.push('fill ' + f); } }
     await shot('wiz1');
     for (let i = 2; i <= 5; i++) { await click('[data-act=wizNext]'); await W(300); const e = await p.$('[data-act=wizSel]'); if (e && await e.isVisible()) { await e.click().catch(() => {}); await W(250); await close(); } await shot('wiz' + i); }
+    // split the rooms of QT-2611-042 into a new quotation, which joins its function sheet
+    await go('#/quote/QT-2611-042'); await click('[data-act=qSplit]');
+    await p.evaluate(() => { const c = document.querySelector('.modal input[data-sec=room]') || document.querySelector('.modal input[data-sec]'); if (c) c.click(); }); await shot('quote-split');
+    await click('#qsGo'); await W(1200); await close();
+    await go('#/beo/FS-2611-018'); await p.evaluate(() => { document.querySelectorAll('.toast').forEach(x => x.remove()); const b = document.querySelector('.beo-qbar'); if (b) b.scrollIntoView({ block: 'center' }); }); await shot('beo-join');
     await go('#/beo'); await click('[data-act=beoF][data-v=all]'); await shot('beo-list'); await click('[data-act=beoF][data-v=soon]');
     await go('#/beo/FS-2611-018'); await shot('beo'); await click('[data-act=beoVenue]'); await shot('beo-venue'); await close(); await click('[data-act=btFold][data-k=guests]'); await click('[data-act=btFold][data-k=kinds]'); await click('[data-act=btPick][data-k=guests][data-v=g4]'); await click('[data-act=btPick][data-k=kinds][data-v=k6]'); await p.evaluate(() => document.querySelector('.bt-grid').scrollIntoView({ block: 'center' })); await shot('beo-tags');
     await go('#/plan/FS-2611-018/1'); await click('[data-act=fpAuto]'); await shot('plan'); await click('[data-act=fpSave]');
@@ -79,6 +85,7 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     // the monthly income report branch (รายงานการสรุปรายรับการประชุม)
     await click('[data-act=ssTab][data-v=preview]'); await click('[data-act=ssBr][data-v=rep]'); await p.evaluate(() => window.scrollTo(0, 0)); await shot('ss-rep'); await click('[data-act=ssBr][data-v=sum]');
     await go('#/cal'); await click('[data-act=calNav][data-v="1"]'); await shot('cal-month'); await click('[data-act=calView][data-v=week]'); await shot('cal-week'); await click('[data-act=calView][data-v=pipe]'); await shot('cal-pipe');
+    await click('[data-act=calView][data-v=fc]'); await p.evaluate(() => { const ui = App.state.ui.cal; ui.ym = '2026-11'; ui.sel = '2026-11-01'; App.render(); window.scrollTo(0, 0); }); await W(400); await p.evaluate(() => { const t = document.querySelector('.fc-l'); if (t) t.scrollIntoView({ block: 'center' }); }); await shot('cal-fc');
     await go('#/staff'); await click('[data-act=stTab][data-v=shifts]');
     // a new plan → the pop-up (auto or by hand) → filled automatically
     await p.evaluate(() => { delete Store.db.staff[App.state.ui.staffQ]; App.state.ui.staff = null; App.render(); }); await W(300);
