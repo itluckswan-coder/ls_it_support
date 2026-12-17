@@ -1305,3 +1305,4 @@ table.rq-t tr.on td{background:var(--teal-soft)}
 @media (max-width:600px){.eq-row{grid-template-columns:1fr 56px 64px 56px 28px}.eq-row>select{grid-column:1/-2}.eq-row.h span:nth-child(5){display:none}}
 .eq-ex{border:1px solid var(--line2);border-radius:10px;padding:10px;margin-bottom:10px}
 table.rq-t td.n small{white-space:normal}
+.rq-fmt{display:flex;flex-wrap:wrap;gap:4px}.rq-fmt .chip{height:28px;padding:0 10px;font-size:12px}

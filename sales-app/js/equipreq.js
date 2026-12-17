@@ -22,10 +22,12 @@
     { id: 'rice', n: 'ข้าว (ทุกเมนูโต๊ะ)', all: true, key: [], items: [['โบว์ข้าว', 1, 'ใบ', 0, 't'], ['ฝาโบว์ข้าว', 1, 'ฝา', 0, 't'], ['ทัพพี', 1, 'อัน', 0, 't']] },
     { id: 'soup', n: 'ประเภทแกง หรือ ซุป', key: ['แกง', 'ซุป', 'ต้ม'], items: [['หม้อไฟ', 1, 'ชุด', 0, 't'], ['จานรอง', 1, 'ใบ', 0, 't'], ['แอลกอฮอล์จุดไฟ', 1, 'ก้อน', 0, 't'], ['กระบวยตักแกงเล็ก', 1, 'อัน', 0, 't']],
       ex: [{ w: 'แกงจืด', items: [['ถ้วยเรือ', 1, 'ใบ', 0, 't'], ['กระบวยตักแกงเล็ก', 1, 'อัน', 0, 't']] }] },
-    { id: 'fry', n: 'ประเภทผัด', key: ['ผัด'], items: [['จานเหลี่ยม', 1, 'ใบ', 0, 't'], ['ช้อนกลางเล็ก', 1, 'คัน', 10, 't']] },
+    { id: 'fry', n: 'ประเภทผัด', key: ['ผัด'], items: [['จานเหลี่ยม', 1, 'ใบ', 0, 't'], ['ช้อนกลางเล็ก', 1, 'คัน', 10, 't']],
+      ex: [{ w: 'เต้าหู้ทรงเครื่อง', items: [['ถ้วยเรือ', 1, 'ใบ', 0, 't'], ['ช้อนกลางเล็ก', 1, 'คัน', 10, 't']] }] },
     { id: 'egg', n: 'ประเภทไข่', key: ['ไข่'], items: [['จานเหลี่ยม', 1, 'ใบ', 0, 't'], ['ช้อนกลางเล็ก', 1, 'คัน', 10, 't']] },
-    { id: 'chili', n: 'ประเภทน้ำพริก', key: ['น้ำพริก', 'หลน'], items: [['ถ้วยน้ำจิ้มเหลี่ยม', 1, 'ใบ', 0, 't'], ['จานผัก', 1, 'ใบ', 0, 't'], ['ช้อนกาแฟ', 1, 'คัน', 10, 't']] },
-    { id: 'yum', n: 'ประเภทยำ ลาบ ทอด', key: ['ยำ', 'ลาบ', 'ทอด'], items: [['จานเหลี่ยม', 1, 'ใบ', 0, 't'], ['ช้อนกลางเล็ก', 1, 'คัน', 10, 't']] },
+    { id: 'chili', n: 'ประเภทน้ำพริก (เสิร์ฟพร้อมผักลวก/ผักสด/ผักทอด)', key: ['น้ำพริก', 'หลน'], items: [['ถ้วยน้ำจิ้มเหลี่ยม', 1, 'ใบ', 0, 't'], ['จานผัก', 1, 'ใบ', 0, 't'], ['ช้อนกาแฟ', 1, 'คัน', 10, 't']] },
+    { id: 'yum', n: 'ประเภทยำ หรือ ลาบ หรือ ทอด', key: ['ยำ', 'ลาบ', 'ทอด'], items: [['จานเหลี่ยม', 1, 'ใบ', 0, 't'], ['ช้อนกลางเล็ก', 1, 'คัน', 10, 't']],
+      ex: [{ w: 'ยำปลาดุกฟู', items: [['จานเหลี่ยม', 1, 'ใบ', 0, 't'], ['ช้อน', 2, 'คัน', 10, 't'], ['ส้อม', 1, 'คัน', 10, 't'], ['ถ้วยน้ำราด', 1, 'ใบ', 0, 't']] }] },
     { id: 'fish', n: 'ประเภทปลา', key: ['ปลา'], items: [['หม้อไฟปลา', 1, 'ชุด', 0, 't'], ['จานรอง', 1, 'ใบ', 0, 't'], ['ช้อนกลางเล็ก', 1, 'คัน', 10, 't']] },
     { id: 'sweet', n: 'ประเภทของหวาน', key: ['หวาน', 'ผลไม้'], items: [['ถ้วยของหวาน', 1, 'ใบ', 0, 'p'], ['ช้อนของหวาน', 1, 'คัน', 10, 'p']],
       ex: [{ w: 'ผลไม้', items: [['จานเหลี่ยมใหญ่', 1, 'ใบ', 0, 't'], ['ส้อมใหญ่', 10, 'อัน', 10, 't']] }] }
@@ -34,7 +36,9 @@
   const cats = () => { const e = Store.db.settings && Store.db.settings.equip; return e && Array.isArray(e.cats) ? e.cats : CATS_DEFAULT; };
   const has = (txt, w) => !!w && String(txt || '').toLowerCase().includes(String(w).toLowerCase());
   // the category of a group of dishes (a picked menu's group name) or, for a set menu, of one dish
-  const catOf = txt => cats().find(c => !c.all && (c.key || []).some(w => has(txt, w)));
+  // a dish group named as a category (brackets and spaces aside, e.g. "ประเภทน้ำพริก (เสิร์ฟพร้อม…)") is that category, else keywords
+  const nk = s => String(s || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, '').toLowerCase();
+  const catOf = txt => { const l = cats().filter(c => !c.all), k = nk(txt); return (k && l.find(c => nk(c.n) === k)) || l.find(c => (c.key || []).some(w => has(txt, w))); };
 
   /* ---------- the meals of a function sheet ---------- */
   const isBreak = (i, f) => (f && f.cat === 'coffee') || /coffee|เบรก|อาหารว่าง/i.test(i.name + ' ' + (i.desc || ''));
@@ -44,6 +48,8 @@
     for (const i of q.items || []) {
       if (i.sec !== 'food' || i.free && !i.q1) continue;
       const f = D.FOOD.find(x => x.id === i.ref);
+      if (f && f.unit === 'งาน') continue; // e.g. พิธีเช้า: a set-up, not a meal
+      if (f && f.cat === 'package') { pkgMeals(q, i, f).forEach(x => out.push(x)); continue; }
       // a menu served by the table (tbl, or priced per table like a Chinese table) is a table set-up
       const fmt = i.tbl || /โต๊ะ/.test((f && f.unit) || i.u1 || '') ? 'A' : isBreak(i, f) ? 'C' : 'B';
       const sch = (i.sched || []).length ? i.sched : [{ day: 1 }];
@@ -55,6 +61,26 @@
     }
     return out.sort((a, x) => (a.date + a.start).localeCompare(x.date + x.start));
   }
+  // a seminar package line: its coffee breaks and meals (D.FOOD items "Coffee break 4 มื้อ", "Thai Lunch 2 มื้อ"…), spread over
+  // the package's days ("2 วัน 1 คืน") in order; the guests are the line's quantity
+  function pkgMeals(q, i, f) {
+    const qd = q.start ? U.daysOf(q.start, q.end).length : 1, pd = Number((/(\d+)\s*วัน/.exec(f.sub || '') || [])[1]) || qd, days = Math.max(1, Math.min(pd, qd || pd));
+    const out = []; let n = 0;
+    for (const x of f.items || []) {
+      const t = String(x.name || ''), fmt = /coffee|เบรก|อาหารว่าง/i.test(t) ? 'C' : /lunch|dinner|อาหารกลางวัน|อาหารเย็น|อาหารค่ำ|มื้อ/i.test(t + ' ' + (x.unit || '')) ? 'B' : null;
+      if (!fmt) continue;
+      const times = Math.max(1, Number(x.qty) || 1);
+      for (let j = 0; j < times; j++) {
+        const day = Math.floor(j * days / times) + 1, date = q.start ? U.addDays(q.start, day - 1) : '';
+        out.push({ key: i.id + ':p' + n++, i, f, fmt, day, date, start: '', end: '', place: '', name: t + (times > 1 ? ' (' + (j + 1) + '/' + times + ')' : '') + ' · ' + i.name });
+      }
+    }
+    return out;
+  }
+  const mName = m => m.name || m.i.name;
+  // the format typed on the requisition (a Thai lunch can be served by the table or as a buffet) over the guessed one
+  const withFmt = (m, r) => r && r.fmt && r.fmt !== m.fmt && FMT[r.fmt] ? Object.assign({}, m, { fmt: r.fmt, fmt0: m.fmt }) : m;
+  const mealOf = (b, k) => { const m = meals(b).find(x => x.key === k); return m && withFmt(m, reqOf(b, k)); };
   const FMT = { A: 'โต๊ะจีน / เซตลงโต๊ะ', B: 'ไลน์บุฟเฟ่ต์', C: 'ชุดเบรกประชุม' };
   // dishes of a table menu: what the customer picked (by group), else the set menu's own list
   function dishesOf(m) {
@@ -63,8 +89,15 @@
     return (Array.isArray(f.items) ? f.items.map(D.itemText) : f.feat || []).filter(Boolean).map(d => ({ d, grp: '' }));
   }
   // auto values from the quotation
+  function guestsOf(m) {
+    const i = m.i;
+    if (i.tbl) return Number(i.tbl.pax) || (Number(i.q1) || 1) * (Number(i.tbl.base) || 8);
+    if (/โต๊ะ/.test((m.f && m.f.unit) || i.u1 || '')) { const s = /(\d+)\s*(?:ท่าน|คน|ที่)/.exec(i.name + ' ' + ((m.f && m.f.name) || '')); return (Number(i.q1) || 1) * (s ? Number(s[1]) : 10); }
+    return Number(i.q1) || 0;
+  }
   function autoOf(m) {
     const i = m.i;
+    if (m.fmt === 'A' && m.fmt0) { const g = guestsOf(m); return { g, seats: 10, tables: up(g / 10) }; }
     // a table menu: tbl.pax guests in all at q1 tables of tbl.base seats; a menu priced per table: q1 tables of the
     // seats in its name ("(10 ท่าน)"), else 10
     if (m.fmt === 'A') {
@@ -73,7 +106,7 @@
       const s = /(\d+)\s*(?:ท่าน|คน|ที่)/.exec(i.name + ' ' + ((m.f && m.f.name) || '')), seats = s ? Number(s[1]) : 10;
       return { g: tables * seats, seats, tables };
     }
-    return { g: Number(i.q1) || 0, seats: 8 };
+    return { g: guestsOf(m), seats: 8 };
   }
   // the inputs: typed values over the auto ones
   function inputs(m, r) {
@@ -176,7 +209,7 @@
   <div class="rq-ph"><div><h2>ใบเบิกอุปกรณ์งานเลี้ยง</h2><div class="rq-ps">${H(App.prop(App.siteOfQ(q)).th)} · แผนกจัดเลี้ยง</div></div>
     <div class="rq-pr">ใบฟังก์ชัน ${H(fn(b))}<br>พิมพ์ ${dt(U.today())}</div></div>
   <div class="rq-meta"><span><b>งาน:</b> ${H(q.title || '')}${q.client && q.client !== q.title ? ' · ' + H(q.client) : ''}</span><span><b>วันที่:</b> ${dt(m.date)}${m.start ? ' · ' + H(m.start) + 'น.' : ''}</span><span><b>ห้อง:</b> ${H(m.place || roomTxt(b, q) || '..................')}</span>
-    <span><b>มื้อ:</b> ${H(m.i.name)}</span><span><b>รูปแบบ:</b> ${FMT[m.fmt]}</span><span><b>แขก:</b> ${c.x.g} คน${m.fmt === 'A' ? ' · ' + c.x.tables + ' โต๊ะ' : ''}</span>
+    <span><b>มื้อ:</b> ${H(mName(m))}</span><span><b>รูปแบบ:</b> ${FMT[m.fmt]}</span><span><b>แขก:</b> ${c.x.g} คน${m.fmt === 'A' ? ' · ' + c.x.tables + ' โต๊ะ' : ''}</span>
     <span><b>ผู้เบิก:</b> ${H((r && r.byName) || '..................')}</span></div>
   ${c.groups.map(([t, rows]) => `<table class="rq-t"><caption>${H(t)}</caption><thead><tr><th class="ck">✓</th><th>รายการ</th><th class="n">จำนวน</th><th class="n">เบิกเป็น</th></tr></thead><tbody>
     ${rows.map(it => `<tr><td class="ck">☐</td><td>${H(it[0])}${it[4] ? `<small>${H(it[4])}</small>` : ''}</td><td class="n">${U.n(it[1])}&nbsp;${H(it[2])}</td><td class="n">${bundle(it[1], it[3], it[2], it[5]) || '—'}</td></tr>`).join('')}</tbody></table>`).join('')}
@@ -201,16 +234,16 @@
       if (!ms.length) return head() + '<div class="card pad">ใบฟังก์ชันนี้ยังไม่มีรายการอาหาร — เพิ่มอาหารในใบเสนอราคาก่อน แล้วจึงทำใบเบิกได้</div>';
       let k = App.state.params[1];
       if (!ms.some(m => m.key === k)) { k = ms[0].key; App.state.params[1] = k; history.replaceState(null, '', '#/req/' + encodeURIComponent(b.id) + '/' + encodeURIComponent(k)); }
-      const m = ms.find(x => x.key === k), r = reqOf(b, k), c = listOf(b, m, r), x = c.x, me = App.me();
+      const r = reqOf(b, k), m = withFmt(ms.find(x => x.key === k), r), c = listOf(b, m, r), x = c.x, me = App.me();
       ui().from = b.id;
-      const chips = `<div class="rq-meals no-print">${ms.map(mm => { const rr = reqOf(b, mm.key), st = status(rr), cc = rr ? listOf(b, mm, rr) : null, all = cc ? cc.groups.reduce((a, gr) => a + gr[1].length, 0) : 0, n = rr && rr.tk ? Object.keys(rr.tk).length : 0;
-        return `<a class="rq-meal ${mm.key === k ? 'on' : ''}" href="#/req/${encodeURIComponent(b.id)}/${encodeURIComponent(mm.key)}"><b>${dt(mm.date)}${mm.start ? ' ' + H(mm.start) : ''} · ${H(mm.i.name)}</b><span>${FMT[mm.fmt]} · ${mm.fmt === 'A' ? autoOf(mm).g + ' ท่าน · ' + autoOf(mm).tables + ' โต๊ะ' : H(String(mm.i.q1 || 0)) + ' ท่าน'}</span><i class="rq-st ${st[1]}">${st[0]}${rr && all ? ' · ติ๊กแล้ว ' + Math.min(n, all) + '/' + all : ''}</i></a>`; }).join('')}</div>`;
+      const chips = `<div class="rq-meals no-print">${ms.map(m0 => { const rr = reqOf(b, m0.key), mm = withFmt(m0, rr), st = status(rr), cc = rr ? listOf(b, mm, rr) : null, all = cc ? cc.groups.reduce((a, gr) => a + gr[1].length, 0) : 0, n = rr && rr.tk ? Object.keys(rr.tk).length : 0;
+        return `<a class="rq-meal ${mm.key === k ? 'on' : ''}" href="#/req/${encodeURIComponent(b.id)}/${encodeURIComponent(mm.key)}"><b>${dt(mm.date)}${mm.start ? ' ' + H(mm.start) : ''} · ${H(mName(mm))}</b><span>${FMT[mm.fmt]} · ${mm.fmt === 'A' ? autoOf(mm).g + ' ท่าน · ' + autoOf(mm).tables + ' โต๊ะ' : autoOf(mm).g + ' ท่าน'}</span><i class="rq-st ${st[1]}">${st[0]}${rr && all ? ' · ติ๊กแล้ว ' + Math.min(n, all) + '/' + all : ''}</i></a>`; }).join('')}</div>`;
       const fld = (label, key, val, auto, opts) => `<div><label class="f" for="rq-${key}">${label}</label><div class="row" style="gap:4px"><input class="input${r && r[key] != null ? '' : ' rq-auto'}" id="rq-${key}" inputmode="numeric" value="${H(String(val))}" data-change="rqSet" data-k="${key}"${opts || ''}>${r && r[key] != null && auto != null ? `<button class="btn ghost sm" data-act="rqRv" data-k="${key}" title="ใช้ตัวเลขจากใบฟังก์ชัน (${H(String(auto))})">↺</button>` : ''}</div></div>`;
       const dishes = m.fmt === 'A' ? dishesOf(m) : [];
       const left = `<section class="card pad rq-card"><h3>ข้อมูลงาน <span class="rq-tag">ดึงจากใบฟังก์ชัน</span></h3>
           <div class="rq-kv"><span>งาน / ลูกค้า</span><b>${H(q.title || '')}${q.client && q.client !== q.title ? ' · ' + H(q.client) : ''}</b>
           <span>วันที่</span><b>${dt(m.date)}${m.start ? ' · ' + H(m.start) + (m.end ? '–' + H(m.end) : '') + 'น.' : ''}</b>
-          <span>ห้องจัดงาน</span><b>${H(m.place || roomTxt(b, q) || '-')}</b><span>มื้ออาหาร</span><b>${H(m.i.name)}</b><span>รูปแบบงาน</span><b>${FMT[m.fmt]}</b>
+          <span>ห้องจัดงาน</span><b>${H(m.place || roomTxt(b, q) || '-')}</b><span>มื้ออาหาร</span><b>${H(mName(m))}</b><span>รูปแบบงาน</span><b class="rq-fmt">${Object.keys(FMT).map(f => `<button class="chip${m.fmt === f ? ' on' : ''}" data-act="rqFmt" data-v="${f}" aria-pressed="${m.fmt === f}">${FMT[f]}</button>`).join('')}</b>
           <span>ผู้เบิก</span><b>${H((r && r.byName) || me.name)}</b></div></section>
         <section class="card pad rq-card"><h3>ตัวเลขคำนวณ</h3><div class="grid g3">
           ${fld('จำนวนแขก', 'g', x.g, x.a.g)}${m.fmt === 'A' ? fld('ที่นั่งต่อโต๊ะ', 'seats', x.seats, x.a.seats) : ''}${m.fmt !== 'B' || x.seatSet ? fld('เผื่อสำรอง %', 'bf', Math.round(x.bf * 100)) : ''}
@@ -291,16 +324,22 @@
   Object.assign(App.ACT, {
     rqSave() { setReq(() => {}); App.toast('บันทึกใบเบิกแล้ว · รอหัวหน้าแผนกอนุมัติ'); },
     rqRv(el) { setReq(r => { delete r[el.dataset.k]; }); },
+    // the format the meal is served in; back to the guessed one clears it (guests and seats typed for the old format go too)
+    rqFmt(el) {
+      const b = curB(), k = App.state.params[1], m0 = b && meals(b).find(x => x.key === k), v = el.dataset.v; if (!m0 || !FMT[v]) return;
+      const r = reqOf(b, k); if ((r && r.fmt || m0.fmt) === v) return;
+      setReq(x => { if (v === m0.fmt) delete x.fmt; else x.fmt = v; delete x.seats; delete x.byDish; });
+    },
     rqPrint() { setTimeout(() => window.print(), 50); },
     rqOk() {
-      const b = curB(), k = App.state.params[1], m = b && meals(b).find(x => x.key === k); if (!m || !canOk()) return;
+      const b = curB(), k = App.state.params[1], m = b && mealOf(b, k); if (!m || !canOk()) return;
       const me = App.me();
       setReq(r => { r.snap = calc(b, m, r).groups; r.ok = { by: me.id, byName: me.name, at: U.nowTH() }; }, { tick: true, ok: true });
       App.toast('อนุมัติใบเบิกแล้ว');
     },
     rqUnok() { if (!canOk()) return; App.confirm('ยกเลิกการอนุมัติใบเบิกนี้?', () => setReq(r => { delete r.ok; delete r.snap; }, { tick: true }), 'ยกเลิกอนุมัติ'); },
     rqTickAll(el) {
-      const b = curB(), k = App.state.params[1], m = b && meals(b).find(x => x.key === k); if (!m) return;
+      const b = curB(), k = App.state.params[1], m = b && mealOf(b, k); if (!m) return;
       const c = listOf(b, m, reqOf(b, k)), on = el.dataset.v === '1';
       setReq(r => { r.tk = {}; if (on) c.groups.forEach((gr, gi) => gr[1].forEach(it => { r.tk[tickKey(gi, it)] = 1; })); }, { tick: !!reqOf(b, k) });
     },
@@ -325,7 +364,7 @@
     rqStI(el) { setReq(r => { const s = (r.st || [])[Number(el.dataset.s)], it = s && (s.it || [])[Number(el.dataset.i)], c = Number(el.dataset.c); if (it) it[c] = c === 1 || c === 3 ? (el.value === '' ? '' : cleanNum(el.value)) : cleanTxt(el.value, 60); }); },
     rqTick(el) { const k = el.dataset.k; setReq(r => { r.tk = Object.assign({}, r.tk); if (el.checked) r.tk[k] = 1; else delete r.tk[k]; }, { tick: !!reqOf(curB(), App.state.params[1]) }); },
     rqTickG(el) {
-      const b = curB(), k = App.state.params[1], m = b && meals(b).find(x => x.key === k); if (!m) return;
+      const b = curB(), k = App.state.params[1], m = b && mealOf(b, k); if (!m) return;
       const gi = Number(el.dataset.g), gr = listOf(b, m, reqOf(b, k)).groups[gi]; if (!gr) return;
       setReq(r => { r.tk = Object.assign({}, r.tk); gr[1].forEach(it => { if (el.checked) r.tk[tickKey(gi, it)] = 1; else delete r.tk[tickKey(gi, it)]; }); }, { tick: !!reqOf(b, k) });
     },
