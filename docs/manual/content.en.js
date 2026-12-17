@@ -29,8 +29,8 @@ window.MANUAL.en = {
     "title": "Sales System User Manual",
     "subtitle": "Luck Swan Resort — quotations, meeting rooms, guest rooms, catering, function sheets, staff, work roster, leave and assignments",
     "url": "https://luckswan-sales.it-luckswan.workers.dev",
-    "version": "1.14",
-    "updated": "Dec 15, 2026",
+    "version": "1.15",
+    "updated": "Dec 17, 2026",
     "intro": "The sales system is a web app that works on computers, iPads and phones. Everyone sees the same data in real time. The menus you see depend on the role and permissions the administrator gives you. This manual covers every chapter, from signing in to each department’s work, with real screenshots for every step."
   },
   "groups": [
@@ -501,7 +501,7 @@ window.MANUAL.en = {
         "Daily schedule: time, details, place and responsible department (switch between “Day 1 / Day 2”). You can import it from an Excel file.",
         "Each department card (kitchen, banquet, AV, front office, housekeeping, accounting) shows its tasks and “Acknowledged / Waiting” — tap “Edit” to add the department’s tasks. The card and that department’s box in “Function details” are one list: edit either and both change.",
         "Every change made after sending is counted as “Revision …” and goes to an administrator for approval before it is sent to departments. · A sales manager’s own edit is approved automatically · the administrator approves once, on the sheet or on Assignment & Approve.",
-        "Buttons at the top: Function details · Sales summary · Floor plan (administrators, sales, F&B and banquet) · Room setup (administrators) · Print / PDF."
+        "Buttons at the top: Function details · Sales summary · Floor plan (administrators, sales, F&B and banquet) · Room setup (administrators) · Print / PDF · Equipment requisition (administrators, sales, F&B and banquet)."
       ],
       "shots": [
         {
@@ -584,6 +584,57 @@ window.MANUAL.en = {
       ]
     },
     {
+      "id": "req",
+      "group": "event",
+      "icon": "list",
+      "title": "Banquet equipment requisition",
+      "who": "Administrators · Sales · F&B · Banquet (make requisitions) · Head of Banquet / Kitchen F&B · Sales manager (approve)",
+      "intro": "Works out the equipment the banquet team draws from the store for each meal of a function sheet, from the guests, the tables and the dishes the customer picked on the quotation. A head of department approves it in the app, and it prints on A4 for signatures.",
+      "steps": [
+        "Open the function sheet › tap “Equipment requisition” (next to Floor plan).",
+        "The strip at the top shows every meal of the function sheet by day and time, with its status Not made / Awaiting approval / Approved and how many items are ticked — tap the meal to draw for · seminar packages are split into their breaks and meals (e.g. Standard Package = 4 breaks · 2 lunches · 1 dinner).",
+        "Format: chosen from the food line — Chinese table / table set (menus priced per table) · Buffet line · Meeting break set — tap another if it is really served differently, e.g. a Thai Lunch 7 items served at tables.",
+        "Numbers: Guests, Seats per table and Spare % come from the function sheet and can be changed (a changed box has ↺ to go back to the function sheet’s number) · buffet: Hot dishes (chafing dishes), Menu items in all, and the tick “Add a place setting per seat” · table menus: tick “List equipment by dish (for setting up)” to see it dish by dish.",
+        "Dishes the customer picked: each dish shows its category and the equipment it uses — a dish with no category is shown in red; add a keyword on the settings page.",
+        "Food stations: tap “+ Rice soup station” or “+ Other station” and enter the items, quantity, unit and pieces per bundle · add a note if needed.",
+        "On the right: the summary numbers and the equipment list in groups; “Draw as” gives the bundles / packs to draw, e.g. 9 bundles (10 each · draw 90) · tick what is ready one by one, a whole group, or “Tick all”.",
+        "Tap “Save requisition” — it becomes “Awaiting approval” (changing a number or adding a station saves straight away).",
+        "The head of department taps “Approve requisition” — the bar turns green “Approved by…” with the time · a change to the numbers or items after approval needs approving again (ticking does not) · “Withdraw approval” is available.",
+        "Tap “Print / PDF” — an A4 sheet with tick boxes and signature boxes for Requested by · Head of Department · Issued by / store — on an approved sheet the head’s box shows “Approved in the app” with the name and time.",
+        "Equipment per food category (button at the top right): pick a category on the left (named as the food groups of the LUX menus, e.g. ประเภทแกง หรือ ซุป) › edit the items, quantity, unit, pieces per bundle, and per table or per seat · “Exceptions for some dishes”, e.g. clear soup uses a boat bowl instead of a hot pot · “+ Add group” · “Remove group” · “Use the defaults”."
+      ],
+      "shots": [
+        {
+          "img": "req-btn",
+          "cap": "The “Equipment requisition” button on the function sheet"
+        },
+        {
+          "img": "req",
+          "cap": "Choose the meal, the format, the numbers, and the equipment list"
+        },
+        {
+          "img": "req-ok",
+          "cap": "Requisition approved: the approver’s name and time"
+        },
+        {
+          "img": "req-paper",
+          "cap": "The A4 requisition for printing, with tick boxes"
+        },
+        {
+          "img": "equip",
+          "cap": "Equipment per food category"
+        }
+      ],
+      "tips": [
+        "Who can use it: administrators, sales, and users whose “Department” is Kitchen / F&B / Banquet · who can approve: administrators, the sales manager, and the heads of Banquet / Kitchen F&B.",
+        "Banquet staff who cannot edit the function sheet can edit only the requisition · making a requisition does not send the function sheet back for approval.",
+        "An approved requisition keeps the list as it was approved — later changes to the equipment settings do not change it.",
+        "Formulas: place settings = guests × (1 + spare %) · 1 waiter per 50 guests · 1 serving tray per 4 tables · Coke and orange juice 2 bottles a table + 10% · 1 sack of ice per 20 guests · buffet: 2 fuel blocks per chafing dish, soup bowls = guests × 1.2 · break: 1 hot-water urn per 50 people.",
+        "Equipment names stay in Thai in every language (the hotel’s own data) · a Chinese-table menu with no dish list counts only the rice set, place settings and centre-table items.",
+        "Meals from a package have no time or room, since the package does not set them · items priced per event (e.g. the morning ceremony) are not on the requisition."
+      ]
+    },
+    {
       "id": "fnforms",
       "group": "event",
       "icon": "print",
@@ -601,6 +652,7 @@ window.MANUAL.en = {
         "Stage sign: in the Edit details tab tap “+ Add sign picture” to attach up to 4 pictures of the sign / banner under its text — the picture frames print in full.",
         "Tap “Sales summary” — a summary of function revenue, food, snacks, guest rooms and tax invoice details · “Complimentary” rows show their amount for reference but are “not added to the total” · Each section ends with a total line (Food · Snacks · Guest rooms · Other revenue), and the edit screen shows “Total ฿…” beside each section’s name — the section totals add up to “Total amount received” (without OV).",
         "The sales summary has 2 branches under the page title: “Function summary” (this event’s summary) and “Meeting income report” — a monthly report laid out like the commission workbook: one row per function sheet of this hotel in the chosen month. At the top choose the month · salesperson (everyone / one person) · commission % (starts at 1%). Columns 1–5 (Room · Breakfast · Coffee Break · Lunch · Dinner) · 8 Seminar room · 9 OV · 10 Comp. · 11 Other income come from each event’s summary, with its lines under the name, e.g. L 450*1*45. On the “Edit details” tab type: 6 Restaurant · 7 Bev. · 12 Discount/refund · 13 card/bank fees · 14 withholding tax · note/Folio. Formula: total income = 1–11 · deductions = 9–14 · balance = income − deductions · commission = balance × %. Print / PDF gives A4 landscape.",
+        "The salesperson’s name on the summary: tab “Edit details” › box “Sales Staff”, type the name to show — leave it blank or tap ↺ to use the quotation owner’s name · the monthly income report (commission) still counts by the quotation owner.",
         "Check it, then tap “Print / PDF”.",
         "Tap “Save” (after Print / PDF) and choose PNG picture (sharp) · JPG picture (small, for LINE) · PDF (A4 landscape, split into pages if long) — the file goes to your device, named after the sheet and the copy, e.g. function-FS-2610-003-operation.pdf."
       ],
@@ -620,6 +672,10 @@ window.MANUAL.en = {
         {
           "img": "ss",
           "cap": "Function summary for sales"
+        },
+        {
+          "img": "ss-sales",
+          "cap": "Sales summary › Edit details: the Sales Staff box"
         },
         {
           "img": "ss-rep",
@@ -1070,7 +1126,8 @@ window.MANUAL.en = {
         "Keep your department’s staff list up to date (add/edit/import).",
         "Staff › Work roster › your department › fill in shifts for the period (26–25) › sign the “Head” box.",
         "Tasks assigned to your department › open them › tap “Confirm” when everything is ready.",
-        "Calendar › Function forecast: the month’s events and breakfast counts, to get supplies and staff ready"
+        "Calendar › Function forecast: the month’s events and breakfast counts, to get supplies and staff ready",
+        "Banquet / F&B: function sheet › “Equipment requisition” › pick the meal › check the numbers › “Save requisition” › the head taps “Approve requisition” › “Print / PDF” to draw from the store."
       ],
       "shots": [
         "beo",
@@ -1082,7 +1139,8 @@ window.MANUAL.en = {
         "shifts",
         "roster",
         "emps",
-        "tasks"
+        "tasks",
+        "req"
       ]
     },
     {
@@ -1213,6 +1271,11 @@ window.MANUAL.en = {
     }
   ],
   "changelog": [
+    {
+      "v": "1.15",
+      "date": "Dec 17, 2026",
+      "text": "Banquet equipment requisition on the function sheet: equipment worked out meal by meal from the quotation (packages split into meals), format can be changed, approval in the app, A4 print for signatures · Equipment per food category (categories named as in the LUX menus) · Sales summary: the salesperson’s name can be changed."
+    },
     {
       "v": "1.14",
       "date": "Dec 15, 2026",
