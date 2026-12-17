@@ -176,10 +176,38 @@ function applyRoster(user, data, prev) {
 }
 // what a function sheet's approval looks at: not its workflow fields, and not its tags (who comes, kind of event — labels for the departments)
 const beoContent = b => {
-  const { approval, status, rev, revNote, signoff, ss, tags, ...c } = b || {};
+  const { approval, status, rev, revNote, signoff, ss, tags, reqs, ...c } = b || {};
   c.depts = Object.fromEntries(Object.entries((b && b.depts) || {}).map(([k, v]) => [k, { items: v.items || [], owner: v.owner || '' }]));
   return c;
 };
+// ใบเบิกอุปกรณ์งานเลี้ยง (b.reqs, one per meal; mirrors js/equipreq.js): made by whoever may design floor plans, approved by
+// an admin, a sales manager or a head of F&B / banquet. Approval (ok, with the list as approved in snap) is stamped here; a
+// change to what is drawn clears it, ticking boxes (tk) does not. Requisitions stay outside the sheet's approval.
+const isPlanner = u => salesSideOf(u) || /f\s*&\s*b|ครัว|อาหารและเครื่องดื่ม|kitchen|จัดเลี้ยง|banquet/i.test(String(u.dept || ''));
+const canReqOk = u => u.role === 'admin' || u.role === 'manager' || (u.role === 'head' && ['banquet', 'kitchen'].includes(deptOf(u)));
+const reqBody = r => { const { ok, snap, tk, by, byName, at, ...c } = r || {}; return JSON.stringify(c); };
+function reqRules(user, data, prev) {
+  const old = (prev && prev.reqs) || {};
+  if (data.reqs == null) { if (prev && prev.reqs && !isPlanner(user)) data.reqs = prev.reqs; return; }
+  if (typeof data.reqs !== 'object' || Array.isArray(data.reqs)) fail(400, 'ใบเบิกอุปกรณ์ไม่ถูกต้อง');
+  if (JSON.stringify(data.reqs).length > 300000) fail(413, 'ใบเบิกอุปกรณ์ใหญ่เกินไป');
+  const planner = isPlanner(user), approver = canReqOk(user), out = {};
+  for (const k of new Set(Object.keys(old).concat(Object.keys(data.reqs)))) {
+    const c = data.reqs[k], o = old[k];
+    // only those who may make requisitions add, change or remove them
+    if (!planner) { if (o) out[k] = o; continue; }
+    if (!c || typeof c !== 'object') { if (o && o.ok && !approver) out[k] = o; continue; } // an approved one is removed only by an approver
+    const same = !!o && reqBody(o) === reqBody(c);
+    if (same) { c.by = o.by; c.byName = o.byName; c.at = o.at; } else { c.by = user.id; c.byName = user.name; c.at = now(); }
+    const kept = same && o.ok && c.ok && c.ok.at === o.ok.at;
+    if (kept) { c.ok = o.ok; c.snap = o.snap; }
+    else if (c.ok && approver && Array.isArray(c.snap)) c.ok = { by: user.id, byName: user.name, at: now() };
+    else if (!c.ok && same && o.ok && !approver) { c.ok = o.ok; c.snap = o.snap; }
+    else { delete c.ok; delete c.snap; }
+    out[k] = c;
+  }
+  data.reqs = out;
+}
 // department of a user, from the free-text dept on their account (mirrors DEPT_WORDS in js/v-tasks.js)
 const DEPT_WORDS = { kitchen: ['ครัว', 'f&b'], banquet: ['จัดเลี้ยง', 'banquet'], av: ['ช่าง', 'av'], front: ['ส่วนหน้า', 'front'], hk: ['แม่บ้าน', 'housekeeping'], acc: ['บัญชี', 'account'] };
 const deptOf = u => { const d = String((u && u.dept) || '').toLowerCase(); return Object.keys(DEPT_WORDS).find(k => DEPT_WORDS[k].some(w => d.includes(w))) || null; };
@@ -249,7 +277,13 @@ async function applyRules(env, user, kind, id, data, prev) {
     if (user.role !== 'admin') { if (prev && prev.okBack && data.status !== 'pending') data.okBack = prev.okBack; else if (!prev || !prev.okBack) delete data.okBack; }
   }
   if (kind === 'beo') {
-    if (!can(user, 'create_quote') && !can(user, 'staff')) fail(403, 'คุณมีสิทธิ์ดูใบฟังก์ชันอย่างเดียว');
+    if (!can(user, 'create_quote') && !can(user, 'staff')) {
+      // F&B / banquet staff (who may design floor plans) change only the equipment requisitions (ใบเบิกอุปกรณ์) on a sheet
+      if (!prev || !isPlanner(user)) fail(403, 'คุณมีสิทธิ์ดูใบฟังก์ชันอย่างเดียว');
+      const reqs = data.reqs;
+      for (const k of Object.keys(data)) delete data[k];
+      Object.assign(data, prev); if (reqs) data.reqs = reqs; else delete data.reqs;
+    }
     // a new function sheet needs its quotation approved by an admin (อนุมัติใบเสนอราคา)
     if (!prev) {
       const qr = await env.DB.prepare("SELECT json_extract(data, '$.bookOk.by') AS ok, json_extract(data, '$.status') AS st FROM docs WHERE kind = 'quote' AND id = ? AND deleted = 0").bind(String(data.quoteId || '')).first();
@@ -289,6 +323,7 @@ async function applyRules(env, user, kind, id, data, prev) {
         base: prevAppr && prevAppr.state === 'approved' ? beoContent(prev) : (prevAppr ? prevAppr.base || null : null)
       };
     } else data.approval = prevAppr || data.approval || { state: 'approved' };
+    reqRules(user, data, prev);
     // the sales summary (ใบสรุปสำหรับฝ่ายขาย) belongs to admins, sales managers and sales staff
     if (!salesSideOf(user)) { if (prev && prev.ss) data.ss = prev.ss; else delete data.ss; }
     // admin sign-off: only admins set it, and any change to the content clears it
@@ -367,13 +402,18 @@ async function applyRules(env, user, kind, id, data, prev) {
     // even without settings rights, and nobody else changes them
     const salesSide = salesSideOf(user);
     if (!can(user, 'edit_prices') && !can(user, 'staff')) {
-      if (kind !== 'settings' || !salesSide) fail(403, 'คุณไม่มีสิทธิ์แก้ไขข้อมูลนี้');
+      // … and the equipment per food category for ใบเบิกอุปกรณ์ (settings.equip): whoever may make requisitions
+      const planner = isPlanner(user);
+      if (kind !== 'settings' || !(salesSide || planner)) fail(403, 'คุณไม่มีสิทธิ์แก้ไขข้อมูลนี้');
+      const equip = data.equip;
       // a sales user without settings rights: only their beoTags is taken, the rest stays as saved
       // … and the breakfast numbers typed on the Function forecast (settings.bkf)
       const tags = data.beoTags, bkf = data.bkf;
       for (const k of Object.keys(data)) delete data[k];
       Object.assign(data, prev || {}); if (tags) data.beoTags = tags; else delete data.beoTags;
       if (bkf && typeof bkf === 'object' && JSON.stringify(bkf).length < 60000) data.bkf = bkf; else if (!bkf) delete data.bkf;
+      if (!salesSide) { if (prev && prev.beoTags) data.beoTags = prev.beoTags; else delete data.beoTags; if (prev && prev.bkf) data.bkf = prev.bkf; else delete data.bkf; }
+      if (planner && equip && typeof equip === 'object' && JSON.stringify(equip).length < 60000) data.equip = equip; else if (planner && !equip) delete data.equip;
     }
     if (kind === 'settings' && !salesSide) { if (prev && prev.beoTags) data.beoTags = prev.beoTags; else delete data.beoTags; }
     // role names and added roles (settings.roles) are the admin's to change
