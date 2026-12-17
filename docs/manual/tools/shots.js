@@ -84,6 +84,19 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     await go('#/ss/FS-2611-018'); await click('[data-act=ssTab][data-v=form]'); await shot('ss');
     // the monthly income report branch (รายงานการสรุปรายรับการประชุม)
     await click('[data-act=ssTab][data-v=preview]'); await click('[data-act=ssBr][data-v=rep]'); await p.evaluate(() => window.scrollTo(0, 0)); await shot('ss-rep'); await click('[data-act=ssBr][data-v=sum]');
+    // the sales summary's salesperson box (edit tab)
+    await click('[data-act=ssTab][data-v=form]'); await p.evaluate(() => { const e = document.getElementById('ssSales'); if (e) { e.closest('section').scrollIntoView({ block: 'center' }); } }); await shot('ss-sales'); await click('[data-act=ssTab][data-v=preview]');
+    // the banquet equipment requisition (ใบเบิกอุปกรณ์): a set-table lunch with the dishes picked, approved, its A4 paper, and the settings
+    await p.evaluate(() => { const q = Store.quote('QT-2611-042'), f = DATA.FOOD.find(x => x.id === 'lt-set1'); q.items = q.items.filter(i => i.id !== 'mreq');
+      q.items.push({ id: 'mreq', sec: 'food', ref: 'lt-set1', name: f.name, price: 1, q1: 10, u1: 'โต๊ะ', tbl: { pax: 80, base: 8, max: 10, ex: 50 }, sched: [{ day: 1, start: '18:30', end: '21:00', place: '' }],
+        pick: [['ประเภทแกง หรือ ซุป', ['ต้มแซ่บซี่โครงหมู']], ['ประเภทผัด', ['เต้าหู้ทรงเครื่อง']], ['ประเภทไข่', ['ไข่เจียวหมูสับ']], ['ประเภทน้ำพริก (เสิร์ฟพร้อมผักลวก/ผักสด/ผักทอด)', ['น้ำพริกอ่อง']], ['ประเภทยำ หรือ ลาบ', ['ยำวุ้นเส้นหมูยอ']], ['ประเภทของหวาน', ['ผลไม้ตามฤดูกาล']]] });
+      const b = Store.db.beos.find(x => x.id === 'FS-2611-018'); if (b && b.reqs) delete b.reqs['mreq:0']; Store.save(); });
+    await go('#/beo/FS-2611-018'); await p.evaluate(() => { const a = document.querySelector('a[href^="#/req/"]'); if (a) a.closest('.row').scrollIntoView({ block: 'center' }); }); await shot('req-btn');
+    await go('#/req/FS-2611-018/mreq:0'); await p.evaluate(() => window.scrollTo(0, 0)); await shot('req');
+    await click('[data-act=rqSave]'); await click('[data-act=rqOk]'); await p.evaluate(() => { document.querySelectorAll('.toast').forEach(x => x.remove()); const e = document.querySelector('.rq-ok'); if (e) e.scrollIntoView({ block: 'center' }); }); await shot('req-ok');
+    await p.emulateMedia({ media: 'print' }); await p.evaluate(() => window.scrollTo(0, 0)); await shot('req-paper'); await p.emulateMedia({ media: 'screen' });
+    await go('#/equip'); await click('[data-act=eqCat][data-i="1"]'); await p.evaluate(() => window.scrollTo(0, 0)); await shot('equip');
+    await p.evaluate(() => { const q = Store.quote('QT-2611-042'); q.items = q.items.filter(i => i.id !== 'mreq'); const b = Store.db.beos.find(x => x.id === 'FS-2611-018'); if (b && b.reqs) delete b.reqs['mreq:0']; Store.save(); });
     await go('#/cal'); await click('[data-act=calNav][data-v="1"]'); await shot('cal-month'); await click('[data-act=calView][data-v=week]'); await shot('cal-week'); await click('[data-act=calView][data-v=pipe]'); await shot('cal-pipe');
     await click('[data-act=calView][data-v=fc]'); await p.evaluate(() => { const ui = App.state.ui.cal; ui.ym = '2026-11'; ui.sel = '2026-11-01'; App.render(); window.scrollTo(0, 0); }); await W(400); await p.evaluate(() => { const t = document.querySelector('.fc-l'); if (t) t.scrollIntoView({ block: 'center' }); }); await shot('cal-fc');
     await go('#/staff'); await click('[data-act=stTab][data-v=shifts]');
