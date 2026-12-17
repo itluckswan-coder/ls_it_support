@@ -1233,3 +1233,75 @@ input.input[type=date],input.input[type=time]{min-width:0;max-width:100%;-webkit
 .fc-file .fc-foot{color:#777}
 @media print{.fc-wrap{padding:0;overflow:visible;background:none}.fc-paper{width:auto;padding:0;page:ssland}}
 .q-split-off{opacity:.45}
+
+/* ---------- ใบเบิกอุปกรณ์งานเลี้ยง (js/equipreq.js) ---------- */
+.rq-meals{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.rq-meal{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--ink);text-decoration:none;min-width:180px}
+.rq-meal b{font-family:var(--fh);font-weight:600}
+.rq-meal span{color:var(--muted)}
+.rq-meal.on{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 0 0 1px var(--teal)}
+.rq-st{font-style:normal;align-self:flex-start;font-size:11px;border-radius:99px;padding:1px 8px;margin-top:3px;background:var(--line2);color:var(--muted)}
+.rq-st.w{background:var(--yellow-soft);color:var(--yellow-d)}.rq-st.ok{background:var(--teal-soft);color:var(--teal-d)}
+.rq-grid{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:16px;align-items:start}
+@media (max-width:900px){.rq-grid{grid-template-columns:1fr}}
+.rq-card{margin-bottom:14px}
+.rq-card h3{font:600 15px var(--fh);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.rq-tag{font:500 11px var(--fb);background:var(--navy-soft);color:var(--navy);border-radius:99px;padding:1px 8px}
+.rq-kv{display:grid;grid-template-columns:100px 1fr;gap:6px 10px;font-size:13px}
+.rq-kv span{color:var(--muted)}.rq-kv b{font-weight:500}
+.rq-auto{background:#F7F9FD;border-color:#D5DCF0}
+.rq-chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px}
+.rq-pk{border-top:1px solid var(--line2);padding:7px 0;font-size:13px;display:grid;grid-template-columns:110px 1fr;gap:0 8px}
+.rq-pk:first-of-type{border-top:0}
+.rq-pk span{font-size:11px;color:var(--muted)}
+.rq-pk i{grid-column:2;font-style:normal;color:var(--teal-d);font-size:12px}
+.rq-pk i.red{color:var(--red)}
+.rq-st-box{border:1px solid var(--line2);border-radius:10px;padding:8px;margin-bottom:8px}
+.rq-st-row{display:grid;grid-template-columns:1fr 70px 64px 64px 28px;gap:6px;margin:6px 0}
+.rq-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media (max-width:600px){.rq-sum{grid-template-columns:repeat(2,1fr)}}
+.rq-sum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.rq-sum b{font:700 24px var(--fh);display:block}.rq-sum span{font-size:12px;color:var(--muted)}
+.rq-ok{border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.rq-ok .xs{flex-basis:100%;opacity:.8}
+.rq-ok.n{background:var(--line2);color:var(--ink2)}.rq-ok.w{background:var(--yellow-soft);color:var(--yellow-d)}.rq-ok.ok{background:var(--teal-soft);color:var(--teal-d)}
+.rq-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.rq-bar .grow{flex:1}
+table.rq-t{width:100%;table-layout:fixed;border-collapse:collapse;background:var(--card);margin-bottom:12px;font-size:13px}
+table.rq-t caption{text-align:left;font:600 14px var(--fh);padding:8px 2px;caption-side:top}
+table.rq-t caption{display:table-caption}
+.rq-gall{float:right;font:400 12px var(--fb);color:var(--muted);display:inline-flex;gap:4px;align-items:center}
+table.rq-t th{text-align:left}table.rq-t th.n,table.rq-t td.n{text-align:right;white-space:nowrap}
+table.rq-t th.ck,table.rq-t td.ck{width:38px;text-align:center}
+table.rq-t th.n:nth-child(3){width:110px}table.rq-t th.n:nth-child(4){width:170px}
+table.rq-t td small{display:block;color:var(--muted);font-size:11px}
+table.rq-t tr.on td{background:var(--teal-soft)}
+@media (max-width:600px){table.rq-t th.n:nth-child(3){width:80px}table.rq-t th.n:nth-child(4){width:100px}}
+.rq-paper{display:none}
+@page rqport{size:A4 portrait;margin:10mm}
+@media print{
+  .rq-paper{display:block;page:rqport;color:#111;font:11px/1.35 var(--fb)}
+  .rq-ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px}
+  .rq-ph h2{font:700 18px var(--fh);margin:0}.rq-ps,.rq-pr{font-size:11px;color:#444}.rq-pr{text-align:right}
+  .rq-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 12px;margin-bottom:8px}
+  .rq-paper table.rq-t{border:1px solid #999;margin-bottom:6px;font-size:10.5px;break-inside:avoid}
+  .rq-paper table.rq-t caption{font-size:12px;padding:3px 0}
+  .rq-paper table.rq-t th{background:#eee;padding:2px 6px;font-weight:600}
+  .rq-paper table.rq-t td{padding:2px 6px;border-top:1px solid #ccc}
+  .rq-paper table.rq-t td small{font-size:9.5px;color:#555}
+  .rq-note{margin-top:6px}
+  .rq-sig{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px;text-align:center;break-inside:avoid}
+  .rq-ln{display:block;border-top:1px dotted #444;margin:30px 0 4px;position:relative}
+  .rq-ln em{position:absolute;left:0;right:0;top:-18px;font-style:normal;color:#0B7C6F;font-weight:600}
+}
+.eq-grid{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}
+@media (max-width:800px){.eq-grid{grid-template-columns:1fr}}
+.eq-list{display:flex;flex-direction:column;gap:2px;padding:8px}
+.eq-list button{display:flex;justify-content:space-between;gap:8px;border:0;background:none;text-align:left;padding:9px 12px;border-radius:10px;font:13px var(--fb);color:var(--ink);cursor:pointer}
+.eq-list button.on{background:var(--teal-soft);font-weight:600}
+.eq-list small{color:var(--muted)}
+.eq-list .eq-add{color:var(--teal-d);font-weight:600}
+.eq-row{display:grid;grid-template-columns:1fr 72px 80px 72px 100px 28px;gap:6px;margin-bottom:6px;align-items:center}
+.eq-row.h{font-size:12px;color:var(--muted);margin-bottom:2px}
+@media (max-width:600px){.eq-row{grid-template-columns:1fr 56px 64px 56px 28px}.eq-row>select{grid-column:1/-2}.eq-row.h span:nth-child(5){display:none}}
+.eq-ex{border:1px solid var(--line2);border-radius:10px;padding:10px;margin-bottom:10px}
+table.rq-t td.n small{white-space:normal}
