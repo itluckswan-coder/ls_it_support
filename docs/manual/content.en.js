@@ -29,8 +29,8 @@ window.MANUAL.en = {
     "title": "Sales System User Manual",
     "subtitle": "Luck Swan Resort — quotations, meeting rooms, guest rooms, catering, function sheets, staff, work roster, leave and assignments",
     "url": "https://luckswan-sales.it-luckswan.workers.dev",
-    "version": "1.15",
-    "updated": "Dec 17, 2026",
+    "version": "1.16",
+    "updated": "Dec 22, 2026",
     "intro": "The sales system is a web app that works on computers, iPads and phones. Everyone sees the same data in real time. The menus you see depend on the role and permissions the administrator gives you. This manual covers every chapter, from signing in to each department’s work, with real screenshots for every step."
   },
   "groups": [
@@ -594,10 +594,10 @@ window.MANUAL.en = {
         "Open the function sheet › tap “Equipment requisition” (next to Floor plan).",
         "The strip at the top shows every meal of the function sheet by day and time, with its status Not made / Awaiting approval / Approved and how many items are ticked — tap the meal to draw for · seminar packages are split into their breaks and meals (e.g. Standard Package = 4 breaks · 2 lunches · 1 dinner).",
         "Format: chosen from the food line — Chinese table / table set (menus priced per table) · Buffet line · Meeting break set — tap another if it is really served differently, e.g. a Thai Lunch 7 items served at tables.",
-        "Numbers: Guests, Seats per table and Spare % come from the function sheet and can be changed (a changed box has ↺ to go back to the function sheet’s number) · buffet: Hot dishes (chafing dishes), Menu items in all, and the tick “Add a place setting per seat” · table menus: tick “List equipment by dish (for setting up)” to see it dish by dish.",
+        "Numbers: Guests and Seats per table come from the function sheet and can be changed (a changed box has ↺ to go back to the function sheet’s number) · buffet: Hot dishes (chafing dishes), Menu items in all, and the tick “Add a place setting per seat” · table menus: tick “List equipment by dish (for setting up)” to see it dish by dish.",
         "Dishes the customer picked: each dish shows its category and the equipment it uses — a dish with no category is shown in red; add a keyword on the settings page.",
         "Food stations: tap “+ Rice soup station” or “+ Other station” and enter the items, quantity, unit and pieces per bundle · add a note if needed.",
-        "On the right: the summary numbers and the equipment list in groups; “Draw as” gives the bundles / packs to draw, e.g. 9 bundles (10 each · draw 90) · tick what is ready one by one, a whole group, or “Tick all”.",
+        "On the right: the summary numbers and the equipment list in groups; “Draw as” gives the bundles / packs to draw, e.g. 9 bundles (10 each · draw 90) · every “Quantity” box can be typed over; a changed one shows “↺ calculated …” to go back · tick what is ready one by one, a whole group, or “Tick all”.",
         "Tap “Save requisition” — it becomes “Awaiting approval” (changing a number or adding a station saves straight away).",
         "The head of department taps “Approve requisition” — the bar turns green “Approved by…” with the time · a change to the numbers or items after approval needs approving again (ticking does not) · “Withdraw approval” is available.",
         "Tap “Print / PDF” — an A4 sheet with tick boxes and signature boxes for Requested by · Head of Department · Issued by / store — on an approved sheet the head’s box shows “Approved in the app” with the name and time.",
@@ -629,7 +629,7 @@ window.MANUAL.en = {
         "Who can use it: administrators, sales, and users whose “Department” is Kitchen / F&B / Banquet · who can approve: administrators, the sales manager, and the heads of Banquet / Kitchen F&B.",
         "Banquet staff who cannot edit the function sheet can edit only the requisition · making a requisition does not send the function sheet back for approval.",
         "An approved requisition keeps the list as it was approved — later changes to the equipment settings do not change it.",
-        "Formulas: place settings = guests × (1 + spare %) · 1 waiter per 50 guests · 1 serving tray per 4 tables · Coke and orange juice 2 bottles a table + 10% · 1 sack of ice per 20 guests · buffet: 2 fuel blocks per chafing dish, soup bowls = guests × 1.2 · break: 1 hot-water urn per 50 people.",
+        "Formulas: place settings = guests (spare margins are off for now) · 1 waiter per 50 guests · 1 serving tray per 4 tables · Coke and orange juice 2 bottles a table · 1 sack of ice per 20 guests · buffet: 2 fuel blocks per chafing dish, soup bowls = guests · break: 1 hot-water urn per 50 people.",
         "Equipment names stay in Thai in every language (the hotel’s own data) · a Chinese-table menu with no dish list counts only the rice set, place settings and centre-table items.",
         "Meals from a package have no time or room, since the package does not set them · items priced per event (e.g. the morning ceremony) are not on the requisition."
       ]
@@ -1271,6 +1271,11 @@ window.MANUAL.en = {
     }
   ],
   "changelog": [
+    {
+      "v": "1.16",
+      "date": "Dec 22, 2026",
+      "text": "Equipment requisition: every quantity in the list can be typed over · spare margins are off for now."
+    },
     {
       "v": "1.15",
       "date": "Dec 17, 2026",
