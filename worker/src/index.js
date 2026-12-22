@@ -476,8 +476,10 @@ const LINE_SEND = {
 const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const thDate = s => { const x = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return x ? `${Number(x[3])} ${TH_M[Number(x[2]) - 1]} ${Number(x[1]) + 543}` : ''; };
 const thRange = (a, b) => !a ? '' : (!b || a === b ? thDate(a) : `${thDate(a)} – ${thDate(b)}`);
+// every notification an admin can route to a group (owner, 22 Dec 2026: one LINE OA, several groups, each with its own list)
+const LINE_EVENTS = ['quote_pending', 'quote_approved', 'quote_rejected', 'quote_custok', 'quote_eventok', 'created', 'sent', 'pending', 'approved', 'rejected', 'ack'];
 function lineText(e) {
-  if (!LINE_SEND[e.event]) return '';
+  if (!LINE_EVENTS.includes(e.event) && e.event !== 'test') return '';
   if (e.event === 'test') return ['🔔 ทดสอบการแจ้งเตือนจาก LUX', e.by ? 'โดย ' + e.by : '', 'ถ้าเห็นข้อความนี้ แปลว่า LUX → LINE ทำงานครบ'].filter(Boolean).join('\n');
   const b = e.beo || {}, q = e.quote || {}, lines = [];
   if (e.kind === 'quote') {
@@ -503,11 +505,23 @@ function lineText(e) {
   return lines.filter(Boolean).join('\n').slice(0, 4900);
 }
 // LINE_API_URL is only for tests on this machine (a stand-in for LINE); anything else goes to LINE itself
-const lineApi = env => { const u = String(env.LINE_API_URL || '').trim(); return /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u) ? u : 'https://api.line.me/v2/bot/message/push'; };
-async function pushLine(env, events) {
-  const token = String(env.LINE_CHANNEL_TOKEN || '').trim(); if (!token) return [];
-  const to = String(env.LINE_GROUP_ID || '').trim() || LINE_GROUP;
-  return Promise.all(events.map(async e => {
+const lineLocal = env => { const u = String(env.LINE_API_URL || '').trim(); return /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u) ? u : ''; };
+const lineApi = env => lineLocal(env) || 'https://api.line.me/v2/bot/message/push';
+const lineBase = env => lineLocal(env) ? new URL(lineLocal(env)).origin : 'https://api.line.me';
+const lineToken = env => String(env.LINE_CHANNEL_TOKEN || '').trim();
+// the groups an admin gave notifications to; none chosen yet = the one group as before (LINE_GROUP_ID, else LINE_GROUP)
+async function lineRoutes(env) {
+  let rows = [];
+  try { rows = (await env.DB.prepare("SELECT id, ev FROM line_groups WHERE left_at IS NULL AND ev IS NOT NULL AND ev != '[]'").all()).results || []; } catch (e) { rows = []; }
+  const out = rows.map(r => { let ev = []; try { ev = JSON.parse(r.ev); } catch (e) { /* none */ } return { to: r.id, ev: Array.isArray(ev) ? ev : [] }; }).filter(r => r.ev.length);
+  return out.length ? out : [{ to: String(env.LINE_GROUP_ID || '').trim() || LINE_GROUP, ev: Object.keys(LINE_SEND).filter(k => LINE_SEND[k] && k !== 'test') }];
+}
+async function pushLine(env, events, only) {
+  const token = lineToken(env); if (!token) return [];
+  const routes = only ? [{ to: only, ev: ['test'] }] : await lineRoutes(env);
+  const jobs = [];
+  for (const e of events) for (const r of routes) if (e.event === 'test' ? (only || r === routes[0]) : r.ev.includes(e.event)) jobs.push([r.to, e]);
+  return Promise.all(jobs.map(async ([to, e]) => {
     const text = lineText(e); if (!text) return null;
     try {
       const r = await fetch(lineApi(env), { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ to, messages: [{ type: 'text', text }] }) });
@@ -516,6 +530,38 @@ async function pushLine(env, events) {
       return { status: r.status, ok: r.ok, body };
     } catch (err) { console.error('line', err.message); return { ok: false, error: String(err.message || err).slice(0, 200) }; }
   }));
+}
+/* The LINE webhook (owner, 22 Dec 2026): LINE calls it when the bot joins, leaves or hears from a group, signed with the
+ * channel secret (LINE_CHANNEL_SECRET). It only notes the group's ID and name so an admin can choose what each group gets:
+ * nothing from LINE is shown to anyone else or acted on. Unsigned or wrongly signed calls change nothing. */
+async function lineWebhook(req, env, ctx) {
+  const secret = String(env.LINE_CHANNEL_SECRET || '').trim(), raw = await req.text();
+  if (!secret || raw.length > 200000) return json({ ok: false });
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(raw)));
+  const want = btoa(String.fromCharCode(...mac)), got = String(req.headers.get('x-line-signature') || '');
+  let diff = want.length === got.length ? 0 : 1; if (!diff) for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ got.charCodeAt(i);
+  if (diff) return json({ ok: false }, 401);
+  let body; try { body = JSON.parse(raw); } catch (e) { return json({ ok: false }, 400); }
+  const seen = {};
+  for (const e of (body && Array.isArray(body.events) ? body.events : []).slice(0, 50)) {
+    const s = e && e.source, id = s && s.type === 'group' ? String(s.groupId || '') : '';
+    if (/^C[0-9a-f]{32}$/.test(id)) seen[id] = e.type === 'leave' ? 'leave' : seen[id] || 'here';
+  }
+  const ids = Object.keys(seen); if (!ids.length) return json({ ok: true });
+  const stm = [];
+  for (const id of ids) {
+    if (seen[id] === 'leave') stm.push(env.DB.prepare('UPDATE line_groups SET left_at = ? WHERE id = ?').bind(now(), id));
+    else stm.push(env.DB.prepare('INSERT INTO line_groups (id, seen) SELECT ?, ? WHERE (SELECT COUNT(*) FROM line_groups) < 50 ON CONFLICT(id) DO UPDATE SET seen = excluded.seen, left_at = NULL').bind(id, now()));
+  }
+  await env.DB.batch(stm);
+  const names = (async () => { for (const id of ids.filter(i => seen[i] !== 'leave')) { const nm = await lineGroupName(env, id); if (nm) await env.DB.prepare('UPDATE line_groups SET name = ? WHERE id = ?').bind(nm, id).run(); } })().catch(e => console.error('line', e.message));
+  if (ctx && ctx.waitUntil) ctx.waitUntil(names);
+  return json({ ok: true });
+}
+async function lineGroupName(env, id) {
+  const tok = lineToken(env); if (!tok) return '';
+  try { const r = await fetch(lineBase(env) + '/v2/bot/group/' + id + '/summary', { headers: { authorization: 'Bearer ' + tok } }); if (!r.ok) return ''; const j = await r.json(); return String(j.groupName || '').slice(0, 100); } catch (e) { return ''; }
 }
 async function notifyQuote(env, user, req, out, prev) {
   const ev = [];
@@ -719,6 +765,8 @@ async function api(req, env, url, ctx) {
   let ri;
   if ((ri = /^\/api\/images\/([0-9a-f]{32})$/.exec(path)) && m === 'GET') return getImage(env, ri[1]);
 
+  if (path === '/api/line-webhook' && m === 'POST') return lineWebhook(req, env, ctx);
+
   const user = await authUser(req, env);
   if (path === '/api/logout' && m === 'POST') { await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(user._tokenHash).run(); return json({ ok: true }); }
   if (path === '/api/state' && m === 'GET') {
@@ -780,8 +828,30 @@ async function api(req, env, url, ctx) {
     const raw = String(env.LINE_CHANNEL_TOKEN || ''), tok = raw.trim();
     const info = { tokenSet: !!tok, tokenSpaces: raw !== tok, ownGroup: !!String(env.LINE_GROUP_ID || '').trim() };
     if (!tok) return json(Object.assign(info, { ok: false, why: 'no_token' }));
-    const [r] = await pushLine(env, [{ event: 'test', by: user.name || '', at: now() }]);
+    const body = await readJson(req).catch(() => ({})), gid = body && typeof body.group === 'string' && /^C[0-9a-f]{32}$/.test(body.group) ? body.group : '';
+    const [r] = await pushLine(env, [{ event: 'test', by: user.name || '', at: now() }], gid || undefined);
     return json(Object.assign(info, r || { ok: false, why: 'not_sent' }));
+  }
+  // admin: the LINE groups the bot is in and which notifications each gets
+  if (path === '/api/line-groups') {
+    if (user.role !== 'admin') fail(403, 'เฉพาะผู้ดูแลระบบ');
+    if (m === 'PUT') {
+      const b = await readJson(req), id = String(b.id || '');
+      if (!/^C[0-9a-f]{32}$/.test(id)) fail(400, 'รหัสกลุ่มไม่ถูกต้อง');
+      if (b.remove) await env.DB.prepare('DELETE FROM line_groups WHERE id = ?').bind(id).run();
+      else {
+        const ev = Array.isArray(b.ev) ? LINE_EVENTS.filter(k => b.ev.includes(k)) : [];
+        await env.DB.prepare('UPDATE line_groups SET ev = ? WHERE id = ?').bind(JSON.stringify(ev), id).run();
+      }
+      await audit(env, user, 'settings', 'line', b.remove ? 'remove-group' : 'group-events', id);
+    }
+    const rows = (await env.DB.prepare('SELECT id, name, seen, left_at, ev FROM line_groups ORDER BY seen DESC LIMIT 50').all()).results || [];
+    // names LINE did not give yet (the bot joined before the name lookup): ask again, a few at a time
+    const tok = lineToken(env);
+    if (tok) for (const r of rows.filter(r => !r.name && !r.left_at).slice(0, 5)) { r.name = await lineGroupName(env, r.id); if (r.name) await env.DB.prepare('UPDATE line_groups SET name = ? WHERE id = ?').bind(r.name, r.id).run(); }
+    return json({ groups: rows.map(r => ({ id: r.id, name: r.name || '', seen: r.seen, left: r.left_at || '', ev: (() => { try { return JSON.parse(r.ev || '[]'); } catch (e) { return []; } })() })),
+      events: LINE_EVENTS, oldDefault: Object.keys(LINE_SEND).filter(k => LINE_SEND[k] && k !== 'test'), tokenSet: !!tok, secretSet: !!String(env.LINE_CHANNEL_SECRET || '').trim(),
+      webhook: new URL(req.url).origin + '/api/line-webhook' });
   }
   if (path === '/api/audit' && m === 'GET') {
     const kind = url.searchParams.get('kind'), id = url.searchParams.get('id');
