@@ -117,12 +117,20 @@
   }
 
   /* ---------- the calculation (the hotel's banquet calculator) ---------- */
-  function calc(b, m, r) {
-    const x = inputs(m, r), g = x.g, sets = up(g * (1 + x.bf)), T = x.tables, groups = [], miss = [];
+  // the spare margins (spare % on place settings, soup bowls × 1.2, soft drinks + 10%, 4 extra spoons) are switched off for
+  // now (owner, 22 Dec 2026): set SPARE to true to bring them and the "เผื่อสำรอง %" box back
+  const SPARE = false;
+  // a number typed on a row (r.q) is kept by its group (without the counts in the title), item and unit
+  const qKey = (t, it) => String(t).replace(/^\d+\. /, '').replace(/ \([^()]*\)$/, '') + '|' + it[0] + '|' + it[2];
+  function calc(b, m, r, spare) {
+    if (spare === undefined) spare = SPARE;
+    const x = inputs(m, r), g = x.g; if (!spare) x.bf = 0;
+    const more = (n, k) => spare ? up(n * k) : n, setsU = spare ? 'ชุด (เผื่อ ' + Math.round(x.bf * 100) + '%)' : 'ชุด';
+    const sets = up(g * (1 + x.bf)), T = x.tables, groups = [], miss = [];
     let sum = [];
     const row = (n, q, u, bs, note, bw) => [n, q, u, bs || 0, note || '', bw || ''];
     if (m.fmt === 'A') {
-      sum = [['จำนวนแขก', g, 'คน'], ['จำนวนโต๊ะ', T, 'โต๊ะ (' + x.seats + ' ที่นั่ง)'], ['ชุดประจำที่นั่ง', sets, 'ชุด (เผื่อ ' + Math.round(x.bf * 100) + '%)'], ['พนักงานเสิร์ฟ', up(g / 50), 'คน (1 คน/50 แขก)']];
+      sum = [['จำนวนแขก', g, 'คน'], ['จำนวนโต๊ะ', T, 'โต๊ะ (' + x.seats + ' ที่นั่ง)'], ['ชุดประจำที่นั่ง', sets, setsU], ['พนักงานเสิร์ฟ', up(g / 50), 'คน (1 คน/50 แขก)']];
       groups.push(['ชุดอุปกรณ์ประจำที่นั่ง (× ' + sets + ' ชุด)', [row('จานข้าว', sets, 'ใบ'), row('ช้อน', sets, 'คัน', 10), row('ส้อม', sets, 'คัน', 10), row('ถ้วยแบ่งซุป', sets, 'ใบ'), row('ช้อนซุปขาว', sets, 'คัน', 10), row('แก้วน้ำ', sets, 'ใบ')]]);
       groups.push(['อุปกรณ์กลางโต๊ะ (' + T + ' โต๊ะ)', [row('แป้นหมุน', T, 'ชุด', 0, '1 ชุด/โต๊ะ'), row('กล่องทิชชู่', T, 'กล่อง', 0, '1 กล่อง/โต๊ะ'), row('ไม้จิ้มฟัน', T, 'ชุด', 0, '1 ชุด/โต๊ะ'), row('ป้ายเมนูวางโต๊ะ', T, 'อัน', 0, '1 อัน/โต๊ะ'), row('ป้ายเลขโต๊ะ', T, 'อัน', 0, '1 อัน/โต๊ะ')]]);
       // what each dish needs: its category's list (or an exception for that dish); the rice set goes with every table menu
@@ -154,31 +162,42 @@
       groups.push(['เครื่องดื่ม Softdrink & น้ำแข็ง', [
         row('น้ำเปล่า', g, 'ขวด', 12, 'คนละ 1 ขวด — เซตโต๊ะ 4 ขวด/โต๊ะ (' + T * 4 + ' ขวด) · สำรองเติม ' + Math.max(0, g - T * 4) + ' ขวด', 'แพ็ก'),
         row('โซดา', g, 'ขวด', 24, 'คนละ 1 ขวด — เซตโต๊ะ 4 ขวด/โต๊ะ (' + T * 4 + ' ขวด) · สำรองเติม ' + Math.max(0, g - T * 4) + ' ขวด', 'แพ็ก'),
-        row('โค้ก', up(T * 2 * 1.1), 'ขวด', 6, '2 ขวด/โต๊ะ (' + T * 2 + ' ขวด) + เผื่อ 10%', 'แพ็ก'),
-        row('น้ำส้ม', up(T * 2 * 1.1), 'ขวด', 6, '2 ขวด/โต๊ะ (' + T * 2 + ' ขวด) + เผื่อ 10%', 'แพ็ก'),
+        row('โค้ก', more(T * 2, 1.1), 'ขวด', 6, '2 ขวด/โต๊ะ (' + T * 2 + ' ขวด)' + (spare ? ' + เผื่อ 10%' : ''), 'แพ็ก'),
+        row('น้ำส้ม', more(T * 2, 1.1), 'ขวด', 6, '2 ขวด/โต๊ะ (' + T * 2 + ' ขวด)' + (spare ? ' + เผื่อ 10%' : ''), 'แพ็ก'),
         row('รถเข็นบาร์น้ำ', up(T / 2), 'คัน', 0, '1 คัน ใช้งาน 2 โต๊ะ'),
         row('ถังน้ำแข็ง', up(T * 1.5), 'ถัง', 0, '1.5 ถัง/โต๊ะ (เผื่อแช่เบียร์/ไวน์)'),
         row('น้ำแข็งกระสอบ (หลอดใหญ่)', up(g / 20), 'กระสอบ', 0, '1 กระสอบ ต่อแขก 20 คน')]]);
     } else if (m.fmt === 'B') {
-      sum = [['จำนวนแขก', g, 'คน'], ['ถาดอุ่นอาหาร', x.dishes, 'ใบ'], ['ถ้วยแบ่งซุป', up(g * 1.2), 'ใบ'], ['พนักงานเสิร์ฟ', up(g / 50), 'คน (1 คน/50 แขก)']];
+      sum = [['จำนวนแขก', g, 'คน'], ['ถาดอุ่นอาหาร', x.dishes, 'ใบ'], ['ถ้วยแบ่งซุป', more(g, 1.2), 'ใบ'], ['พนักงานเสิร์ฟ', up(g / 50), 'คน (1 คน/50 แขก)']];
       groups.push(['อุปกรณ์ไลน์อาหาร', [row('ถาดอุ่นอาหาร Full-Size (Chafing Dish)', x.dishes, 'ใบ', 0, '1 ใบ/กับข้าว 1 อย่าง'), row('แอลกอฮอล์ก้อน', x.dishes * 2, 'ก้อน', 0, '2 ก้อน/ถาด'),
-        row('ถาดหลุมซุปทรงลึก', 1, 'ชุด', 0, '1 ชุด/ไลน์'), row('กระบวยตักซุป', 2, 'อัน', 0, '2 อัน/ชุดซุป'), row('ถ้วยแบ่งซุป', up(g * 1.2), 'ใบ', 0, 'จำนวนแขก × 1.2')]]);
-      groups.push(['อุปกรณ์ตัก & ป้ายเมนู (' + x.menus + ' เมนู)', [row('ช้อนกลาง / ที่คีบ', x.menus * 2 + 4, 'อัน', 10, '2 อัน/เมนู + สำรอง 4 อัน'), row('ป้ายชื่อเมนูอะคริลิก', x.menus, 'อัน', 0, '1 อัน/เมนู')]]);
+        row('ถาดหลุมซุปทรงลึก', 1, 'ชุด', 0, '1 ชุด/ไลน์'), row('กระบวยตักซุป', 2, 'อัน', 0, '2 อัน/ชุดซุป'), row('ถ้วยแบ่งซุป', more(g, 1.2), 'ใบ', 0, spare ? 'จำนวนแขก × 1.2' : '1 ใบ/คน')]]);
+      groups.push(['อุปกรณ์ตัก & ป้ายเมนู (' + x.menus + ' เมนู)', [row('ช้อนกลาง / ที่คีบ', x.menus * 2 + (spare ? 4 : 0), 'อัน', 10, '2 อัน/เมนู' + (spare ? ' + สำรอง 4 อัน' : '')), row('ป้ายชื่อเมนูอะคริลิก', x.menus, 'อัน', 0, '1 อัน/เมนู')]]);
       if (x.seatSet) groups.push(['ชุดอุปกรณ์ประจำที่นั่ง (× ' + sets + ' ชุด)', [row('จานอาหาร', sets, 'ใบ'), row('ช้อน', sets, 'คัน', 10), row('ส้อม', sets, 'คัน', 10), row('แก้วน้ำ', sets, 'ใบ')]]);
     } else {
-      sum = [['จำนวนแขก', g, 'คน'], ['ชุดเบรก', sets, 'ชุด (เผื่อ ' + Math.round(x.bf * 100) + '%)'], ['ขนมเบรก', sets * 2, 'ชิ้น'], ['หม้อต้มน้ำร้อน', up(g / 50), 'หม้อ']];
+      sum = [['จำนวนแขก', g, 'คน'], ['ชุดเบรก', sets, setsU], ['ขนมเบรก', sets * 2, 'ชิ้น'], ['หม้อต้มน้ำร้อน', up(g / 50), 'หม้อ']];
       groups.push(['ชุดเบรกต่อคน (× ' + sets + ' ชุด)', [row('จานสี่เหลี่ยมจัตุรัส', sets, 'ใบ'), row('ถ้วยกาแฟขาว', sets, 'ใบ'), row('ช้อนกาแฟ', sets, 'คัน', 10), row('กระดาษรองขนมโลโก้โรงแรม', sets, 'แผ่น'), row('กระดาษทิชชู่รองแก้ว', sets, 'แผ่น')]]);
       groups.push(['เครื่องปรุง & ขนม', [row('ซองครีมเทียม', sets, 'ซอง', 0, '1 ซอง/ชุด'), row('ซองน้ำตาลทราย', sets, 'ซอง', 0, '1 ซอง/ชุด'), row('ขนมเบรก', sets * 2, 'ชิ้น', 0, '2 ชิ้น/ชุด')]]);
       groups.push(['อุปกรณ์ส่วนกลาง', [row('หม้อต้มน้ำร้อนสเตนเลส', up(g / 50), 'หม้อ', 0, '1 หม้อ/50 คน')]]);
     }
-    for (const st of (r && r.st) || []) {
-      const rows = (st.it || []).filter(it => String(it[0] || '').trim() && num(it[1], 0) > 0).map(it => row(String(it[0]).trim(), Math.ceil(num(it[1], 0)), String(it[2] || '').trim() || 'ชิ้น', Math.round(num(it[3], 0))));
+    // numbers typed over the calculated ones; the calculated one stays in the row's 7th place for "↺"
+    const typed = (r && r.q) || {};
+    groups.forEach(([t, rows]) => rows.forEach(it => { const v = typed[qKey(t, it)]; if (v != null && v !== it[1]) { it[6] = it[1]; it[1] = v; } }));
+    const stAt = {}; // group index → the station's place in r.st and its rows' places: those numbers live in the station itself
+    for (const [si, st] of ((r && r.st) || []).entries()) {
+      const its = (st.it || []).map((it, ii) => [it, ii]).filter(([it]) => String(it[0] || '').trim() && num(it[1], 0) > 0);
+      if (its.length) stAt[groups.length] = [si, its.map(z => z[1])];
+      const rows = its.map(([it]) => row(String(it[0]).trim(), Math.ceil(num(it[1], 0)), String(it[2] || '').trim() || 'ชิ้น', Math.round(num(it[3], 0))));
       if (rows.length) groups.push([(st.n || '').trim() || 'ซุ้มอาหาร', rows]);
     }
-    return { x, sum, groups: groups.map((gr, n) => [(n + 1) + '. ' + gr[0], gr[1]]), miss };
+    return { x, sum, groups: groups.map((gr, n) => [(n + 1) + '. ' + gr[0], gr[1]]), miss, stAt };
   }
   // an approved requisition prints and shows the list as it was approved
-  const listOf = (b, m, r) => r && r.ok && r.snap ? Object.assign(calc(b, m, r), { groups: r.snap }) : calc(b, m, r);
+  // (one approved while the spare margins were on keeps its summary numbers too)
+  function listOf(b, m, r) {
+    if (!(r && r.ok && r.snap)) return calc(b, m, r);
+    const c = calc(b, m, r), old = calc(b, m, r, true), is = z => JSON.stringify(z.groups) === JSON.stringify(r.snap);
+    return Object.assign(!is(c) && is(old) ? old : c, { groups: r.snap });
+  }
   const tickKey = (gi, it) => gi + ':' + it[0];
   const bundle = (q, bs, unit, bw) => { if (!(bs > 0 && q > 0)) return ''; const nb = up(q / bs), rem = q % bs; bw = bw || 'มัด'; return `<b>${nb}</b> ${bw}<small>${bw}ละ ${bs} ${H(unit)}${rem ? ' · เบิกเต็ม ' + nb * bs : ''}</small>`; };
 
@@ -196,11 +215,28 @@
       r.by = me.id; r.byName = me.name; r.at = U.nowTH();
     }
     b.reqs = Object.assign({}, b.reqs, { [k]: r });
-    Store.save(); App.render();
+    Store.save();
+    if (!(opts && opts.later)) { App.render(); return; }
+    // typing down the list: draw once the next box has the focus, then give it back
+    setTimeout(() => {
+      const a = document.activeElement, id = a && a.id, tick = a && a.dataset.change === 'rqTick' ? a.dataset.k : null;
+      App.render();
+      const n = id ? document.getElementById(id) : tick && [...document.querySelectorAll('[data-change=rqTick]')].find(z => z.dataset.k === tick);
+      if (n) { n.focus({ preventScroll: true }); if (n.classList.contains('rq-q')) n.select(); }
+    }, 0);
   }
   const ui = () => App.state.ui.req || (App.state.ui.req = {});
 
+  // Enter goes to the next number down the list (Shift + Enter: up)
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !e.target.classList || !e.target.classList.contains('rq-q')) return;
+    e.preventDefault();
+    const l = [...document.querySelectorAll('.rq-q')], n = l[l.indexOf(e.target) + (e.shiftKey ? -1 : 1)];
+    if (n) { n.focus(); n.select(); } else e.target.blur();
+  });
+
   /* ---------- the page ---------- */
+  const unitL = u => g.I18N && g.I18N.lang !== 'th' && g.I18N.reqUnit ? g.I18N.reqUnit(u, g.I18N.lang) : u;
   const dt = s => s ? U.fmtD(s) : '';
   const fn = b => (App.fnNo && App.fnNo(b)) || b.id;
   function paper(b, q, m, r, c) {
@@ -246,7 +282,7 @@
           <span>ห้องจัดงาน</span><b>${H(m.place || roomTxt(b, q) || '-')}</b><span>มื้ออาหาร</span><b>${H(mName(m))}</b><span>รูปแบบงาน</span><b class="rq-fmt">${Object.keys(FMT).map(f => `<button class="chip${m.fmt === f ? ' on' : ''}" data-act="rqFmt" data-v="${f}" aria-pressed="${m.fmt === f}">${FMT[f]}</button>`).join('')}</b>
           <span>ผู้เบิก</span><b>${H((r && r.byName) || me.name)}</b></div></section>
         <section class="card pad rq-card"><h3>ตัวเลขคำนวณ</h3><div class="grid g3">
-          ${fld('จำนวนแขก', 'g', x.g, x.a.g)}${m.fmt === 'A' ? fld('ที่นั่งต่อโต๊ะ', 'seats', x.seats, x.a.seats) : ''}${m.fmt !== 'B' || x.seatSet ? fld('เผื่อสำรอง %', 'bf', Math.round(x.bf * 100)) : ''}
+          ${fld('จำนวนแขก', 'g', x.g, x.a.g)}${m.fmt === 'A' ? fld('ที่นั่งต่อโต๊ะ', 'seats', x.seats, x.a.seats) : ''}${SPARE && (m.fmt !== 'B' || x.seatSet) ? fld('เผื่อสำรอง %', 'bf', Math.round(x.bf * 100)) : ''}
           ${m.fmt === 'B' ? fld('กับข้าวในถาดอุ่น', 'dishes', x.dishes) + fld('เมนูทั้งหมด', 'menus', x.menus) : ''}</div>
           ${m.fmt === 'B' ? `<label class="rq-chk"><input type="checkbox" data-change="rqFlag" data-k="seatSet" ${x.seatSet ? 'checked' : ''}> เพิ่มชุดประจำที่นั่ง (จาน ช้อน ส้อม แก้ว)</label>` : ''}
           ${m.fmt === 'A' ? `<label class="rq-chk"><input type="checkbox" data-change="rqFlag" data-k="byDish" ${x.byDish ? 'checked' : ''}> แยกอุปกรณ์ตามเมนู (สำหรับจัดหน้างาน)</label>` : ''}
@@ -273,7 +309,7 @@
           ${!r ? '<button class="btn teal sm" data-act="rqSave">บันทึกใบเบิก</button>' : ''}<button class="btn red sm" data-act="rqPrint">พิมพ์ / PDF</button></div>
         ${c.groups.map(([t, rows], gi) => { const on = rows.filter(it => tk[tickKey(gi, it)]).length;
           return `<table class="tbl rq-t"><caption><span>${H(t)}</span><label class="rq-gall"><input type="checkbox" data-change="rqTickG" data-g="${gi}" ${on && on === rows.length ? 'checked' : ''}> ทั้งหมด</label></caption><thead><tr><th class="ck">✓</th><th>รายการ</th><th class="n">จำนวน</th><th class="n">เบิกเป็น</th></tr></thead><tbody>
-          ${rows.map(it => `<tr class="${tk[tickKey(gi, it)] ? 'on' : ''}"><td class="ck"><input type="checkbox" data-change="rqTick" data-k="${H(tickKey(gi, it))}" ${tk[tickKey(gi, it)] ? 'checked' : ''} aria-label="${H(it[0])}"></td><td>${H(it[0])}${it[4] ? `<small>${H(it[4])}</small>` : ''}</td><td class="n">${U.n(it[1])}&nbsp;${H(it[2])}</td><td class="n">${bundle(it[1], it[3], it[2], it[5]) || '<span class="muted">—</span>'}</td></tr>`).join('')}</tbody></table>`; }).join('')}`;
+          ${rows.map((it, ri) => `<tr class="${tk[tickKey(gi, it)] ? 'on' : ''}"><td class="ck"><input type="checkbox" data-change="rqTick" data-k="${H(tickKey(gi, it))}" ${tk[tickKey(gi, it)] ? 'checked' : ''} aria-label="${H(it[0])}"></td><td>${H(it[0])}${it[4] ? `<small>${H(it[4])}</small>` : ''}</td><td class="n"><span class="rq-qty"><input class="input rq-q${it[6] != null ? ' ed' : ''}" id="rqq-${gi}-${ri}" inputmode="numeric" autocomplete="off" value="${H(String(it[1]))}" data-change="rqQty" data-g="${gi}" data-i="${ri}" aria-label="จำนวน ${H(it[0])}"><span data-noi18n>${H(unitL(it[2]))}</span></span>${it[6] != null ? `<button class="rq-rv" data-act="rqQRv" data-g="${gi}" data-i="${ri}" title="กลับไปใช้ตัวเลขที่ระบบคำนวณ">↺ ระบบคำนวณ ${U.n(it[6])}</button>` : ''}</td><td class="n">${bundle(it[1], it[3], it[2], it[5]) || '<span class="muted">—</span>'}</td></tr>`).join('')}</tbody></table>`; }).join('')}`;
       return head(' · เลือกมื้อที่จะเบิก ระบบคำนวณจากใบฟังก์ชันให้') + chips + `<div class="rq-grid no-print"><div>${left}</div><div>${right}</div></div>` + paper(b, q, m, r, c);
     }
   };
@@ -321,14 +357,28 @@
   const cleanTxt = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
   const cleanNum = v => { const n = Math.round(num(v, 0)); return Math.max(0, Math.min(99999, n)); };
   const curCat = list => list[Math.min(list.length - 1, Math.max(0, Number(ui().cat) || 0))];
+  // the number of one row of the list: v = null goes back to the calculated one
+  function setQty(el, v, opts) {
+    const b = curB(), k = App.state.params[1], m = b && mealOf(b, k); if (!m) return;
+    const r0 = reqOf(b, k), c = listOf(b, m, r0), gi = Number(el.dataset.g), ri = Number(el.dataset.i), gr = c.groups[gi], it = gr && gr[1][ri]; if (!it) return;
+    if (v === it[1] || (v == null && (c.stAt[gi] || it[6] == null))) { el.value = it[1]; return; }
+    setReq(r => {
+      const at = c.stAt[gi];
+      if (at) { r.st[at[0]].it[at[1][ri]][1] = v; return; }
+      const q = Object.assign({}, r.q), key = qKey(gr[0], it);
+      if (v == null || v === it[6]) delete q[key]; else q[key] = v;
+      if (Object.keys(q).length) r.q = q; else delete r.q;
+    }, opts);
+  }
   Object.assign(App.ACT, {
     rqSave() { setReq(() => {}); App.toast('บันทึกใบเบิกแล้ว · รอหัวหน้าแผนกอนุมัติ'); },
+    rqQRv(el) { setQty(el, null); },
     rqRv(el) { setReq(r => { delete r[el.dataset.k]; }); },
     // the format the meal is served in; back to the guessed one clears it (guests and seats typed for the old format go too)
     rqFmt(el) {
       const b = curB(), k = App.state.params[1], m0 = b && meals(b).find(x => x.key === k), v = el.dataset.v; if (!m0 || !FMT[v]) return;
       const r = reqOf(b, k); if ((r && r.fmt || m0.fmt) === v) return;
-      setReq(x => { if (v === m0.fmt) delete x.fmt; else x.fmt = v; delete x.seats; delete x.byDish; });
+      setReq(x => { if (v === m0.fmt) delete x.fmt; else x.fmt = v; delete x.seats; delete x.byDish; delete x.q; });
     },
     rqPrint() { setTimeout(() => window.print(), 50); },
     rqOk() {
@@ -357,6 +407,7 @@
     eqExDel(el) { setCats(l => { const c = curCat(l); c.ex = (c.ex || []).filter((x, i) => i !== Number(el.dataset.e)); }); }
   });
   Object.assign(App.CHG, {
+    rqQty(el) { const v = String(el.value).replace(/[^\d.]/g, ''); setQty(el, v === '' ? null : cleanNum(v), { later: true }); },
     rqSet(el) { const k = el.dataset.k, v = String(el.value).replace(/[^\d.]/g, ''); setReq(r => { if (v === '') delete r[k]; else r[k] = Math.min(k === 'bf' ? 100 : 99999, Number(v) || 0); }); },
     rqFlag(el) { const k = el.dataset.k; setReq(r => { if (k === 'seatSet') { if (el.checked) delete r.seatSet; else r.seatSet = false; } else if (el.checked) r[k] = true; else delete r[k]; }); },
     rqNote(el) { setReq(r => { const v = el.value.slice(0, 1000); if (v.trim()) r.note = v; else delete r.note; }); },
