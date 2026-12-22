@@ -355,6 +355,7 @@
     const fn = App.ACT[el.dataset.act];
     if (fn) { if (el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault(); fn(el, e); }
   });
+  App.CHG.lineEv = el => App.ACT.lineEvSet(el);
   document.addEventListener('change', e => { const el = e.target.closest('[data-change]'); if (el && App.CHG[el.dataset.change]) App.CHG[el.dataset.change](el, e); });
   document.addEventListener('input', e => { const el = e.target.closest('[data-input]'); if (el && App.INP[el.dataset.input]) App.INP[el.dataset.input](el, e); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { App.closeModal(); const d = document.querySelector('.drawer'); if (d) App.ACT.closeDrawer(); } });
@@ -399,7 +400,7 @@
         <button data-act="exportData">สำรองข้อมูล (ดาวน์โหลด)</button>
         ${!cloud || me.role === 'admin' ? `<button data-act="importData">${cloud ? 'นำเข้าข้อมูลสำรองขึ้นคลาวด์' : 'นำเข้าข้อมูลสำรอง'}</button>` : ''}
         ${me.role === 'admin' && !cloud ? '<button data-act="resetData">รีเซ็ตเป็นข้อมูลตัวอย่าง</button>' : ''}
-        ${me.role === 'admin' && cloud ? '<button data-act="lineTest">ทดสอบแจ้งเตือน LINE</button>' : ''}
+        ${me.role === 'admin' && cloud ? '<button data-act="lineGroups">ตั้งค่ากลุ่ม LINE ที่รับแจ้งเตือน</button><button data-act="lineTest">ทดสอบแจ้งเตือน LINE</button>' : ''}
         <button data-act="logout" style="color:var(--red)">ออกจากระบบ</button>`;
       document.body.appendChild(p);
     },
@@ -434,6 +435,53 @@
         ${warn.map(w => `<div class="note red" style="margin-bottom:8px">${H(w)}</div>`).join('')}
         <div class="small muted" style="line-height:1.7">Token ในระบบ: ${r.tokenSet ? 'ตั้งแล้ว' : 'ยังไม่ได้ตั้ง'} · กลุ่ม: ${r.ownGroup ? 'ตาม LINE_GROUP_ID' : 'กลุ่มเดิมที่ใช้อยู่'}${b ? '<br>LINE ตอบ: ' + H(b) : ''}</div>
         <div class="acts"><button class="btn dark" data-act="closeModal">ปิด</button></div>`);
+    },
+    // admin (owner, 22 Dec 2026): the LINE groups the bot is in, and which notifications each one gets
+    async lineGroups(el, keep) {
+      document.querySelector('.pop')?.remove();
+      if (!keep) App.modal('<h2>กลุ่ม LINE ที่รับแจ้งเตือน</h2><div class="muted">กำลังโหลด…</div>');
+      let r; try { r = await g.API.req('GET', 'line-groups'); } catch (e) { App.modal(`<h2>กลุ่ม LINE ที่รับแจ้งเตือน</h2><div class="note red">${H(e.message)}</div><div class="acts"><button class="btn dark" data-act="closeModal">ปิด</button></div>`); return; }
+      App._lg = r;
+      const EV = { quote_pending: 'ใบเสนอราคา · ส่งขออนุมัติ', quote_approved: 'ใบเสนอราคา · อนุมัติแล้ว', quote_rejected: 'ใบเสนอราคา · ถูกตีกลับ',
+        quote_custok: 'ใบเสนอราคา · ลูกค้ายืนยันการจอง', quote_eventok: 'ใบเสนอราคา · อนุมัติจัดงาน', created: 'ใบฟังก์ชัน · สร้างใหม่',
+        sent: 'ใบฟังก์ชัน · ส่งให้แผนก / แก้ไขครั้งใหม่', pending: 'ใบฟังก์ชัน · แก้ไขรออนุมัติ', approved: 'ใบฟังก์ชัน · อนุมัติแล้ว',
+        rejected: 'ใบฟังก์ชัน · ถูกตีกลับ', ack: 'ใบฟังก์ชัน · แผนกกดรับทราบ' };
+      const live = r.groups.filter(x => !x.left), any = live.some(x => x.ev.length);
+      const card = x => `<div class="card" style="padding:10px 12px;margin-bottom:10px${x.left ? ';opacity:.55' : ''}">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${H(x.name || 'กลุ่ม (ยังไม่ทราบชื่อ)')}</b>
+            ${x.left ? '<span class="pill red">บอทออกจากกลุ่มแล้ว</span>' : x.ev.length ? `<span class="pill green">รับ ${x.ev.length} เรื่อง</span>` : '<span class="pill">ยังไม่รับแจ้งเตือน</span>'}
+            <span class="small muted" style="margin-left:auto">พบล่าสุด ${H(U.fmtD(x.seen.slice(0, 10)))}</span></div>
+          ${x.left ? '' : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 12px;margin:8px 0">${r.events.map(k => `<label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-change="lineEv" data-g="${x.id}" data-k="${k}" ${x.ev.includes(k) ? 'checked' : ''}> ${H(EV[k] || k)}</label>`).join('')}</div>`}
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${x.left ? '' : `<button class="btn sm" data-act="lineEvAll" data-g="${x.id}" data-k="quote">ใบเสนอราคาทั้งหมด</button><button class="btn sm" data-act="lineEvAll" data-g="${x.id}" data-k="beo">ใบฟังก์ชันทั้งหมด</button><button class="btn sm" data-act="lineEvAll" data-g="${x.id}" data-k="none">ไม่รับเลย</button><button class="btn sm" data-act="lineGTest" data-g="${x.id}">ส่งข้อความทดสอบ</button>`}
+            <button class="btn sm" data-act="lineGDel" data-g="${x.id}" style="color:var(--red)">ลบออกจากรายการ</button></div></div>`;
+      App.modal(`<h2>กลุ่ม LINE ที่รับแจ้งเตือน</h2>
+        ${!r.tokenSet ? '<div class="note red" style="margin-bottom:8px">ยังไม่ได้ตั้ง LINE_CHANNEL_TOKEN — ระบบยังไม่ส่งแจ้งเตือน</div>' : ''}
+        ${!r.secretSet ? '<div class="note red" style="margin-bottom:8px">ยังไม่ได้ตั้ง LINE_CHANNEL_SECRET — ระบบยังรู้ไม่ได้ว่าบอทอยู่ในกลุ่มไหน (ดูวิธีตั้งในคู่มือ IT)</div>' : ''}
+        <div class="small muted" style="line-height:1.7;margin-bottom:10px">เชิญบอทของ LINE OA เข้ากลุ่ม แล้วพิมพ์ข้อความอะไรก็ได้ในกลุ่ม 1 ครั้ง กลุ่มจะขึ้นในรายการนี้ (กด "โหลดใหม่")
+          · ติ๊กเรื่องที่ให้กลุ่มนั้นรับ บันทึกทันทีที่ติ๊ก
+          ${any ? '' : '<br><b>ตอนนี้ยังไม่มีกลุ่มไหนติ๊กไว้ ระบบจึงส่งทุกเรื่องที่อนุมัติ/ตีกลับเข้ากลุ่มเดิมแบบเดิม</b>'}
+          <br>Webhook URL สำหรับใส่ใน LINE Developers: <code style="user-select:all">${H(r.webhook)}</code></div>
+        ${r.groups.length ? r.groups.map(card).join('') : '<div class="note" style="margin-bottom:10px">ยังไม่พบกลุ่มไหน</div>'}
+        <div class="acts"><button class="btn" data-act="lineGroups" data-k="keep">โหลดใหม่</button><button class="btn dark" data-act="closeModal">ปิด</button></div>`);
+    },
+    async lineSet(id, ev, remove) {
+      try { await g.API.req('PUT', 'line-groups', { id, ev, remove: !!remove }); App.toast(remove ? 'ลบกลุ่มออกจากรายการแล้ว' : 'บันทึกแล้ว'); }
+      catch (e) { App.toast(e.message); }
+      App.ACT.lineGroups(null, true);
+    },
+    lineEvAll(el) {
+      const r = App._lg || { events: [] }, k = el.dataset.k;
+      App.ACT.lineSet(el.dataset.g, k === 'none' ? [] : r.events.filter(e => k === 'quote' ? e.startsWith('quote_') : !e.startsWith('quote_')).concat(((r.groups.find(x => x.id === el.dataset.g) || {}).ev || []).filter(e => k === 'quote' ? !e.startsWith('quote_') : e.startsWith('quote_'))));
+    },
+    lineEvSet(el) {
+      const x = ((App._lg || {}).groups || []).find(y => y.id === el.dataset.g) || { ev: [] };
+      App.ACT.lineSet(el.dataset.g, el.checked ? x.ev.concat(el.dataset.k) : x.ev.filter(k => k !== el.dataset.k));
+    },
+    lineGDel(el) { if (confirm('ลบกลุ่มนี้ออกจากรายการ? (บอทยังอยู่ในกลุ่ม ถ้ามีคนพิมพ์ในกลุ่มอีก กลุ่มจะกลับมาในรายการ)')) App.ACT.lineSet(el.dataset.g, [], true); },
+    async lineGTest(el) {
+      let r; try { r = await g.API.req('POST', 'line-test', { group: el.dataset.g }); } catch (e) { r = { ok: false, error: e.message }; }
+      App.toast(r.ok ? '✅ ส่งข้อความทดสอบเข้ากลุ่มแล้ว' : r.status === 400 ? '❌ บอทไม่ได้อยู่ในกลุ่มนี้' : r.status === 401 ? '❌ Token ผิดหรือหมดอายุ' : r.status === 429 ? '❌ โควตาข้อความเดือนนี้หมดแล้ว' : '❌ ส่งไม่สำเร็จ ' + (r.status || r.error || r.why || ''));
     },
     exportData() { document.querySelector('.pop')?.remove(); U.download('luckswan-sales-backup-' + U.today() + '.json', Store.exportJSON()); App.toast('ดาวน์โหลดไฟล์สำรองแล้ว'); },
     importData() {

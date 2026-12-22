@@ -85,17 +85,19 @@ jobs:
         run: npx wrangler deploy
 
       # LINE group notifications (optional; owner, 12 Dec 2026: sent straight to LINE): the LINE OA's channel access token
-      # and, when another group is wanted, its group ID, from repository secrets; nothing is printed. Without the token the
+      # and channel secret (the webhook that notes the groups the bot is in), and the old single group ID, from repository secrets; nothing is printed. Without the token the
       # app works as before and sends nothing. The old n8n secrets are removed from the worker.
       - name: Set the LINE notification secrets
         if: steps.secrets.outputs.ready == 'true'
         env:
           LINE_CHANNEL_TOKEN: ${{ secrets.LINE_CHANNEL_TOKEN }}
           LINE_GROUP_ID: ${{ secrets.LINE_GROUP_ID }}
+          LINE_CHANNEL_SECRET: ${{ secrets.LINE_CHANNEL_SECRET }}
         run: |
           for k in N8N_WEBHOOK_URL N8N_SECRET; do yes | npx wrangler secret delete "$k" > /dev/null 2>&1 || true; done
           if [ -z "$LINE_CHANNEL_TOKEN" ]; then echo "::warning::LINE_CHANNEL_TOKEN not set: LINE notifications stay off"; exit 0; fi
           echo "::add-mask::$LINE_CHANNEL_TOKEN"
           printf '%s' "$LINE_CHANNEL_TOKEN" | npx wrangler secret put LINE_CHANNEL_TOKEN > /dev/null
           if [ -n "$LINE_GROUP_ID" ]; then echo "::add-mask::$LINE_GROUP_ID"; printf '%s' "$LINE_GROUP_ID" | npx wrangler secret put LINE_GROUP_ID > /dev/null; fi
+          if [ -n "$LINE_CHANNEL_SECRET" ]; then echo "::add-mask::$LINE_CHANNEL_SECRET"; printf '%s' "$LINE_CHANNEL_SECRET" | npx wrangler secret put LINE_CHANNEL_SECRET > /dev/null; else echo "::warning::LINE_CHANNEL_SECRET not set: LUX cannot learn which LINE groups the bot is in"; fi
           echo "LINE secrets set"
