@@ -130,6 +130,19 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     await click('[data-act=lvTab][data-v=info]'); await shot('leave-info');
     await go('#/users'); await shot('users'); await click('[data-act=usEdit]'); await shot('user-edit'); await close(); await click('[data-act=roleAdd]'); await shot('role'); await close();
     await go('#/dash'); await shot('dash');
+    // admin: LINE groups for notifications (cloud only; the answer from the server is stood in for here)
+    if (!ONLY || ONLY.includes('line-groups')) {
+      await p.evaluate(() => {
+        const G1 = 'C' + '1'.repeat(32), G2 = 'C' + 'a'.repeat(31) + '2', d = U.today() + 'T09:00:00';
+        const all = ['quote_pending', 'quote_approved', 'quote_rejected', 'quote_custok', 'quote_eventok', 'created', 'sent', 'pending', 'approved', 'rejected', 'ack'];
+        API.req = async () => ({ groups: [
+          { id: G1, name: 'ฝ่ายขาย LUX', seen: d, left: '', ev: ['quote_pending', 'quote_approved', 'quote_rejected', 'quote_custok', 'quote_eventok', 'pending', 'approved', 'rejected'] },
+          { id: G2, name: 'ฝ่ายปฏิบัติการ', seen: d, left: '', ev: ['sent', 'approved', 'ack'] }],
+          events: all, tokenSet: true, secretSet: true, webhook: 'https://luckswan-sales.it-luckswan.workers.dev/api/line-webhook' });
+        App.ACT.lineGroups();
+      });
+      await W(600); await shot('line-groups'); await close();
+    }
     await p.close();
   }
   console.log('errors:', errs.join(' | ') || 'none'); await b.close();
