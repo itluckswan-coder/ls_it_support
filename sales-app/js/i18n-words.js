@@ -121,6 +121,7 @@
     'กรุณาติดต่อผู้ดูแลระบบหรือผู้จัดการฝ่ายขาย เพื่อรีเซ็ตรหัสผ่านจากหน้า “ผู้ใช้งาน”': ['Please ask the administrator or the sales manager to reset your password on the “Users” page', 'စကားဝှက်ပြန်သတ်မှတ်ရန် “အသုံးပြုသူများ” စာမျက်နှာမှ စနစ်စီမံသူ သို့မဟုတ် အရောင်းမန်နေဂျာကို ဆက်သွယ်ပါ']
   });
   I.pattern(/^ติดปัญหาเข้าสู่ระบบ ติดต่อผู้ดูแลระบบ โทร (.+)$/, (m, L) => L2(L, `Trouble signing in? Call the administrator at ${m[1]}`, `ဝင်ရောက်ရာတွင် အခက်အခဲရှိပါက စနစ်စီမံသူကို ${m[1]} သို့ ဖုန်းဆက်ပါ`));
+  I.pattern(/^รับ (\d+) เรื่อง$/, (m, L) => L2(L, `Gets ${m[1]}`, `${m[1]} ခု ရယူ`));
   I.pattern(/^โทร ([\d\-\s]+)$/, (m, L) => L2(L, `Call ${m[1]}`, `ဖုန်း ${m[1]}`));
 
   /* ---------------- home page ---------------- */
@@ -1029,6 +1030,29 @@
     'บอทออกจากกลุ่มแล้ว': ['Bot left the group', 'Bot သည် အုပ်စုမှ ထွက်သွားပြီ'],
     'ยังไม่รับแจ้งเตือน': ['No notifications yet', 'အသိပေးချက် မရယူသေးပါ'],
     'โหลดใหม่': ['Reload', 'ပြန်ဖွင့်ရန်'],
+    'พบล่าสุด': ['Last seen', 'နောက်ဆုံးတွေ့'],
+    'ใบเสนอราคา · ส่งขออนุมัติ': ['Quotation · sent for approval', 'ကိုးတေးရှင်း · အတည်ပြုရန် ပို့ပြီး'],
+    'ใบเสนอราคา · อนุมัติแล้ว': ['Quotation · approved', 'ကိုးတေးရှင်း · အတည်ပြုပြီး'],
+    'ใบเสนอราคา · ถูกตีกลับ': ['Quotation · sent back', 'ကိုးတေးရှင်း · ပြန်ပို့ခံရ'],
+    'ใบเสนอราคา · ลูกค้ายืนยันการจอง': ['Quotation · customer confirmed the booking', 'ကိုးတေးရှင်း · ဖောက်သည် ဘိုကင်အတည်ပြုပြီး'],
+    'ใบเสนอราคา · อนุมัติจัดงาน': ['Quotation · event approved', 'ကိုးတေးရှင်း · ပွဲကျင်းပရန် အတည်ပြုပြီး'],
+    'ใบฟังก์ชัน · สร้างใหม่': ['Function sheet · created', 'Function sheet · အသစ်ဖန်တီးပြီး'],
+    'ใบฟังก์ชัน · ส่งให้แผนก / แก้ไขครั้งใหม่': ['Function sheet · sent to departments / revised', 'Function sheet · ဌာနများထံ ပို့ပြီး / ပြင်ဆင်ပြီး'],
+    'ใบฟังก์ชัน · แก้ไขรออนุมัติ': ['Function sheet · waiting for approval', 'Function sheet · အတည်ပြုချက် စောင့်နေ'],
+    'ใบฟังก์ชัน · อนุมัติแล้ว': ['Function sheet · approved', 'Function sheet · အတည်ပြုပြီး'],
+    'ใบฟังก์ชัน · ถูกตีกลับ': ['Function sheet · sent back', 'Function sheet · ပြန်ပို့ခံရ'],
+    'ใบฟังก์ชัน · แผนกกดรับทราบ': ['Function sheet · department acknowledged', 'Function sheet · ဌာနက လက်ခံသိရှိပြီး'],
+    'เชิญบอทของ LINE OA เข้ากลุ่ม แล้วพิมพ์ข้อความอะไรก็ได้ในกลุ่ม 1 ครั้ง กลุ่มจะขึ้นในรายการนี้ (กด "โหลดใหม่")': ['Invite the LINE OA bot to the group, then type any message in the group once. The group appears in this list (press "Reload").', 'LINE OA bot ကို အုပ်စုထဲ ဖိတ်ပြီး အုပ်စုထဲတွင် မည်သည့်စာမဆို တစ်ကြိမ် ရိုက်ပါ။ အုပ်စုသည် ဤစာရင်းတွင် ပေါ်လာမည် ("ပြန်ဖွင့်ရန်" ကိုနှိပ်ပါ)။'],
+    'ติ๊กเรื่องที่ให้กลุ่มนั้นรับ บันทึกทันทีที่ติ๊ก': ['Tick what each group should get. Each tick is saved at once.', 'အုပ်စုတစ်ခုစီ ရယူမည့်အရာများကို အမှန်ခြစ်ပါ။ ခြစ်သည်နှင့် ချက်ချင်း သိမ်းသည်။'],
+    'ตอนนี้ยังไม่มีกลุ่มไหนติ๊กไว้ ระบบจึงส่งทุกเรื่องที่อนุมัติ/ตีกลับเข้ากลุ่มเดิมแบบเดิม': ['No group has anything ticked yet, so every approval / send-back still goes to the original group as before.', 'မည်သည့်အုပ်စုမျှ မခြစ်ရသေးသဖြင့် အတည်ပြု/ပြန်ပို့ အားလုံးကို မူလအုပ်စုသို့ ယခင်အတိုင်း ပို့နေဆဲ။'],
+    'Webhook URL สำหรับใส่ใน LINE Developers:': ['Webhook URL for LINE Developers:', 'LINE Developers အတွက် Webhook URL:'],
+    'กลุ่ม (ยังไม่ทราบชื่อ)': ['Group (name not known yet)', 'အုပ်စု (အမည် မသိရသေး)'],
+    'ยังไม่พบกลุ่มไหน': ['No groups found yet', 'အုပ်စု မတွေ့ရသေး'],
+    'ลบกลุ่มออกจากรายการแล้ว': ['Group removed from the list', 'အုပ်စုကို စာရင်းမှ ဖယ်ရှားပြီး'],
+    '✅ ส่งข้อความทดสอบเข้ากลุ่มแล้ว': ['✅ Test message sent to the group', '✅ စမ်းသပ်စာကို အုပ်စုသို့ ပို့ပြီး'],
+    '❌ บอทไม่ได้อยู่ในกลุ่มนี้': ['❌ The bot is not in this group', '❌ Bot သည် ဤအုပ်စုထဲတွင် မရှိပါ'],
+    'ยังไม่ได้ตั้ง LINE_CHANNEL_TOKEN — ระบบยังไม่ส่งแจ้งเตือน': ['LINE_CHANNEL_TOKEN is not set — no notifications are sent', 'LINE_CHANNEL_TOKEN မသတ်မှတ်ရသေး — အသိပေးချက် မပို့ပါ'],
+    'ยังไม่ได้ตั้ง LINE_CHANNEL_SECRET — ระบบยังรู้ไม่ได้ว่าบอทอยู่ในกลุ่มไหน (ดูวิธีตั้งในคู่มือ IT)': ['LINE_CHANNEL_SECRET is not set — LUX cannot tell which groups the bot is in (see the IT guide)', 'LINE_CHANNEL_SECRET မသတ်မှတ်ရသေး — Bot ရှိသည့်အုပ်စုကို LUX မသိနိုင် (IT လမ်းညွှန်ကို ကြည့်ပါ)'],
     'รอยืนยันการจอง': ['Awaiting booking confirmation', 'ဘွတ်ကင်အတည်ပြုချက် စောင့်ဆိုင်းနေသည်'],
     'อนุมัติจัดงาน': ['Event approved', 'ပွဲကျင်းပရန် အတည်ပြုပြီး'],
     'อนุมัติฟังก์ชั่น': ['Function approved', 'ဖန်ရှင် အတည်ပြုပြီး'],

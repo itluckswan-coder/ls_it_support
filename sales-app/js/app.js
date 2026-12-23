@@ -450,7 +450,7 @@
       const card = x => `<div class="card" style="padding:10px 12px;margin-bottom:10px${x.left ? ';opacity:.55' : ''}">
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${H(x.name || 'กลุ่ม (ยังไม่ทราบชื่อ)')}</b>
             ${x.left ? '<span class="pill red">บอทออกจากกลุ่มแล้ว</span>' : x.ev.length ? `<span class="pill green">รับ ${x.ev.length} เรื่อง</span>` : '<span class="pill">ยังไม่รับแจ้งเตือน</span>'}
-            <span class="small muted" style="margin-left:auto">พบล่าสุด ${H(U.fmtD(x.seen.slice(0, 10)))}</span></div>
+            <span class="small muted" style="margin-left:auto"><span>พบล่าสุด</span> <span>${H(U.fmtD(x.seen.slice(0, 10)))}</span></span></div>
           ${x.left ? '' : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 12px;margin:8px 0">${r.events.map(k => `<label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-change="lineEv" data-g="${x.id}" data-k="${k}" ${x.ev.includes(k) ? 'checked' : ''}> ${H(EV[k] || k)}</label>`).join('')}</div>`}
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             ${x.left ? '' : `<button class="btn sm" data-act="lineEvAll" data-g="${x.id}" data-k="quote">ใบเสนอราคาทั้งหมด</button><button class="btn sm" data-act="lineEvAll" data-g="${x.id}" data-k="beo">ใบฟังก์ชันทั้งหมด</button><button class="btn sm" data-act="lineEvAll" data-g="${x.id}" data-k="none">ไม่รับเลย</button><button class="btn sm" data-act="lineGTest" data-g="${x.id}">ส่งข้อความทดสอบ</button>`}
@@ -458,10 +458,10 @@
       App.modal(`<h2>กลุ่ม LINE ที่รับแจ้งเตือน</h2>
         ${!r.tokenSet ? '<div class="note red" style="margin-bottom:8px">ยังไม่ได้ตั้ง LINE_CHANNEL_TOKEN — ระบบยังไม่ส่งแจ้งเตือน</div>' : ''}
         ${!r.secretSet ? '<div class="note red" style="margin-bottom:8px">ยังไม่ได้ตั้ง LINE_CHANNEL_SECRET — ระบบยังรู้ไม่ได้ว่าบอทอยู่ในกลุ่มไหน (ดูวิธีตั้งในคู่มือ IT)</div>' : ''}
-        <div class="small muted" style="line-height:1.7;margin-bottom:10px">เชิญบอทของ LINE OA เข้ากลุ่ม แล้วพิมพ์ข้อความอะไรก็ได้ในกลุ่ม 1 ครั้ง กลุ่มจะขึ้นในรายการนี้ (กด "โหลดใหม่")
-          · ติ๊กเรื่องที่ให้กลุ่มนั้นรับ บันทึกทันทีที่ติ๊ก
-          ${any ? '' : '<br><b>ตอนนี้ยังไม่มีกลุ่มไหนติ๊กไว้ ระบบจึงส่งทุกเรื่องที่อนุมัติ/ตีกลับเข้ากลุ่มเดิมแบบเดิม</b>'}
-          <br>Webhook URL สำหรับใส่ใน LINE Developers: <code style="user-select:all">${H(r.webhook)}</code></div>
+        <div class="small muted" style="line-height:1.7;margin-bottom:10px"><div>เชิญบอทของ LINE OA เข้ากลุ่ม แล้วพิมพ์ข้อความอะไรก็ได้ในกลุ่ม 1 ครั้ง กลุ่มจะขึ้นในรายการนี้ (กด "โหลดใหม่")</div>
+          <div>ติ๊กเรื่องที่ให้กลุ่มนั้นรับ บันทึกทันทีที่ติ๊ก</div>
+          ${any ? '' : '<div><b>ตอนนี้ยังไม่มีกลุ่มไหนติ๊กไว้ ระบบจึงส่งทุกเรื่องที่อนุมัติ/ตีกลับเข้ากลุ่มเดิมแบบเดิม</b></div>'}
+          <div><span>Webhook URL สำหรับใส่ใน LINE Developers:</span> <code style="user-select:all">${H(r.webhook)}</code></div></div>
         ${r.groups.length ? r.groups.map(card).join('') : '<div class="note" style="margin-bottom:10px">ยังไม่พบกลุ่มไหน</div>'}
         <div class="acts"><button class="btn" data-act="lineGroups" data-k="keep">โหลดใหม่</button><button class="btn dark" data-act="closeModal">ปิด</button></div>`);
     },

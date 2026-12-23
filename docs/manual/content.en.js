@@ -29,8 +29,8 @@ window.MANUAL.en = {
     "title": "Sales System User Manual",
     "subtitle": "Luck Swan Resort — quotations, meeting rooms, guest rooms, catering, function sheets, staff, work roster, leave and assignments",
     "url": "https://luckswan-sales.it-luckswan.workers.dev",
-    "version": "1.16",
-    "updated": "Dec 22, 2026",
+    "version": "1.17",
+    "updated": "Dec 23, 2026",
     "intro": "The sales system is a web app that works on computers, iPads and phones. Everyone sees the same data in real time. The menus you see depend on the role and permissions the administrator gives you. This manual covers every chapter, from signing in to each department’s work, with real screenshots for every step."
   },
   "groups": [
@@ -165,7 +165,8 @@ window.MANUAL.en = {
         "Tap the bell to see your notifications, such as function sheets awaiting approval, tasks assigned to you, or leave requests waiting to be signed.",
         "Tap a notification to go straight to the related page.",
         "Tap “View all tasks” to open the Assignment & Approve page.",
-        "LINE group notifications (automatic): quotations — ⏳ approval requested · ✅ approved · ↩️ sent back (with the reason) · 🤝 customer confirmed, awaiting event approval · 🎉 event approved; function sheets — ⏳ awaiting approval · ✅ approved · ↩️ sent back · each message has the number, event name, customer, event date, guests and a link to open it."
+        "LINE group notifications (automatic): quotations — ⏳ approval requested · ✅ approved · ↩️ sent back (with the reason) · 🤝 customer confirmed, awaiting event approval · 🎉 event approved; function sheets — ⏳ awaiting approval · ✅ approved · ↩️ sent back · each message has the number, event name, customer, event date, guests and a link to open it.",
+        "Each LINE group can get different notifications — for example, the sales group gets quotations and the operations group gets function sheets sent to departments. An administrator chooses this (see “Backups and system updates”)."
       ],
       "shots": [
         {
@@ -175,7 +176,7 @@ window.MANUAL.en = {
       ],
       "tips": [
         "Messages in the LINE group have no prices, amounts, phone numbers or customer emails — use a group with staff only.",
-        "To add or remove what is notified, or move to another LINE group: IT sets it up (see “Backups and system updates”)."
+        "To choose which LINE group gets which notification, or to add a group: an administrator does it from their name at the top right › “LINE groups for notifications”."
       ]
     },
     {
@@ -1033,10 +1034,17 @@ window.MANUAL.en = {
         "Back up everything (database, photos, user accounts and code): GitHub › Actions › “Backup data” › Run workflow, then download the .7z file under Artifacts (locked with the BACKUP_PASSWORD set in GitHub) — how to restore is in RESTORE.md inside it.",
         "If no administrator can sign in: GitHub › Actions › “Reset admin account” (put the e-mail and a new password in the secrets ADMIN_RESET_EMAIL / ADMIN_RESET_PASSWORD first), then change the password again in the app.",
         "System updates: when new features are released, the app on every device updates itself within a few minutes.",
-        "Test LINE notification: tap your profile picture › “Test LINE notification” — the system sends a 🔔 test message to the group and shows the result: ✅ received · ❌ 403 the secret does not match · ❌ 404 the workflow is not published or the link is wrong.",
-        "Setting up LINE notifications: the system sends to the LINE group itself (n8n is no longer used). Put the bot’s Channel access token in GitHub Secrets as LINE_CHANNEL_TOKEN and run Deploy — test it from your name at the top right › “Test LINE notification” · details in the IT guide at docs/it/line/README.md."
+        "LINE groups for notifications: tap your profile picture › “LINE groups for notifications” — every group the LINE OA bot is in is listed. Tick what each group should get (each tick is saved at once); shortcuts: “All quotation events” · “All function sheet events” · “None”. “Send a test message” sends to that group only. With nothing ticked in any group, notifications go to the original group as before.",
+        "Add a group: invite the LINE OA bot to the LINE group › type any message in the group once › “LINE groups for notifications” › “Reload” › tick what it should get. If the bot stays “pending” after the invite, see the IT guide (docs/it/line/README.md).",
+        "Test LINE notification: tap your profile picture › “Test LINE notification” — the system sends a 🔔 test message and shows LINE’s answer: ✅ received · ❌ 401 the token is wrong or expired · ❌ 400 the bot is not in the group · ❌ 429 this month’s message quota is used up.",
+        "Setting up LINE notifications (IT): put the LINE OA’s Channel access token and Channel secret in GitHub Secrets as LINE_CHANNEL_TOKEN and LINE_CHANNEL_SECRET › run Deploy › in LINE Developers set the Webhook URL (shown in “LINE groups for notifications”) and turn on “Use webhook” and “Allow bot to join group chats” — details in the IT guide, docs/it/line/README.md."
       ],
-      "shots": [],
+      "shots": [
+        {
+          "img": "line-groups",
+          "cap": "LINE groups for notifications: what each group gets"
+        }
+      ],
       "tips": [
         "Never send passwords or API tokens by chat or email — including the LINE Channel access token / Channel secret.",
         "If everyone cannot sign in at once and see “This user was not found”, the free daily database quota on Cloudflare may be used up — wait until 07:00 (Thailand) and refresh; do not save work meanwhile."
@@ -1271,6 +1279,11 @@ window.MANUAL.en = {
     }
   ],
   "changelog": [
+    {
+      "v": "1.17",
+      "date": "Dec 23, 2026",
+      "text": "LINE notifications to several groups: the administrator chooses what each LINE group gets (“LINE groups for notifications”), with a test message per group · how to switch to a new LINE OA is in the IT guide."
+    },
     {
       "v": "1.16",
       "date": "Dec 22, 2026",
