@@ -49,6 +49,33 @@
     modal.style.maxWidth = '760px';
 
     const thumb = (src, act, i, label) => `<div class="ce-ph">${src ? `<img src="${H(src)}" alt="">` : '<span>📷</span>'}<button type="button" class="ce-ph-btn" data-ce="${act}" data-i="${i}" aria-label="${H(label)}"></button>${src ? `<button type="button" class="ce-x" data-ce="${act}Del" data-i="${i}" aria-label="ลบรูป">${ICON.x}</button>` : ''}</div>`;
+    // choice groups: branch 1 = kind of food (from the dish library), branch 2 = the dishes of that kind
+    const LIB = D.dishLib(), inLib = new Set([].concat(...LIB.map(c => c.d)).map(D.dishKey));
+    const catOfDish = x => LIB.find(c => c.d.some(y => D.dishKey(y) === D.dishKey(x)));
+    const openOf = g => { const o = new Set(); (g.d || []).forEach(x => { const c = catOfDish(x); if (c) o.add(c.id); }); if (!o.size) { const c = LIB.find(c => g.n && D.dishKey(g.n).includes(D.dishKey(c.n.split(' ')[0]))); if (c) o.add(c.id); } return o; };
+    const opens = (draft.groups || []).map(openOf), auto = (draft.groups || []).map(g => !g.n);
+    const has = (g, x) => (g.d || []).some(y => D.dishKey(y) === D.dishKey(x));
+    function grpBox(g, i) {
+      const open = opens[i], own = (g.d || []).filter(x => !inLib.has(D.dishKey(x)));
+      return `<div class="ce-grp">
+        <div class="row wrap" style="gap:6px"><input class="input sm" style="flex:1;min-width:160px" data-grp="${i}" data-f="n" value="${H(g.n)}" placeholder="ชื่อหมวด เช่น ประเภทผัด หรือ ไข่" aria-label="ชื่อหมวด"><label class="xs muted row" style="gap:4px">ลูกค้าเลือกได้<input class="input sm" style="width:52px" data-grp="${i}" data-f="pick" inputmode="numeric" value="${H(g.pick)}" aria-label="เลือกได้กี่จาน">จาน</label><button type="button" class="icon-btn" data-ce="grpDel" data-i="${i}" aria-label="ลบหมวด">${ICON.trash || '✕'}</button></div>
+        <div class="ce-step xs">1. เลือกประเภทอาหาร</div>
+        <div class="row wrap" style="gap:6px">${LIB.map(c => { const n = c.d.filter(x => has(g, x)).length; return `<button type="button" class="chip sm ${open.has(c.id) ? 'on' : ''}" data-ce="gCat" data-i="${i}" data-c="${H(c.id)}" aria-pressed="${open.has(c.id)}">${H(c.n)}${n ? ` <b>✓${n}</b>` : ''}</button>`; }).join('')}</div>
+        ${open.size ? `<div class="ce-step xs">2. ติ๊กเมนูอาหารที่ให้ลูกค้าเลือก</div>` : ''}
+        ${LIB.filter(c => open.has(c.id)).map(c => { const n = c.d.filter(x => has(g, x)).length; return `<div class="ce-dcat">
+          <div class="between" style="gap:6px;flex-wrap:wrap"><b class="small">${H(c.n)}</b><span class="xs muted row" style="gap:8px"><span>เลือกแล้ว ${n}/${c.d.length}</span><button type="button" class="link xs" data-ce="gAll" data-i="${i}" data-c="${H(c.id)}">ทั้งหมด</button><button type="button" class="link xs" data-ce="gNone" data-i="${i}" data-c="${H(c.id)}">ไม่เลือก</button></span></div>
+          <div class="ce-dishes">${c.d.map(x => `<button type="button" class="chip sm ${has(g, x) ? 'on-teal' : ''}" data-ce="gDish" data-i="${i}" data-v="${H(x)}" aria-pressed="${has(g, x)}">${has(g, x) ? '✓ ' : ''}${H(x)}</button>`).join('')}</div></div>`; }).join('')}
+        ${own.length ? `<div class="ce-dcat"><b class="small">เมนูที่พิมพ์เอง</b> <span class="xs muted">(กดเพื่อเอาออก)</span><div class="ce-dishes">${own.map(x => `<button type="button" class="chip sm on-teal" data-ce="gDish" data-i="${i}" data-v="${H(x)}">✓ ${H(x)} ✕</button>`).join('')}</div></div>` : ''}
+        <div class="row" style="gap:6px;margin-top:8px"><input class="input sm" style="flex:1;min-width:0" data-gnew="${i}" placeholder="เมนูนอกรายการ พิมพ์แล้วกดเพิ่ม" aria-label="เพิ่มเมนูอาหารเอง"><button type="button" class="btn sm ghost" data-ce="gNew" data-i="${i}">+ เพิ่ม</button></div>
+        <div class="xs ${g.d && g.d.length ? 'muted' : 'red'}" style="margin-top:6px">${g.d && g.d.length ? `เลือกไว้ ${g.d.length} จาน: ${H(g.d.join(', '))}` : 'ยังไม่ได้เลือกเมนูอาหาร'}</div></div>`;
+    }
+    const autoName = i => { if (!auto[i]) return; const g = draft.groups[i], ns = LIB.filter(c => opens[i].has(c.id)).map(c => c.n); g.n = ns.length ? 'ประเภท' + ns.join(' / ') : ''; };
+    function addDish(i) {
+      const inp = modal.querySelector(`[data-gnew="${i}"]`), v = inp ? inp.value.trim() : '', g = draft.groups[i];
+      if (!v) return;
+      if (!has(g, v)) g.d.push(v);
+      draw(); const n = modal.querySelector(`[data-gnew="${i}"]`); if (n) n.focus();
+    }
     function draw() {
       const y = modal.scrollTop, pkg = draft.cat === 'package';
       modal.querySelector('#ceBody').innerHTML = `
@@ -84,9 +111,8 @@
         <button type="button" class="add-row" style="padding:12px 0" data-ce="add">+ เพิ่มรายการ</button>
 
         <div class="between" style="margin:20px 0 8px"><h3>ให้ลูกค้าเลือกอาหาร</h3><button type="button" class="chip ${draft.groups ? 'on' : ''}" data-ce="grpOn">${draft.groups ? 'เปิดอยู่' : 'ปิดอยู่'}</button></div>
-        ${draft.groups ? `<p class="xs muted" style="margin:-4px 0 8px">แต่ละหมวด: ชื่อหมวด · เลือกได้กี่จาน · รายชื่ออาหารบรรทัดละ 1 จาน</p>
-        <div class="ce-grps">${draft.groups.map((g, i) => `<div class="ce-grp"><div class="row" style="gap:6px"><input class="input sm" style="flex:1;min-width:0" data-grp="${i}" data-f="n" value="${H(g.n)}" placeholder="เช่น ประเภทผัด" aria-label="ชื่อหมวด"><label class="xs muted row" style="gap:4px">เลือก<input class="input sm" style="width:52px" data-grp="${i}" data-f="pick" inputmode="numeric" value="${H(g.pick)}" aria-label="เลือกได้กี่จาน"></label><button type="button" class="icon-btn" data-ce="grpDel" data-i="${i}" aria-label="ลบหมวด">${ICON.trash || '✕'}</button></div>
-          <textarea class="input" rows="4" style="height:auto;margin-top:6px;padding:8px 10px" data-grp="${i}" data-f="d" placeholder="แกงเขียวหวานไก่&#10;ต้มข่าไก่" aria-label="รายชื่ออาหาร">${H((g.d || []).join('\n'))}</textarea></div>`).join('')}</div>
+        ${draft.groups ? `<p class="xs muted" style="margin:-4px 0 8px">แต่ละหมวด: ตั้งชื่อหมวด › เลือกประเภทอาหาร › ติ๊กเมนูอาหารในประเภทนั้น</p>
+        <div class="ce-grps">${draft.groups.map((g, i) => grpBox(g, i)).join('')}</div>
         <button type="button" class="add-row" style="padding:12px 0" data-ce="grpAdd">+ เพิ่มหมวด</button>` : ''}
         <div class="between" style="margin:16px 0 8px"><h3>คิดราคาแบบโต๊ะ</h3><button type="button" class="chip ${draft.tbl ? 'on' : ''}" data-ce="tblOn">${draft.tbl ? 'เปิดอยู่' : 'ปิดอยู่'}</button></div>
         ${draft.tbl ? `<div class="grid g3"><div><label class="f">ราคาแพ็กเกจรวม (ท่าน/โต๊ะ)</label><input class="input" data-tbl="base" inputmode="numeric" value="${H(draft.tbl.base)}"></div><div><label class="f">ท่านที่เพิ่ม (บาท/ท่าน)</label><input class="input" data-tbl="ex" inputmode="decimal" value="${H(draft.tbl.ex)}"></div><div><label class="f">ไม่เกิน (ท่าน/โต๊ะ)</label><input class="input" data-tbl="max" inputmode="numeric" value="${H(draft.tbl.max)}"></div></div>` : ''}
@@ -113,7 +139,8 @@
         draft[t.dataset.top] = t.value;
         if (t.dataset.top === 'cat') draw();
       } else if (t.dataset.grp != null) {
-        const g = draft.groups[Number(t.dataset.grp)], f = t.dataset.f;
+        const gi = Number(t.dataset.grp), g = draft.groups[gi], f = t.dataset.f;
+        if (f === 'n') auto[gi] = !t.value.trim();
         g[f] = f === 'd' ? t.value.split('\n').map(x => x.trim()).filter(Boolean) : f === 'pick' ? Math.max(1, parseInt(t.value, 10) || 1) : t.value;
       } else if (t.dataset.tbl != null) {
         draft.tbl[t.dataset.tbl] = t.value;
@@ -123,14 +150,19 @@
         const pv = t.closest('.ce-row').querySelector('.ce-preview'); if (pv) pv.textContent = D.itemText(x) || ' ';
       }
     });
+    modal.addEventListener('keydown', e => { const t = e.target; if (e.key === 'Enter' && t.dataset && t.dataset.gnew != null) { e.preventDefault(); addDish(Number(t.dataset.gnew)); } });
     modal.addEventListener('click', async e => {
       const b = e.target.closest('[data-ce]'); if (!b) return;
       const i = Number(b.dataset.i), act = b.dataset.ce;
       if (act === 'best') { draft.best = !draft.best; draw(); }
       if (act === 'rc') { draft.rc = !draft.rc; draw(); }
-      if (act === 'grpOn') { if (draft.groups) { delete draft.groups; } else draft.groups = [{ n: '', pick: 1, d: [] }]; draw(); }
-      if (act === 'grpAdd') { draft.groups.push({ n: '', pick: 1, d: [] }); draw(); }
-      if (act === 'grpDel') { draft.groups.splice(i, 1); if (!draft.groups.length) delete draft.groups; draw(); }
+      if (act === 'grpOn') { if (draft.groups) { delete draft.groups; opens.length = auto.length = 0; } else { draft.groups = [{ n: '', pick: 1, d: [] }]; opens.splice(0, opens.length, new Set()); auto.splice(0, auto.length, true); } draw(); }
+      if (act === 'grpAdd') { draft.groups.push({ n: '', pick: 1, d: [] }); opens.push(new Set()); auto.push(true); draw(); }
+      if (act === 'grpDel') { draft.groups.splice(i, 1); opens.splice(i, 1); auto.splice(i, 1); if (!draft.groups.length) delete draft.groups; draw(); }
+      if (act === 'gCat') { const o = opens[i], c = b.dataset.c; if (o.has(c)) o.delete(c); else o.add(c); autoName(i); draw(); }
+      if (act === 'gDish') { const g = draft.groups[i], v = b.dataset.v, j = g.d.findIndex(y => D.dishKey(y) === D.dishKey(v)); if (j >= 0) g.d.splice(j, 1); else g.d.push(v); draw(); }
+      if (act === 'gAll' || act === 'gNone') { const g = draft.groups[i], c = LIB.find(x => x.id === b.dataset.c); if (c) { if (act === 'gAll') c.d.forEach(x => { if (!has(g, x)) g.d.push(x); }); else g.d = g.d.filter(x => !c.d.some(y => D.dishKey(y) === D.dishKey(x))); } draw(); }
+      if (act === 'gNew') addDish(i);
       if (act === 'tblOn') { if (draft.tbl) delete draft.tbl; else { draft.tbl = { base: 8, max: 10, ex: 50 }; if (!/โต๊ะ/.test(draft.unit || '')) draft.unit = 'โต๊ะ'; } draw(); }
       if (act === 'tag') { const k = b.dataset.v, j = draft.tags.indexOf(k); if (j >= 0) draft.tags.splice(j, 1); else draft.tags.push(k); draw(); }
       if (act === 'add') { draft.items.push({ name: '', qty: '', unit: '', detail: '', img: null }); draw(); const ins = modal.querySelectorAll('.ce-name'); ins[ins.length - 1].focus(); }
