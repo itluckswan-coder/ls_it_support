@@ -317,6 +317,38 @@
     if (f.tbl) out.push(`โต๊ะละ ${f.tbl.base} ท่าน · ท่านที่เพิ่ม +${f.tbl.ex} บาท (ไม่เกิน ${f.tbl.max} ท่าน/โต๊ะ)`);
     return out;
   };
+  // dish library for the menu editor: every dish of every menu's choice groups, sorted into kinds (owner, 24 Dec 2026),
+  // plus the dishes of the yellow "SET LUNCH MENU" sheet, which no menu uses yet
+  const DISH_CATS = [
+    { id: 'chili', n: 'น้ำพริก หรือ หลน', k: /น้ำพริก|หลน/ },
+    { id: 'sweet', n: 'ของหวาน หรือ ผลไม้', k: /หวาน|ผลไม้/ },
+    { id: 'egg', n: 'ไข่', k: /ไข่/ },
+    { id: 'fish', n: 'ปลา', k: /ปลา/ },
+    { id: 'yum', n: 'ยำ หรือ ลาบ', k: /ยำ|ลาบ/ },
+    { id: 'curry', n: 'แกง ต้ม หรือ ซุป', k: /แกง|ต้ม|ซุป/ },
+    { id: 'stir', n: 'ผัด หรือ ทอด', k: /ผัด|ทอด/ }
+  ];
+  const DISH_EXTRA = [
+    { n: 'ประเภทแกง', d: ['แกงเผ็ดไก่', 'แกงเผ็ดกะทิไก่ใส่หน่อไม้ดอง', 'แกงป่าลูกชิ้นปลา', 'ต้มจืดไข่น้ำ', 'แกงป่าหมู', 'แกงป่าไก่', 'ต้มจืดหน่อไม้สดไก่', 'ไก่ต้มขมิ้น', 'แกงส้มผักรวมปลาดอลลี่', 'แกงป่าหมูเด้ง'] },
+    { n: 'ประเภทยำ', d: ['ยำใหญ่', 'ลาบอีสานไก่', 'ยำเห็ดรวม', 'ยำตะไคร้ไก่', 'ยำแตงกวาไก่ฉีก', 'ยำหมูเด้ง', 'พล่าเต้าหู้กรอบ', 'ลาบเห็ดรวมไข่ต้ม', 'ยำมะม่วงปลากรอบ', 'ยำตะไคร้หมู'] },
+    { n: 'ประเภทน้ำพริก', d: ['น้ำพริกเห็ดทอด', 'น้ำพริกปลาร้าหมูสับ', 'น้ำพริกปลาทอด', 'น้ำพริกปลาทู', 'น้ำพริกแมงดาตาแดง', 'น้ำพริกปลาร้าทรงเครื่อง', 'น้ำพริกเผาเห็ด', 'น้ำพริกตาแดง', 'หลนเต้าเจี้ยวหมูสับ', 'หลนปลาเค็มหมูสับ', 'หลนแหนมหมูสับ'] },
+    { n: 'ประเภทผัด/ทอด', d: ['ผัดผักรวมมิตร', 'ผัดผักสี่สหาย', 'ผัดหน่อไม้ทรงเครื่อง', 'ผัดผักคะน้าหมูน้ำมันหอย', 'ไก่ทอดกระเทียม', 'เต้าหู้ทรงเครื่อง', 'ไก่ผัดพริกเผา/พริกแกง', 'วุ้นเส้นผัดไข่ทรงเครื่อง', 'ผัดเปรี้ยวหวานไก่', 'พะแนงไก่', 'ไก่กรอบซอสมะนาว'] },
+    { n: 'ของหวาน/ผลไม้ตามฤดูกาล', d: ['ข้าวเหนียวถั่วดำ', 'บัวลอย', 'ทับทิมกรอบ', 'รวมมิตร', 'ลอดช่องสิงคโปร์', 'ผลไม้', 'แกงบวดเผือก', 'ลอดช่องแตงไทยข้าวโพดน้ำกะทิ'] }
+  ];
+  const dishKey = s => String(s || '').replace(/\s+/g, '');
+  // the kind of a choice group, from its name ("ประเภทยำ หรือ ลาบ หรือ ทอด" → ยำ หรือ ลาบ); a name that fits none is a kind of its own
+  const dishCatOf = name => { const c = DISH_CATS.find(x => x.k.test(shortGroup(name))); return c ? c.id : 'g:' + shortGroup(name); };
+  function dishLib() {
+    const cats = DISH_CATS.map(c => ({ id: c.id, n: c.n, d: [] })), by = Object.fromEntries(cats.map(c => [c.id, c])), seen = new Set();
+    const groups = [].concat(...FOOD.map(f => f.groups || []), DISH_EXTRA);
+    groups.forEach(gr => {
+      const id = dishCatOf(gr.n);
+      if (!by[id]) cats.push(by[id] = { id, n: shortGroup(gr.n), d: [] });
+      (gr.d || []).forEach(x => { const k = dishKey(x); if (x && !seen.has(k)) { seen.add(k); by[id].d.push(String(x)); } });
+    });
+    const ORDER = ['curry', 'stir', 'egg', 'chili', 'yum', 'fish', 'sweet'], at = c => { const i = ORDER.indexOf(c.id); return i < 0 ? 99 : i; };
+    return cats.filter(c => c.d.length).sort((a, b) => at(a) - at(b));
+  }
   function normFood(f) {
     if (Array.isArray(f.groups)) f.groups = f.groups.filter(g => g && g.n).map(g => ({ n: String(g.n), pick: Math.max(1, Number(g.pick) || 1), d: (Array.isArray(g.d) ? g.d : []).map(String).filter(Boolean) })).filter(g => g.d.length);
     if (f.groups && !f.groups.length) delete f.groups;
@@ -630,7 +662,7 @@
     } catch (e) { return 'plain:' + pw; }
   }
 
-  g.DATA = { bqPeriod, bqTier, ROOM_ZONES, fixQuote, FOOD_CATS_DEFAULT, applyFoodCats, LAYOUTS, MEETING_ROOMS, MEETING_ROOMS_DEFAULT, applyMeetRooms, ROOM_TYPES, ROOM_DEF, ROOM_RATES_DEFAULT, BOUTIQUE, BOUTIQUE_DEFAULT, applyRoomRates, seasonOf, roomPrice, roomStay, seasons: () => SEASONS, FOOD_CATS, FOOD, SERVICES, DEPTS, DEPTS_DEFAULT, applyDepts, ROLES, PERMS, ROLE_PERMS, STATUS, meetItem, svcItem, foodItem, roomItem, DEFAULT_PW: 'luckswan',
+  g.DATA = { dishLib, dishKey, bqPeriod, bqTier, ROOM_ZONES, fixQuote, FOOD_CATS_DEFAULT, applyFoodCats, LAYOUTS, MEETING_ROOMS, MEETING_ROOMS_DEFAULT, applyMeetRooms, ROOM_TYPES, ROOM_DEF, ROOM_RATES_DEFAULT, BOUTIQUE, BOUTIQUE_DEFAULT, applyRoomRates, seasonOf, roomPrice, roomStay, seasons: () => SEASONS, FOOD_CATS, FOOD, SERVICES, DEPTS, DEPTS_DEFAULT, applyDepts, ROLES, PERMS, ROLE_PERMS, STATUS, meetItem, svcItem, foodItem, roomItem, DEFAULT_PW: 'luckswan',
     itemText, foodFeat, foodSlides, normFood, applyCatalog, FOOD_DEFAULT, tblFit, pickLines, shortGroup, groupSummary };
   g.Store = Store;
   g.hashPw = hash;

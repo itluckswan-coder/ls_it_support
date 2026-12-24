@@ -1157,7 +1157,11 @@ input.input[type=date],input.input[type=time]{min-width:0;max-width:100%;-webkit
 .dp-dish input{margin-top:3px;accent-color:var(--teal)}
 .dp-dish.off{opacity:.45;cursor:default}
 @media (max-width:640px){.dp-tbl{grid-template-columns:1fr 1fr}.dp-sum{grid-column:1/-1}}
-.ce-grps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px}
+.ce-grps{display:grid;gap:10px}
+.ce-step{font-weight:600;color:var(--muted);margin:10px 0 6px}
+.ce-dcat{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg)}
+.ce-dishes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ce-grp .chip.sm{height:auto;min-height:30px;padding:4px 12px;white-space:normal;text-align:left}
 .ce-grp{border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
 .fnf-word{width:170px}.fnf-word b{font-size:24px}
 .fnf-sigw{position:relative;display:block}.fnf-sigx{position:absolute;top:0;right:0}
