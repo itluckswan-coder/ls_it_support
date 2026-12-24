@@ -50,18 +50,13 @@
     const dept = id => ((b.depts || {})[id] || {}).items || [];
     const unitTxt = i => i.u1 || 'ท่าน';
     // menu: one block per food line, titled by its serving time
-    // dishes picked on the function sheet's kitchen card (b.menuPicks, owner 24 Dec 2026) come before the quote's own picks
-    const mp = b.menuPicks || {}, mpLines = m => D.pickLines(m);
     const menu = food.map(i => {
-      const f = D.FOOD.find(x => x.id === i.ref), s = (i.sched || [])[0], k = mp[i.ref];
+      const f = D.FOOD.find(x => x.id === i.ref), s = (i.sched || [])[0];
       // a menu the customer picked dishes from lists what was picked (and the note to the kitchen), not the menu's summary
-      const dishes = k ? mpLines(k) : i.pick || i.pickNote ? D.pickLines(i) : f && Array.isArray(f.items) ? f.items.map(D.itemText).filter(Boolean) : [];
+      const dishes = i.pick || i.pickNote ? D.pickLines(i) : f && Array.isArray(f.items) ? f.items.map(D.itemText).filter(Boolean) : [];
       if (i.tbl) dishes.unshift(`${i.tbl.pax} ท่าน · ${i.q1} โต๊ะ`);
       return { time: s ? s.start + (s.end ? ' - ' + s.end : '') + 'น.' : '', title: i.name, items: dishes.join('\n') };
     });
-    // a menu picked on the kitchen card that is not on the quotation gets its own column
-    Object.keys(mp).filter(id => !food.some(i => i.ref === id)).forEach(id => { const f = D.FOOD.find(x => x.id === id), k = mp[id], l = D.pickLines(k);
-      if (f && l.length) menu.push({ time: '', title: f.name + (k.qty ? ' · ' + k.qty + ' ' + (k.unit || 'ท่าน') : ''), items: l.join('\n') }); });
     const cost = q.items.filter(i => U.lineTotal(i)).map(i => `${i.name} ${money(i.price)} × ${i.q1}${i.tbl ? ' โต๊ะ' + (U.tblExtra(i) ? ' + ' + U.tblExtra(i) + ' ท่าน × ' + money(i.tbl.ex) : '') : ''}${i.q2 != null && i.q2 !== '' ? ' × ' + i.q2 : ''} = ${money(U.lineTotal(i))} บาท`);
     if (c.credit) cost.push(`หักค่าห้องประชุมด้วยค่าอาหาร −${money(c.credit)} บาท${c.roomFree ? ' (ห้องประชุมฟรี)' : ''}`);
     if (c.disc) cost.push(`ส่วนลด −${money(c.disc)} บาท`);
