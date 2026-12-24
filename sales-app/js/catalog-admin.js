@@ -44,12 +44,15 @@
     const orig = id ? D.FOOD.find(f => f.id === id) : null;
     const draft = orig ? JSON.parse(JSON.stringify(orig)) : D.normFood({ id: '', cat: (App.state.ui.food && App.state.ui.food.cat !== 'all' ? App.state.ui.food.cat : 'package'), name: '', sub: '', price: 0, unit: 'ท่าน', min: '', place: '', tags: [], photos: [], items: [{ name: '', qty: '', unit: '', detail: '', img: null }] });
     let busy = 0, err = '';
+    // the dish picker is where a menu or package starts (owner, 24 Dec 2026): open with one empty group; a group left without dishes is dropped on save
+    if (!draft.groups) draft.groups = [{ n: '', pick: 1, d: [] }];
     const bg = App.modal('<div id="ceBody"></div>');
     const modal = bg.querySelector('.modal');
     modal.style.maxWidth = '760px';
 
     const thumb = (src, act, i, label) => `<div class="ce-ph">${src ? `<img src="${H(src)}" alt="">` : '<span>📷</span>'}<button type="button" class="ce-ph-btn" data-ce="${act}" data-i="${i}" aria-label="${H(label)}"></button>${src ? `<button type="button" class="ce-x" data-ce="${act}Del" data-i="${i}" aria-label="ลบรูป">${ICON.x}</button>` : ''}</div>`;
     // choice groups: branch 1 = kind of food (from the dish library), branch 2 = the dishes of that kind
+    const SRC = D.FOOD.filter(f => f.groups && f.groups.length && (!orig || f.id !== orig.id));
     const LIB = D.dishLib(), inLib = new Set([].concat(...LIB.map(c => c.d)).map(D.dishKey));
     const catOfDish = x => LIB.find(c => c.d.some(y => D.dishKey(y) === D.dishKey(x)));
     const openOf = g => { const o = new Set(); (g.d || []).forEach(x => { const c = catOfDish(x); if (c) o.add(c.id); }); if (!o.size) { const c = LIB.find(c => g.n && D.dishKey(g.n).includes(D.dishKey(c.n.split(' ')[0]))); if (c) o.add(c.id); } return o; };
@@ -111,7 +114,8 @@
         <button type="button" class="add-row" style="padding:12px 0" data-ce="add">+ เพิ่มรายการ</button>
 
         <div class="between" style="margin:20px 0 8px"><h3>ให้ลูกค้าเลือกอาหาร</h3><button type="button" class="chip ${draft.groups ? 'on' : ''}" data-ce="grpOn">${draft.groups ? 'เปิดอยู่' : 'ปิดอยู่'}</button></div>
-        ${draft.groups ? `<p class="xs muted" style="margin:-4px 0 8px">แต่ละหมวด: ตั้งชื่อหมวด › เลือกประเภทอาหาร › ติ๊กเมนูอาหารในประเภทนั้น</p>
+        ${draft.groups ? `<p class="xs muted" style="margin:-4px 0 8px">แต่ละหมวด: ตั้งชื่อหมวด › เลือกประเภทอาหาร › ติ๊กเมนูอาหารในประเภทนั้น · หมวดที่ไม่ได้ติ๊กเมนูอาหาร ระบบไม่บันทึก</p>
+        ${SRC.length ? `<div class="row wrap" style="gap:6px;margin:0 0 10px"><label class="xs muted" for="ceCopy">ใช้หมวดอาหารของเมนูอื่นเป็นตั้งต้น</label><select class="input sm" id="ceCopy" style="flex:1;min-width:180px;max-width:100%"><option value="">เลือกเมนู…</option>${SRC.map(f => `<option value="${H(f.id)}">${H(f.name)} (${f.groups.length} หมวด)</option>`).join('')}</select><button type="button" class="btn sm ghost" data-ce="grpCopy">ใช้เป็นตั้งต้น</button></div>` : ''}
         <div class="ce-grps">${draft.groups.map((g, i) => grpBox(g, i)).join('')}</div>
         <button type="button" class="add-row" style="padding:12px 0" data-ce="grpAdd">+ เพิ่มหมวด</button>` : ''}
         <div class="between" style="margin:16px 0 8px"><h3>คิดราคาแบบโต๊ะ</h3><button type="button" class="chip ${draft.tbl ? 'on' : ''}" data-ce="tblOn">${draft.tbl ? 'เปิดอยู่' : 'ปิดอยู่'}</button></div>
@@ -163,6 +167,14 @@
       if (act === 'gDish') { const g = draft.groups[i], v = b.dataset.v, j = g.d.findIndex(y => D.dishKey(y) === D.dishKey(v)); if (j >= 0) g.d.splice(j, 1); else g.d.push(v); draw(); }
       if (act === 'gAll' || act === 'gNone') { const g = draft.groups[i], c = LIB.find(x => x.id === b.dataset.c); if (c) { if (act === 'gAll') c.d.forEach(x => { if (!has(g, x)) g.d.push(x); }); else g.d = g.d.filter(x => !c.d.some(y => D.dishKey(y) === D.dishKey(x))); } draw(); }
       if (act === 'gNew') addDish(i);
+      if (act === 'grpCopy') {
+        const sel = modal.querySelector('#ceCopy'), src = SRC.find(f => f.id === (sel && sel.value));
+        if (!src) { App.toast('เลือกเมนูที่จะใช้เป็นตั้งต้นก่อน'); return; }
+        const keep = draft.groups.filter(g => g.n || (g.d && g.d.length)), add = JSON.parse(JSON.stringify(src.groups));
+        draft.groups = keep.concat(add);
+        opens.splice(0, opens.length, ...draft.groups.map(openOf)); auto.splice(0, auto.length, ...draft.groups.map(() => false));
+        App.toast('ใช้หมวดอาหาร ' + add.length + ' หมวดจาก ' + src.name + ' แล้ว — แก้หรือติ๊กเพิ่มได้'); draw();
+      }
       if (act === 'tblOn') { if (draft.tbl) delete draft.tbl; else { draft.tbl = { base: 8, max: 10, ex: 50 }; if (!/โต๊ะ/.test(draft.unit || '')) draft.unit = 'โต๊ะ'; } draw(); }
       if (act === 'tag') { const k = b.dataset.v, j = draft.tags.indexOf(k); if (j >= 0) draft.tags.splice(j, 1); else draft.tags.push(k); draw(); }
       if (act === 'add') { draft.items.push({ name: '', qty: '', unit: '', detail: '', img: null }); draw(); const ins = modal.querySelectorAll('.ce-name'); ins[ins.length - 1].focus(); }
@@ -190,6 +202,7 @@
         if (!['lunch', 'coffee'].includes(draft.cat)) delete draft.rc; else if (!draft.rc) delete draft.rc;
         draft.unit = String(draft.unit || '').trim() || 'ท่าน';
         draft.min = draft.min === '' || draft.min == null ? '' : Math.max(0, parseInt(draft.min, 10) || 0) || '';
+        if (draft.groups && draft.groups.some(g => !String(g.n || '').trim() && (g.d || []).length)) { err = 'ให้ลูกค้าเลือกอาหาร: ใส่ชื่อหมวดของทุกหมวดที่ติ๊กเมนูอาหารไว้'; draw(); return; }
         if (draft.groups) { draft.groups = draft.groups.map(g => ({ n: String(g.n || '').trim(), pick: Math.max(1, parseInt(g.pick, 10) || 1), d: (g.d || []).map(x => String(x).trim()).filter(Boolean) })).filter(g => g.n && g.d.length); if (!draft.groups.length) delete draft.groups; }
         if (draft.tbl) { const t = draft.tbl, base = parseInt(t.base, 10) || 0, max = parseInt(t.max, 10) || 0, ex = parseFloat(String(t.ex).replace(/,/g, '')); if (!(base > 0) || !(max >= base) || !(ex >= 0)) { err = 'คิดราคาแบบโต๊ะ: ใส่จำนวนท่านต่อโต๊ะ และ “ไม่เกิน” ต้องไม่น้อยกว่าจำนวนท่านต่อโต๊ะ'; draw(); return; } draft.tbl = { base, max, ex }; }
         draft.items = draft.items.map(x => Object.assign(x, { name: String(x.name || '').trim(), unit: String(x.unit || '').trim(), detail: String(x.detail || '').trim() })).filter(x => x.name || x.detail || x.img);
