@@ -130,6 +130,22 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     await click('[data-act=lvTab][data-v=info]'); await shot('leave-info');
     await go('#/users'); await shot('users'); await click('[data-act=usEdit]'); await shot('user-edit'); await close(); await click('[data-act=roleAdd]'); await shot('role'); await close();
     await go('#/dash'); await shot('dash');
+    // food (24 Dec 2026): the menu editor's tick boxes for a break, the kitchen card's package picker, the banquet card's break snacks
+    if (!ONLY || ['food-break', 'beo-kitchen', 'beo-break'].some(n => ONLY.includes(n))) {
+      await go('#/food'); await click('[data-act=foodCat][data-v=coffee]');
+      await p.evaluate(() => App.ACT.foodEdit({ dataset: { v: 'cbk-50' } })); await W(300);
+      await click('[data-ce=gCat][data-i="0"][data-c=thai]');
+      for (const x of ['ขนมชั้น', 'ทองหยอด', 'เม็ดขนุน', 'วุ้นกะทิใบเตย']) await click(`input[data-ce=gDish][data-i="0"][value="${x}"]`);
+      await p.fill('[data-grp="0"][data-f=pick]', '2').catch(() => {});
+      await p.evaluate(() => { const g = document.querySelector('.ce-grp'); if (g) g.scrollIntoView({ block: 'start' }); }); await shot('food-break'); await close();
+      await go('#/beo/FS-2611-018'); await click('[data-act=beoDept][data-v=kitchen]'); await click('[data-kp=pkg]');
+      await p.selectOption('#kp [data-k=pkg]', 'fm-300').catch(() => {}); await W(200); await click('#kp [data-kl="2"][data-d="1"]');
+      for (const w of ['ต้มแซ่บซี่โครงหมู', 'ผัดฉ่าลูกชิ้นปลา', 'หมูมะนาว/ไก่มะนาว', 'ปลาดอลลี่น้ำมะนาว', 'ไก่กรอบซอสมะนาว', 'บวชฟักทอง']) await p.check(`#kp input[data-kg][value="${w}"]`).catch(() => {});
+      await p.evaluate(() => { const m = document.querySelector('.modal'); if (m) m.scrollTop = 0; }); await shot('beo-kitchen'); await close();
+      await click('[data-act=beoDept][data-v=banquet]');
+      for (const x of ['ขนมชั้น', 'ทองหยอด', 'เค้กหน้านิ่มใบเตย', 'กาแฟ']) await p.check(`input[data-bk][value="${x}"]`).catch(() => {});
+      await p.evaluate(() => { const m = document.querySelector('.modal'); if (m) m.scrollTop = 0; }); await shot('beo-break'); await close();
+    }
     // admin: LINE groups for notifications (cloud only; the answer from the server is stood in for here)
     if (!ONLY || ONLY.includes('line-groups')) {
       await p.evaluate(() => {
