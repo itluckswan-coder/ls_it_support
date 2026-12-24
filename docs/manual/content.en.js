@@ -29,8 +29,8 @@ window.MANUAL.en = {
     "title": "Sales System User Manual",
     "subtitle": "Luck Swan Resort — quotations, meeting rooms, guest rooms, catering, function sheets, staff, work roster, leave and assignments",
     "url": "https://luckswan-sales.it-luckswan.workers.dev",
-    "version": "1.17",
-    "updated": "Dec 23, 2026",
+    "version": "1.18",
+    "updated": "Dec 24, 2026",
     "intro": "The sales system is a web app that works on computers, iPads and phones. Everyone sees the same data in real time. The menus you see depend on the role and permissions the administrator gives you. This manual covers every chapter, from signing in to each department’s work, with real screenshots for every step."
   },
   "groups": [
@@ -283,7 +283,10 @@ window.MANUAL.en = {
         "If you can edit prices: tap “Edit” on a card to change the name, price, minimum, description, suitability labels, main photo and package items.",
         "Tap “+ Add menu / package” to add a new menu.",
         "The resort’s lunch / set-table menus (category Lunch: Lunch Menu ชุดที่ 1 · Lunch / Set Table Menu ชุดที่ 2 · ชุดที่ 3): the price is a table of 8 guests, each extra guest +50 baht, at most 10 guests a table — tap “+ Add to quote”; the system works out the tables from the quotation’s guests, then you pick the dishes and tables on the quotation page",
-        "Set a menu for the customer to pick dishes (staff who can edit prices): tap “Edit” on the card › in “Customer picks the dishes” tap Off / On › for each group enter its name, how many to “Pick” and the dishes, one per line (“+ Add group” · 🗑 removes a group) › in “Price by the table” enter Package covers (guests/table) · Each extra guest (baht) · At most (guests/table) › “Save”",
+        "Set a menu for the customer to pick dishes (staff who can edit prices): tap “Edit” on the card › “Customer picks the dishes” (on from the start) › for each group: “1. Pick the kinds of food” (curry or soup · stir-fry or fried · egg · chili dip · yum or larb · fish · dessert or fruit · Thai desserts · Bakery / cakes · Drinks) › “2. Tick the dishes the customer can choose from” in that kind’s box (“All” / “None”) · type a dish that is not listed and tap “+ Add” › set “Customer picks … dishes” (the group name is filled in from the kinds; you can change it) › “+ Add group” for the next group · 🗑 deletes a group › in “Price by the table” enter the package price (people/table) · extra person (baht/person) · at most (people/table) › “Save”",
+        "Start from another menu’s dish groups: in “Customer picks the dishes”, choose a menu in “Start from the dish groups of another menu” › tap “Use as a start”, then adjust (the price by the table is not copied)",
+        "ชุดอาหาร 200 · 250 · 300 (category Lunch): priced per person per meal; the customer picks 1 dish of each kind from the resort’s menu sheet — in the quotation tap “🍽 Pick dishes” and tick what the customer chose",
+        "A break where the customer picks snacks (e.g. เบรก 50 in Coffee break): “Edit” › in the first group pick the kind “Thai desserts” or “Bakery / cakes” › tick the snacks › set “Customer picks … dishes” › “+ Add group” › “Drinks” › tick › “Save” — in the quotation tap “🍽 Pick dishes” and tick what the customer chose; the dishes then show in the “Menu” column of the function details, under that break’s time",
         "Manage catering categories (people who may edit prices): the ＋ and ✏️ buttons next to “Category” — ＋ adds a category · ✏️ renames or deletes 🗑 (each row shows how many menus it has), then tap “Save”."
       ],
       "shots": [
@@ -305,14 +308,19 @@ window.MANUAL.en = {
         },
         {
           "img": "food-groups",
-          "cap": "Editing a menu: dishes for the customer to pick, and price by the table"
+          "cap": "Editing a menu: the customer picks the dishes — pick a kind, then tick dishes in its box"
+        },
+        {
+          "img": "food-break",
+          "cap": "Editing a break: the Thai desserts kind, ticking the snacks the customer can pick"
         }
       ],
       "tips": [
         "Roles without “Create and send quotations” (such as junior sales) can see menus and prices, but not the quotation bar, the “+ Add to quote” buttons or the quotation bar at the bottom.",
         "New prices apply to quotations made from now on. Quotations already sent do not change.",
         "A category that still has menus cannot be deleted (move its menus first) · “All” cannot be deleted · “Seminar packages” can be renamed but not deleted · names must be unique.",
-        "The resort’s 3 lunch menus are priced at 1 baht for now — change the price and the set names with “Edit”"
+        "The resort’s 3 lunch menus are priced at 1 baht for now — change the price and the set names with “Edit”",
+        "The 16 Thai desserts and 8 bakery / cake items come from the resort’s coffee-break menu boards · the drinks are a starting list; change them or type more in the menu editor"
       ]
     },
     {
@@ -501,6 +509,8 @@ window.MANUAL.en = {
         "The “Attendees and type of event” box: tap a branch heading to open it, then tap to choose as many as you need, e.g. Secondary school students · Teachers / lecturers / Team building · Training class. The branch heading shows what you chose · ✏️ Edit / add / delete choices inside the branch (Administrator, Sales Manager, Sales Staff); other roles can only view.",
         "Daily schedule: time, details, place and responsible department (switch between “Day 1 / Day 2”). You can import it from an Excel file.",
         "Each department card (kitchen, banquet, AV, front office, housekeeping, accounting) shows its tasks and “Acknowledged / Waiting” — tap “Edit” to add the department’s tasks. The card and that department’s box in “Function details” are one list: edit either and both change.",
+        "Kitchen card › “Edit”: tap “🍽 Pick a dish” › tap a kind to open it › pick a dish › quantity and unit › note (optional) › “+ Add to the list” · or tap “📦 Pick a package / saved menu” › pick a menu (e.g. ชุดอาหาร 300) › tick the dishes of each kind (the quotation’s picks are filled in; you can change them) · − / + changes how many can be picked in that kind › “Save” — the lines show on the kitchen card and in the “ครัว:” box of the function details, one line per kind",
+        "Banquet card › “Edit”: the “Pick break snacks” window — tick snacks in the Thai desserts · Bakery / cakes · Drinks boxes › “More / special requests” (optional) › “Save” — the lines are added under the card’s existing lines, one per kind (e.g. “ขนมไทย: ขนมชั้น, ทองหยอด”), and show in the “Room layout” box of the function details · open it again and your ticks are still there; untick to remove",
         "Every change made after sending is counted as “Revision …” and goes to an administrator for approval before it is sent to departments. · A sales manager’s own edit is approved automatically · the administrator approves once, on the sheet or on Assignment & Approve.",
         "Buttons at the top: Function details · Sales summary · Floor plan (administrators, sales, F&B and banquet) · Room setup (administrators) · Print / PDF · Equipment requisition (administrators, sales, F&B and banquet)."
       ],
@@ -524,6 +534,14 @@ window.MANUAL.en = {
         {
           "img": "beo-join",
           "cap": "Quotation bar on the function sheet: the main quotation, joined ones, and “+ Join another quotation”"
+        },
+        {
+          "img": "beo-kitchen",
+          "cap": "Kitchen card: pick a package, then tick dishes by kind (− / + how many can be picked)"
+        },
+        {
+          "img": "beo-break",
+          "cap": "Banquet card: pick break snacks"
         }
       ],
       "tips": [
@@ -531,7 +549,8 @@ window.MANUAL.en = {
         "Changing the venue on a function sheet does not change the quotation’s prices · if sales staff change it, the sheet needs the administrator’s approval of the edit · places already typed in the schedule do not follow; edit them in the schedule.",
         "Heads of department should tap “Acknowledge” every time there is a new sheet or a change.",
         "Choosing attendees and type of event does not need a new edit approval · the choices are shared by all sheets · what you pick shows in the “Type of event” box of Function details.",
-        "Up to 10 quotations · joining or taking one out counts as a change, so the administrator approves it before the departments get it (a quotation made with “Split quotation” joins by itself and needs no new approval) · deleting a joined quotation takes it off the function sheet"
+        "Up to 10 quotations · joining or taking one out counts as a change, so the administrator approves it before the departments get it (a quotation made with “Split quotation” joins by itself and needs no new approval) · deleting a joined quotation takes it off the function sheet",
+        "Dishes picked on the kitchen card show in the “ครัว:” box · the “Menu” columns of the function details use the dishes picked in the quotation · if someone typed over a menu column, it keeps the typed text"
       ]
     },
     {
@@ -1130,6 +1149,7 @@ window.MANUAL.en = {
         "Check the bell every morning: new or edited function sheets › open the sheet › tap “Acknowledge” on your department’s card.",
         "Check the daily schedule, attendees, type of event and floor plan to prepare items and staff (F&B and banquet can design the plan: set rows/tables, rotate, add text boxes, or use a floor-plan picture as the plan).",
         "Edit the tasks in your department’s card — your department’s box in Function details changes at once.",
+        "Kitchen: kitchen card › “Edit” › “🍽 Pick a dish” or “📦 Pick a package / saved menu” · Banquet: banquet card › “Edit” › tick the break snacks — the lines show in the function details too",
         "Staff › Shifts › choose the event › assign staff to shifts › request shift extensions when needed.",
         "Keep your department’s staff list up to date (add/edit/import).",
         "Staff › Work roster › your department › fill in shifts for the period (26–25) › sign the “Head” box.",
@@ -1279,6 +1299,11 @@ window.MANUAL.en = {
     }
   ],
   "changelog": [
+    {
+      "v": "1.18",
+      "date": "Dec 24, 2026",
+      "text": "Catering: set the dishes a customer can pick by choosing a kind and ticking dishes, or start from another menu’s groups · ชุดอาหาร 200 / 250 / 300 · breaks with Thai desserts, bakery / cakes and drinks from the resort’s menu · Function sheets: the kitchen card picks dishes or a package, the banquet card picks break snacks"
+    },
     {
       "v": "1.17",
       "date": "Dec 23, 2026",
