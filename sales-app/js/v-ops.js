@@ -208,6 +208,63 @@
   };
   const curB = () => Store.db.beos.find(b => b.id === App.state.params[0]) || App.siteBeos()[0];
 
+  /* kitchen card: add a dish (kind → dish → how many → note) or a menu / package set up on the catering page (owner, 24 Dec 2026).
+     Each pick becomes one line of the card's list, which the user can still edit before saving. */
+  function kitchenPicker(bg, pax) {
+    const box = bg.querySelector('#kp'), ta = bg.querySelector('textarea[name=items]'), LIB = D.dishLib();
+    const st = { mode: '', cat: '', dish: '', pkg: '', qty: pax, unit: 'ท่าน', note: '', withItems: true };
+    const UNITS = ['ท่าน', 'ที่', 'โต๊ะ', 'ถาด', 'ชุด', 'รอบ', 'มื้อ'];
+    const cats = D.FOOD_CATS.filter(c => c.id !== 'all' && D.FOOD.some(f => f.cat === c.id));
+    const fields = () => `<div class="grid g2" style="margin-top:10px"><div><label class="f">3. จำนวน</label><div class="row" style="gap:6px"><input class="input" data-k="qty" inputmode="numeric" value="${H(st.qty)}" style="flex:1;min-width:0" aria-label="จำนวน"><select class="input" data-k="unit" style="width:auto" aria-label="หน่วย">${UNITS.map(u => `<option value="${u}" ${u === st.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></div></div>
+      <div><label class="f">4. หมายเหตุ (ไม่บังคับ)</label><input class="input" data-k="note" value="${H(st.note)}" placeholder="เช่น ไม่เผ็ด 1 โต๊ะ"></div></div>`;
+    const line = () => {
+      const qty = String(st.qty || '').trim(), note = st.note.trim(), f = st.mode === 'pkg' && D.FOOD.find(x => x.id === st.pkg);
+      const head = st.mode === 'dish' ? st.dish : f ? f.name : '';
+      if (!head) return '';
+      const sub = f && st.withItems ? (f.items || []).map(D.itemText).filter(Boolean).join(', ') : '';
+      return [head, qty ? qty + ' ' + st.unit : '', sub, note ? 'หมายเหตุ: ' + note : ''].filter(Boolean).join(' · ');
+    };
+    function draw() {
+      if (!st.mode) { box.innerHTML = ''; return; }
+      let h = '';
+      if (st.mode === 'dish') {
+        h = `<div class="ce-step xs">1. เลือกประเภทอาหาร · 2. เลือกเมนูอาหาร</div><div class="kp-tree">${LIB.map(c => { const open = st.cat === c.id; return `<div class="kp-node${open ? ' open' : ''}"><button type="button" class="kp-head" data-kc="${H(c.id)}" aria-expanded="${open}"><span>${open ? '▾' : '▸'} ${H(c.n)}</span><span class="xs muted">${c.d.length} เมนู</span></button>
+          ${open ? `<div class="ce-dishes kp-dishes">${c.d.map(x => `<button type="button" class="chip sm ${st.dish === x ? 'on-teal' : ''}" data-kd="${H(x)}" aria-pressed="${st.dish === x}">${st.dish === x ? '✓ ' : ''}${H(x)}</button>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
+      } else {
+        const f = D.FOOD.find(x => x.id === st.pkg);
+        h = `<label class="f">1. เลือกแพ็กเกจ / เมนูที่เซ็ตไว้</label><select class="input" data-k="pkg"><option value="">เลือก…</option>${cats.map(c => `<optgroup label="${H(c.name)}">${D.FOOD.filter(x => x.cat === c.id).map(x => `<option value="${H(x.id)}" ${x.id === st.pkg ? 'selected' : ''}>${H(x.name)} · ${U.n(x.price)}/${H(x.unit || 'ท่าน')}</option>`).join('')}</optgroup>`).join('')}</select>
+          ${f && (f.items || []).length ? `<div class="xs muted" style="margin-top:6px">2. ในเมนูนี้: ${H(f.items.map(D.itemText).filter(Boolean).join(', '))}</div><label class="row xs" style="gap:6px;margin-top:4px"><input type="checkbox" data-k="withItems" ${st.withItems ? 'checked' : ''}> ใส่รายละเอียดเมนูลงในรายการด้วย</label>` : ''}`;
+      }
+      const ready = st.mode === 'dish' ? !!st.dish : !!st.pkg;
+      box.innerHTML = `<div class="kp">${h}${ready ? fields() : ''}
+        ${ready ? `<div class="kp-prev small">จะเพิ่ม: <b>${H(line())}</b></div>` : ''}
+        <div class="row" style="gap:8px;justify-content:flex-end;margin-top:10px"><button type="button" class="btn ghost sm" data-kx>ปิด</button><button type="button" class="btn sm red" data-kadd ${ready ? '' : 'disabled'}>+ เพิ่มลงรายการ</button></div></div>`;
+    }
+    bg.addEventListener('click', e => {
+      const t = e.target.closest('[data-kp],[data-kc],[data-kd],[data-kx],[data-kadd]'); if (!t) return;
+      if (t.dataset.kp) { st.mode = st.mode === t.dataset.kp ? '' : t.dataset.kp; st.dish = st.pkg = ''; st.note = ''; st.qty = pax; st.unit = 'ท่าน'; }
+      if (t.dataset.kc != null) { st.cat = st.cat === t.dataset.kc ? '' : t.dataset.kc; }
+      if (t.dataset.kd != null) st.dish = st.dish === t.dataset.kd ? '' : t.dataset.kd;
+      if (t.dataset.kx != null) st.mode = '';
+      if (t.dataset.kadd != null) {
+        const l = line(); if (!l) return;
+        ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '') + l;
+        App.toast('เพิ่ม “' + (st.mode === 'dish' ? st.dish : (D.FOOD.find(x => x.id === st.pkg) || {}).name) + '” ลงรายการแล้ว — กดบันทึกเพื่อเก็บ');
+        st.dish = st.pkg = ''; st.note = ''; st.qty = pax; st.unit = 'ท่าน';
+      }
+      draw();
+    });
+    const onField = e => {
+      const k = e.target.dataset && e.target.dataset.k; if (!k || !box.contains(e.target)) return;
+      if (k === 'withItems') st.withItems = e.target.checked; else st[k] = e.target.value;
+      if (k === 'pkg') { const f = D.FOOD.find(x => x.id === st.pkg); if (f && /โต๊ะ/.test(f.unit || '')) st.unit = 'โต๊ะ'; draw(); return; }
+      if (e.type === 'change' && (k === 'unit' || k === 'withItems')) { draw(); return; }
+      const pv = box.querySelector('.kp-prev b'); if (pv) pv.textContent = line();
+    };
+    bg.addEventListener('input', onField); bg.addEventListener('change', onField);
+    draw();
+  }
+
   /* ---------- approval ---------- */
   const fmtAt = iso => iso ? U.fmtD(iso.slice(0, 10), { year: false }) + ' ' + iso.slice(11, 16) : '';
   // who may change the room: those who may edit a function sheet (the worker allows quotation or staff rights)
@@ -475,16 +532,22 @@
     },
     beoDept(el) {
       const b = curB(), id = el.dataset.v, d = b.depts[id] || (b.depts[id] = { items: [], owner: '', ack: false });
-      App.modal(`<h2>${H(dept(id).name)}</h2><div class="field"><label class="f">รายการสั่งงาน (บรรทัดละ 1 รายการ)</label><textarea class="input" name="items" rows="6">${H(d.items.join('\n'))}</textarea></div>
+      const food = id === 'kitchen', q = Store.quote(b.quoteId), pax = (q && Number(q.pax)) || '';
+      App.modal(`<h2>${H(dept(id).name)}</h2>
+        ${food ? `<div class="row wrap" style="gap:8px;margin-bottom:10px"><button type="button" class="btn ghost sm" data-kp="dish">🍽 เลือกอาหาร</button><button type="button" class="btn ghost sm" data-kp="pkg">📦 เลือกแพ็กเกจ / เมนูที่เซ็ตไว้</button></div><div id="kp"></div>` : ''}
+        <div class="field"><label class="f">รายการสั่งงาน (บรรทัดละ 1 รายการ)</label><textarea class="input" name="items" rows="6">${H(d.items.join('\n'))}</textarea></div>
         <div class="field"><label class="f">ผู้รับผิดชอบ</label><input class="input" name="owner" value="${H(d.owner)}"></div>
         <div class="acts"><button class="btn ghost" data-act="closeModal">ยกเลิก</button><button class="btn red" id="ok">บันทึก</button></div>`,
-      bg => bg.querySelector('#ok').onclick = () => {
-        const f = App.formData(bg);
-        d.items = f.items.split('\n').map(s => s.trim()).filter(Boolean); d.owner = f.owner;
-        // the card and its box on the function sheet are one list: drop any old copy typed on the sheet so both show the card
-        const k = Object.keys(App.DEPT_BOX || {}).find(x => App.DEPT_BOX[x][0] === id);
-        if (k && b.fn && b.fn[k] != null) { delete b.fn[k]; if (b.fn.rich) delete b.fn.rich[k]; }
-        Store.save(); App.closeModal(); App.render();
+      bg => {
+        bg.querySelector('#ok').onclick = () => {
+          const f = App.formData(bg);
+          d.items = f.items.split('\n').map(s => s.trim()).filter(Boolean); d.owner = f.owner;
+          // the card and its box on the function sheet are one list: drop any old copy typed on the sheet so both show the card
+          const k = Object.keys(App.DEPT_BOX || {}).find(x => App.DEPT_BOX[x][0] === id);
+          if (k && b.fn && b.fn[k] != null) { delete b.fn[k]; if (b.fn.rich) delete b.fn.rich[k]; }
+          Store.save(); App.closeModal(); App.render();
+        };
+        if (food) kitchenPicker(bg, pax);
       });
     },
     beoNote() {

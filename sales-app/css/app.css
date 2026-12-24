@@ -1314,3 +1314,13 @@ table.rq-t tr.on td{background:var(--teal-soft)}
 .eq-ex{border:1px solid var(--line2);border-radius:10px;padding:10px;margin-bottom:10px}
 table.rq-t td.n small{white-space:normal}
 .rq-fmt{display:flex;flex-wrap:wrap;gap:4px}.rq-fmt .chip{height:28px;padding:0 10px;font-size:12px}
+
+/* function sheet · kitchen card picker */
+.kp{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.kp-tree{display:grid;gap:6px}
+.kp-node{border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.kp-node.open{border-color:var(--line)}
+.kp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:10px 12px;background:var(--bg);font-weight:600;text-align:left}
+.kp-dishes{padding:8px 10px}
+.kp .chip.sm{height:auto;min-height:30px;padding:4px 12px;white-space:normal;text-align:left}
+.kp-prev{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--teal-soft);color:var(--ink)}
