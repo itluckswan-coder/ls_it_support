@@ -210,7 +210,7 @@
 
   /* kitchen card: add a dish (kind → dish → how many → note) or a menu / package set up on the catering page (owner, 24 Dec 2026).
      Each pick becomes one line of the card's list, which the user can still edit before saving. */
-  function kitchenPicker(bg, pax) {
+  function kitchenPicker(bg, pax, quote) {
     const box = bg.querySelector('#kp'), ta = bg.querySelector('textarea[name=items]'), LIB = D.dishLib();
     const st = { mode: '', cat: '', dish: '', pkg: '', qty: pax, unit: 'ท่าน', note: '', withItems: true };
     const UNITS = ['ท่าน', 'ที่', 'โต๊ะ', 'ถาด', 'ชุด', 'รอบ', 'มื้อ'];
@@ -221,7 +221,9 @@
       const qty = String(st.qty || '').trim(), note = st.note.trim(), f = st.mode === 'pkg' && D.FOOD.find(x => x.id === st.pkg);
       const head = st.mode === 'dish' ? st.dish : f ? f.name : '';
       if (!head) return '';
-      const sub = f && st.withItems ? (f.items || []).map(D.itemText).filter(Boolean).join(', ') : '';
+      // a menu where the customer picks dishes: list what this event's quote picked, not the menu's summary
+      const qi = f && f.groups && (quote ? quote.items || [] : []).find(i => i.ref === f.id && i.pick);
+      const sub = !f || !st.withItems ? '' : f.groups ? (qi ? [].concat(...qi.pick.map(x => (x && x[1]) || [])).join(', ') : '') : (f.items || []).map(D.itemText).filter(Boolean).join(', ');
       return [head, qty ? qty + ' ' + st.unit : '', sub, note ? 'หมายเหตุ: ' + note : ''].filter(Boolean).join(' · ');
     };
     function draw() {
@@ -233,7 +235,7 @@
       } else {
         const f = D.FOOD.find(x => x.id === st.pkg);
         h = `<label class="f">1. เลือกแพ็กเกจ / เมนูที่เซ็ตไว้</label><select class="input" data-k="pkg"><option value="">เลือก…</option>${cats.map(c => `<optgroup label="${H(c.name)}">${D.FOOD.filter(x => x.cat === c.id).map(x => `<option value="${H(x.id)}" ${x.id === st.pkg ? 'selected' : ''}>${H(x.name)} · ${U.n(x.price)}/${H(x.unit || 'ท่าน')}</option>`).join('')}</optgroup>`).join('')}</select>
-          ${f && (f.items || []).length ? `<div class="xs muted" style="margin-top:6px">2. ในเมนูนี้: ${H(f.items.map(D.itemText).filter(Boolean).join(', '))}</div><label class="row xs" style="gap:6px;margin-top:4px"><input type="checkbox" data-k="withItems" ${st.withItems ? 'checked' : ''}> ใส่รายละเอียดเมนูลงในรายการด้วย</label>` : ''}`;
+          ${f && f.groups ? (() => { const qi = (quote ? quote.items || [] : []).find(i => i.ref === f.id && i.pick), d = qi ? [].concat(...qi.pick.map(x => (x && x[1]) || [])) : []; return d.length ? `<div class="xs muted" style="margin-top:6px">2. อาหารที่ลูกค้าเลือกในใบเสนอราคา: ${H(d.join(', '))}</div><label class="row xs" style="gap:6px;margin-top:4px"><input type="checkbox" data-k="withItems" ${st.withItems ? 'checked' : ''}> ใส่อาหารที่เลือกลงในรายการด้วย</label>` : '<div class="xs muted" style="margin-top:6px">2. ใบเสนอราคายังไม่ได้เลือกอาหารของเมนูนี้ · พิมพ์เมนูที่ลูกค้าเลือกในหมายเหตุ หรือใช้ปุ่ม “เลือกอาหาร”</div>'; })() : ''}${f && !f.groups && (f.items || []).length ? `<div class="xs muted" style="margin-top:6px">2. ในเมนูนี้: ${H(f.items.map(D.itemText).filter(Boolean).join(', '))}</div><label class="row xs" style="gap:6px;margin-top:4px"><input type="checkbox" data-k="withItems" ${st.withItems ? 'checked' : ''}> ใส่รายละเอียดเมนูลงในรายการด้วย</label>` : ''}`;
       }
       const ready = st.mode === 'dish' ? !!st.dish : !!st.pkg;
       box.innerHTML = `<div class="kp">${h}${ready ? fields() : ''}
@@ -547,7 +549,7 @@
           if (k && b.fn && b.fn[k] != null) { delete b.fn[k]; if (b.fn.rich) delete b.fn.rich[k]; }
           Store.save(); App.closeModal(); App.render();
         };
-        if (food) kitchenPicker(bg, pax);
+        if (food) kitchenPicker(bg, pax, q);
       });
     },
     beoNote() {
