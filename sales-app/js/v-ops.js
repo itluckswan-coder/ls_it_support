@@ -292,70 +292,41 @@
     draw();
   }
 
-  /* banquet card: pick a room layout, or an item (kind → item → how many → note), the same way as the kitchen card (owner, 24 Dec 2026) */
-  const BQ_LIB = [
-    { id: 'tbl', n: 'โต๊ะ / เก้าอี้', d: [['โต๊ะลงทะเบียน', 'ตัว'], ['โต๊ะประธาน', 'ตัว'], ['โต๊ะกลม 10 ที่', 'ตัว'], ['โต๊ะค็อกเทล', 'ตัว'], ['โต๊ะวางอาหาร / บุฟเฟ่ต์', 'ตัว'], ['โต๊ะเบรก', 'ตัว'], ['โต๊ะวางของ', 'ตัว'], ['เก้าอี้เสริม', 'ตัว'], ['เก้าอี้คลุมผ้า', 'ตัว']] },
-    { id: 'cloth', n: 'ผ้า / ตกแต่ง', d: [['ผ้าคลุมโต๊ะสีครีม', 'ผืน'], ['ผ้าคลุมโต๊ะสีขาว', 'ผืน'], ['ผ้าระบายโต๊ะ', 'ตัว'], ['ดอกไม้หน้าเวที', 'จุด'], ['ดอกไม้โต๊ะประธาน', 'จุด'], ['ดอกไม้บนโต๊ะ', 'แจกัน'], ['ฉากหลัง / Backdrop', 'ชุด'], ['ป้ายไวนิล', 'ป้าย']] },
-    { id: 'sign', n: 'ป้าย / ต้อนรับ', d: [['ป้ายต้อนรับ', 'ป้าย'], ['ป้ายบอกทาง', 'ป้าย'], ['ป้ายชื่อบนโต๊ะ', 'ป้าย'], ['ป้ายชื่อวิทยากร', 'ป้าย'], ['ขาตั้งป้าย', 'ตัว']] },
-    { id: 'desk', n: 'ของบนโต๊ะผู้เข้าร่วม', d: [['น้ำดื่ม กระดาษ ปากกา ทุกที่นั่ง', 'ชุด'], ['น้ำดื่ม', 'ขวด'], ['แก้วน้ำ', 'ใบ'], ['กระดาษโน้ต', 'ชุด'], ['ปากกา', 'ด้าม'], ['ลูกอม', 'จาน']] },
-    { id: 'stage', n: 'เวที / อุปกรณ์', d: [['เวที', 'ชุด'], ['โพเดียม / แท่นบรรยาย', 'ตัว'], ['ไวท์บอร์ด', 'ตัว'], ['ฟลิปชาร์ต', 'ชุด'], ['บอร์ดติดประกาศ', 'ตัว']] }
-  ];
-  function bqPicker(bg, pax, quote) {
+  /* banquet card: tick the break snacks in boxes per kind, like the quote's "เลือกอาหาร" window (owner, 24 Dec 2026).
+     Each kind with ticks is one line of the card's list ("ขนมไทย: ขนมชั้น, ทองหยอด"), added under the lines already there;
+     reopening ticks them again from those lines, and changing the ticks rewrites only those lines. */
+  const BREAK_KINDS = ['thai', 'bakery', 'snack', 'drink'], BREAK_NOTE = 'หมายเหตุเบรก: ';
+  function breakPicker(bg) {
     const box = bg.querySelector('#kp'), ta = bg.querySelector('textarea[name=items]');
-    const qLay = quote && (quote.items || []).find(i => i.sec === 'meet' && i.layout), lay0 = qLay ? qLay.layout : '';
-    const fresh = () => ({ lay: lay0, item: '', unit: 'ตัว', qty: '', note: '' });
-    const st = Object.assign({ mode: '', cat: '' }, fresh());
-    const UNITS = ['ที่', 'ตัว', 'ชุด', 'ผืน', 'จุด', 'ป้าย', 'แจกัน', 'ขวด', 'ใบ', 'ด้าม', 'จาน', 'ชิ้น'];
-    const layName = id => (D.LAYOUTS.find(l => l.id === id) || {}).name || '';
-    const line = () => {
-      const head = st.mode === 'lay' ? layName(st.lay) : st.item.trim(); if (!head) return '';
-      const qty = String(st.qty || '').trim(), unit = st.mode === 'lay' ? 'ที่' : st.unit, note = st.note.trim();
-      return [head, qty ? qty + ' ' + unit : ''].filter(Boolean).join(' ') + (note ? ' · ' + note : '');
+    const LIB = D.dishLib().filter(c => BREAK_KINDS.includes(c.id)).sort((x, y) => BREAK_KINDS.indexOf(x.id) - BREAK_KINDS.indexOf(y.id));
+    const pre = c => c.n + ': ', ours = l => LIB.some(c => l.startsWith(pre(c))) || l.startsWith(BREAK_NOTE);
+    const rows = () => ta.value.split('\n').map(x => x.trim()).filter(Boolean);
+    const pick = {}; let note = '';
+    rows().forEach(l => {
+      const c = LIB.find(c => l.startsWith(pre(c)));
+      if (c) l.slice(pre(c).length).split(',').map(x => x.trim()).filter(x => c.d.includes(x)).forEach(x => (pick[c.id] = pick[c.id] || []).push(x));
+      else if (l.startsWith(BREAK_NOTE)) note = l.slice(BREAK_NOTE.length);
+    });
+    const sync = () => {
+      const keep = rows().filter(l => !ours(l));
+      const add = LIB.map(c => (pick[c.id] || []).length ? pre(c) + pick[c.id].join(', ') : '').filter(Boolean).concat(note.trim() ? [BREAK_NOTE + note.trim()] : []);
+      ta.value = keep.concat(add).join('\n');
     };
     function draw() {
-      if (!st.mode) { box.innerHTML = ''; return; }
-      let h;
-      if (st.mode === 'lay') {
-        h = `<div class="ce-step xs">1. เลือกรูปแบบจัดห้อง${lay0 ? ' (ดึงจากใบเสนอราคาแล้ว แก้ได้)' : ''}</div><div class="row wrap" style="gap:6px">${D.LAYOUTS.map(l => `<button type="button" class="chip sm ${st.lay === l.id ? 'on-teal' : ''}" data-bl="${H(l.id)}" aria-pressed="${st.lay === l.id}">${st.lay === l.id ? '✓ ' : ''}${H(l.name)}</button>`).join('')}</div>
-          ${st.lay ? `<div class="grid g2" style="margin-top:10px"><div><label class="f">2. จำนวนที่นั่ง</label><div class="row" style="gap:6px"><input class="input" data-k="qty" inputmode="numeric" value="${H(st.qty)}" style="flex:1;min-width:0" aria-label="จำนวนที่นั่ง"><span class="small muted">ที่</span></div></div>
-          <div><label class="f">3. หมายเหตุ (ไม่บังคับ)</label><input class="input" data-k="note" value="${H(st.note)}" placeholder="เช่น ผ้าคลุมโต๊ะสีครีม"></div></div>` : ''}`;
-      } else {
-        h = `<div class="ce-step xs">1. เลือกประเภท · 2. เลือกรายการ</div><div class="kp-tree">${BQ_LIB.map(c => { const open = st.cat === c.id; return `<div class="kp-node${open ? ' open' : ''}"><button type="button" class="kp-head" data-bc="${H(c.id)}" aria-expanded="${open}"><span>${open ? '▾' : '▸'} ${H(c.n)}</span><span class="xs muted">${c.d.length} รายการ</span></button>
-          ${open ? `<div class="ce-dishes kp-dishes">${c.d.map(([x, u]) => `<button type="button" class="chip sm ${st.item === x ? 'on-teal' : ''}" data-bi="${H(x)}" data-u="${H(u)}" aria-pressed="${st.item === x}">${st.item === x ? '✓ ' : ''}${H(x)}</button>`).join('')}</div>` : ''}</div>`; }).join('')}</div>
-          <div class="row" style="gap:6px;margin-top:8px"><input class="input sm" style="flex:1;min-width:0" data-k="item" value="${H(BQ_LIB.some(c => c.d.some(([x]) => x === st.item)) ? '' : st.item)}" placeholder="หรือพิมพ์รายการอื่นเอง" aria-label="รายการอื่น"></div>
-          ${`<div class="grid g2" style="margin-top:10px"><div><label class="f">3. จำนวน</label><div class="row" style="gap:6px"><input class="input" data-k="qty" inputmode="numeric" value="${H(st.qty)}" style="flex:1;min-width:0" aria-label="จำนวน"><select class="input" data-k="unit" style="width:auto" aria-label="หน่วย">${UNITS.concat(UNITS.includes(st.unit) ? [] : [st.unit]).map(u => `<option value="${H(u)}" ${u === st.unit ? 'selected' : ''}>${H(u)}</option>`).join('')}</select></div></div>
-          <div><label class="f">4. หมายเหตุ (ไม่บังคับ)</label><input class="input" data-k="note" value="${H(st.note)}" placeholder="เช่น หน้าห้อง"></div></div>`}`;
-      }
-      const ready = !!line();
-      box.innerHTML = `<div class="kp">${h}<div class="kp-prev small"${ready ? '' : ' hidden'}>จะเพิ่ม:<b style="display:block">${H(line())}</b></div>
-        <div class="row" style="gap:8px;justify-content:flex-end;margin-top:10px"><button type="button" class="btn ghost sm" data-bx>ปิด</button><button type="button" class="btn sm red" data-badd ${ready ? '' : 'disabled'}>+ เพิ่มลงรายการ</button></div></div>`;
+      const n = LIB.reduce((t, c) => t + (pick[c.id] || []).length, 0);
+      box.innerHTML = `<div class="kp"><div class="between" style="gap:8px;margin-bottom:6px"><b class="small">เลือกขนมเบรก</b><span class="xs muted">${n ? 'เลือกแล้ว ' + n + ' รายการ' : 'ติ๊กรายการที่ต้องการ'}</span></div>
+        <div class="dp-groups">${LIB.map(c => { const a = pick[c.id] || [], k = a.length; return `<div class="dp-grp"><div class="between" style="gap:8px;margin-bottom:4px"><b class="small">${H(c.n)}</b><span class="badge ${k ? 'st-confirmed' : ''}">${k}/${c.d.length}</span></div>
+          ${c.d.map(d => `<label class="dp-dish"><input type="checkbox" data-bk="${H(c.id)}" value="${H(d)}"${a.includes(d) ? ' checked' : ''}> ${H(d)}</label>`).join('')}</div>`; }).join('')}</div>
+        <label class="f" style="margin-top:10px">เพิ่มเติม / คำขอพิเศษ (ไม่บังคับ)</label><input class="input" data-bn value="${H(note)}" placeholder="เช่น เบรกเช้า 10:00 · แยกน้ำตาล">
+        <div class="xs muted" style="margin-top:6px">รายการที่ติ๊กจะขึ้นต่อท้ายในช่องรายการสั่งงานด้านล่าง</div></div>`;
     }
-    function addNow() {
-      const l = line(); if (!l) return false;
-      ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '') + l;
-      Object.assign(st, fresh()); if (st.mode === 'lay') st.qty = pax; return true;
-    }
-    bg._kpFlush = () => { addNow(); return {}; };
-    bg.addEventListener('click', e => {
-      const t = e.target.closest('[data-bp],[data-bl],[data-bc],[data-bi],[data-bx],[data-badd]'); if (!t || !box.parentNode.contains(t)) return;
-      if (t.dataset.bp) { st.mode = st.mode === t.dataset.bp ? '' : t.dataset.bp; Object.assign(st, fresh()); if (st.mode === 'lay') st.qty = pax; }
-      if (t.dataset.bl != null) st.lay = st.lay === t.dataset.bl ? '' : t.dataset.bl;
-      if (t.dataset.bc != null) st.cat = st.cat === t.dataset.bc ? '' : t.dataset.bc;
-      if (t.dataset.bi != null) { if (st.item === t.dataset.bi) st.item = ''; else { st.item = t.dataset.bi; st.unit = t.dataset.u || 'ตัว'; if (/ทุกที่นั่ง/.test(st.item)) st.qty = ''; } }
-      if (t.dataset.bx != null) st.mode = '';
-      if (t.dataset.badd != null) { if (!addNow()) return; App.toast('เพิ่มลงรายการแล้ว — กดบันทึกเพื่อเก็บ'); }
-      draw();
+    bg.addEventListener('change', e => {
+      const t = e.target; if (!t.matches || !t.matches('input[data-bk]') || !box.contains(t)) return;
+      const c = LIB.find(x => x.id === t.dataset.bk), a = pick[c.id] = pick[c.id] || [];
+      if (t.checked) { if (!a.includes(t.value)) a.push(t.value); } else if (a.includes(t.value)) a.splice(a.indexOf(t.value), 1);
+      a.sort((x, y) => c.d.indexOf(x) - c.d.indexOf(y)); sync(); draw();
     });
-    const onField = e => {
-      const k = e.target.dataset && e.target.dataset.k; if (!k || !box.contains(e.target)) return;
-      st[k] = e.target.value;
-      // never redraw from a typed box: that would replace the box being typed in, or the one just tapped
-      if (e.type === 'change' && k === 'unit') { draw(); return; }
-      if (k === 'item') box.querySelectorAll('[data-bi]').forEach(c => { const on = c.dataset.bi === st.item; c.classList.toggle('on-teal', on); c.setAttribute('aria-pressed', on); c.textContent = (on ? '✓ ' : '') + c.dataset.bi; });
-      const pv = box.querySelector('.kp-prev'), l = line(); if (pv) { pv.hidden = !l; pv.querySelector('b').textContent = l; }
-      const add = box.querySelector('[data-badd]'); if (add) add.disabled = !l;
-    };
-    bg.addEventListener('input', onField); bg.addEventListener('change', onField);
+    bg.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[data-bn]') && box.contains(e.target)) { note = e.target.value; sync(); } });
     draw();
   }
 
@@ -630,7 +601,7 @@
       const bq = id === 'banquet';
       App.modal(`<h2>${H(dept(id).name)}</h2>
         ${food ? `<div class="row wrap" style="gap:8px;margin-bottom:10px"><button type="button" class="btn ghost sm" data-kp="dish">🍽 เลือกอาหาร</button><button type="button" class="btn ghost sm" data-kp="pkg">📦 เลือกแพ็กเกจ / เมนูที่เซ็ตไว้</button></div><div id="kp"></div>` : ''}
-        ${bq ? `<div class="row wrap" style="gap:8px;margin-bottom:10px"><button type="button" class="btn ghost sm" data-bp="lay">🪑 เลือกรูปแบบจัดห้อง</button><button type="button" class="btn ghost sm" data-bp="item">🧰 เลือกอุปกรณ์ / ของจัดเลี้ยง</button></div><div id="kp"></div>` : ''}
+        ${bq ? `<div id="kp"></div>` : ''}
         <div class="field"><label class="f">รายการสั่งงาน (บรรทัดละ 1 รายการ)</label><textarea class="input" name="items" rows="6">${H(d.items.join('\n'))}</textarea></div>
         <div class="field"><label class="f">ผู้รับผิดชอบ</label><input class="input" name="owner" value="${H(d.owner)}"></div>
         <div class="acts"><button class="btn ghost" data-act="closeModal">ยกเลิก</button><button class="btn red" id="ok">บันทึก</button></div>`,
@@ -646,7 +617,7 @@
           Store.save(); App.closeModal(); App.render();
         };
         if (food) kitchenPicker(bg, pax, q, b);
-        if (bq) bqPicker(bg, pax, q);
+        if (bq) breakPicker(bg);
       });
     },
     beoNote() {
