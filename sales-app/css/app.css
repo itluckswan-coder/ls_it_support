@@ -1326,3 +1326,4 @@ table.rq-t td.n small{white-space:normal}
 .kp-prev{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--teal-soft);color:var(--ink)}
 .kp-lim{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .kp-lim:disabled{opacity:.35}
+.ce-boxes{margin-top:6px}
