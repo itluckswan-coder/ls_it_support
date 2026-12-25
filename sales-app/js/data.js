@@ -625,7 +625,7 @@
     const employees = seedEmployees();
     return {
       v: 1,
-      settings: { service: 0.10, vat: 0.07, target: 3000000, company: 'บริษัท ลักษวรรณ จำกัด', address: '499 หมู่ 4 ต.ริมกก อ.เมือง จ.เชียงราย 57000',
+      settings: { service: 0.10, vat: 0.07, target: 3000000, company: 'บริษัท ลักษวรรณ จำกัด', address: '499 หมู่ 4 ต.ริมกก อ.เมือง จ.เชียงราย 57100',
         phone: '(+66)53-750-855', hq: '(+66)86-756-9933', bank: 'บัญชี บจก.ลักษวรรณ หมายเลขบัญชี 045-8-38475-4 ธนาคารกสิกรไทย', email: 'Sale.marketing@luckswangroup.com', line: '@luckswanresort',
         gm: 'น.ส. ลักษิกา เตชะธีราวัฒน์' },
       users: seedUsers(),

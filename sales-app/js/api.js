@@ -189,7 +189,7 @@
       else if (d.kind === 'leave') replace(db.leaves || (db.leaves = []));
       else if (d.kind === 'roster') replace(db.rosters || (db.rosters = []));
       else if (d.kind === 'employees') db.employees = data.list || [];
-      else if (d.kind === 'settings') { db.settings = Object.assign({}, Store.seedData().settings, data); g.DATA.applyRoomRates(db.settings.roomRates); g.DATA.applyMeetRooms(db.settings.meetRooms); g.DATA.applyDepts(db.settings.depts); g.DATA.applyFoodCats(db.settings.foodCats); }
+      else if (d.kind === 'settings') { db.settings = Object.assign({}, Store.seedData().settings, data); if (typeof db.settings.address === 'string') db.settings.address = db.settings.address.replace(/(จ\.เชียงราย\s*)57000\b/, '$157100'); /* the resort's postcode is 57100 (owner, 25 Dec 2026) */ g.DATA.applyRoomRates(db.settings.roomRates); g.DATA.applyMeetRooms(db.settings.meetRooms); g.DATA.applyDepts(db.settings.depts); g.DATA.applyFoodCats(db.settings.foodCats); }
       else if (d.kind === 'catalog' && d.id === 'food') { db.catalog = { food: data.list || [] }; g.DATA.applyCatalog(db.catalog.food); }
       this.ver[key] = d.version;
       this.snap[key] = JSON.stringify(d.kind === 'employees' ? { list: db.employees } : d.kind === 'settings' ? db.settings : d.kind === 'catalog' ? { list: db.catalog.food } : data);
