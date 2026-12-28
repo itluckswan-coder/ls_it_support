@@ -29,8 +29,8 @@ window.MANUAL.en = {
     "title": "Sales System User Manual",
     "subtitle": "Luck Swan Resort — quotations, meeting rooms, guest rooms, catering, function sheets, staff, work roster, leave and assignments",
     "url": "https://luckswan-sales.it-luckswan.workers.dev",
-    "version": "1.18",
-    "updated": "Dec 24, 2026",
+    "version": "1.19",
+    "updated": "Dec 28, 2026",
     "intro": "The sales system is a web app that works on computers, iPads and phones. Everyone sees the same data in real time. The menus you see depend on the role and permissions the administrator gives you. This manual covers every chapter, from signing in to each department’s work, with real screenshots for every step."
   },
   "groups": [
@@ -1299,6 +1299,11 @@ window.MANUAL.en = {
     }
   ],
   "changelog": [
+    {
+      "v": "1.19",
+      "date": "Dec 28, 2026",
+      "text": "Quotations: the company address on the header uses postcode 57100 · new screenshots of the quotation paper"
+    },
     {
       "v": "1.18",
       "date": "Dec 24, 2026",
